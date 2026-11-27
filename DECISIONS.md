@@ -1602,3 +1602,15 @@ Routine `trig_01R7tohvvnWM5t1jiGx7odZo` đổi nguồn sang `vn100_knowledge` (c
 - Chưa làm: chứng quyền vẫn quét một lần 14:00 (lượt quét còn gửi báo cáo Discord, phải tách định giá khỏi báo cáo
   trước khi quét dày hơn). Tự doanh FHSC có ngày trống cả rổ (18/11, 25/11) và ngày thiếu (26/11: 68/100 mã); lượt 17:45
   chỉ lấy được khi FHSC đã có số.
+
+### D129 — Quét VN100 không xin lại BCTC đã có quý mới nhất (2026-11-28, người dùng « bổ sung thêm nguồn để bớt dính request »)
+- **Đo trước khi sửa:** đợt quét 23/11 và 26/11/2026 có 45 và 47/100 mã « một phần », gần hết là BCTC quý (Vietcap trả 418,
+  quá giờ chờ 30 s, 502). Đọc DB ngày 28/11: cả 100 mã VN100 đã đủ BS/IS/CF quý 3/2026. Mỗi đợt vẫn gọi
+  `Finance(get_all=True)` 3 lần/mã (~300 lời gọi kéo lại toàn bộ lịch sử) trong khi ghi DB là DO NOTHING → không thêm được dòng nào.
+- **Làm:** `weekly_updater.statements_due` tính từng mã còn thiếu bảng nào so với `latest_ended_quarter` (giờ VN);
+  `run_ingest(..., statements=...)` chỉ xin đúng các bảng đó; mã đủ cả ba bảng chỉ tải giá. Kết quả đợt quét có
+  `financials_skipped` và dòng « BCTC đã đủ quý gần nhất, không tải lại: N/100 mã ». Mùa báo cáo (DB chưa có quý vừa
+  kết thúc) xin đủ như cũ; nút « Tải mới » từng mã không đổi.
+- **Bước sau (người dùng chọn 27/11: FHSC chính → Vietcap → KBS):** thêm nguồn BCTC dự phòng trước mùa báo cáo quý 4 (cuối 01/2027).
+- Test: `tests/test_ingest.py::test_statements_due_only_asks_tables_missing_latest_quarter`,
+  `::test_weekly_update_skips_financial_calls_when_latest_quarter_stored`, `::test_run_ingest_fetches_only_requested_statements`.

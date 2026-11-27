@@ -393,3 +393,93 @@ def test_run_ingest_parallel_fetches_concurrently_with_same_result(monkeypatch):
     assert seq_max == 1 and par_max >= 2
     assert par == seq and par["status"] == "SUCCESS"
     assert par_db == seq_db and par_db[1] > 0
+
+
+def _fin_row(ticker, year, quarter, statement):
+    return FinancialsQuarterly(
+        ticker=ticker, fiscal_year=year, fiscal_quarter=quarter, is_consolidated=True, is_restated=False,
+        statement=statement, line_item="x", value=1.0, currency="VND", source="vnstock",
+    )
+
+
+def test_statements_due_only_asks_tables_missing_latest_quarter():
+    """D129: ngày 26/11/2026 quý gần nhất đã kết thúc là Q3/2026 (tính tay). Bảng đã có Q3 → không xin lại."""
+    import datetime as dt
+
+    from valuation.ingest import weekly_updater
+
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine)
+    with factory() as db:
+        for t in ("FULL", "HALF", "OLD"):
+            db.add(Ticker(ticker=t, company_name=t, is_vn100=True))
+        db.add_all([_fin_row("FULL", 2026, 3, s) for s in ("BS", "IS", "CF")])
+        db.add_all([_fin_row("HALF", 2026, 3, "BS"), _fin_row("HALF", 2026, 2, "IS"), _fin_row("HALF", 2026, 2, "CF")])
+        db.add_all([_fin_row("OLD", 2026, 2, s) for s in ("BS", "IS", "CF")])
+        db.add(_fin_row("OLD", 2026, 0, "BS"))  # dòng năm (quý 0) không tính là quý mới
+        db.commit()
+        due = weekly_updater.statements_due(db, ["FULL", "HALF", "OLD", "NEW"], dt.date(2026, 11, 26))
+        assert due == {
+            "FULL": (),
+            "HALF": ("IS", "CF"),
+            "OLD": ("BS", "IS", "CF"),
+            "NEW": ("BS", "IS", "CF"),  # chưa có BCTC nào → xin đủ
+        }
+        # Mùa báo cáo quý 4: từ 01/2027 mã FULL lại cần tải.
+        assert weekly_updater.statements_due(db, ["FULL"], dt.date(2027, 1, 20)) == {"FULL": ("BS", "IS", "CF")}
+
+
+def test_weekly_update_skips_financial_calls_when_latest_quarter_stored(monkeypatch):
+    """D129: mã đã đủ Q3 chỉ tải giá; mã thiếu một bảng chỉ xin đúng bảng đó."""
+    import valuation.config as cfg_mod
+    from valuation.ingest import fhsc_bridge, weekly_updater
+
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine)
+    with factory() as db:
+        db.add(Ticker(ticker="FULL", company_name="FULL", is_vn100=True))
+        db.add(Ticker(ticker="HALF", company_name="HALF", is_vn100=True))
+        db.add_all([_fin_row("FULL", 2026, 3, s) for s in ("BS", "IS", "CF")])
+        db.add_all([_fin_row("HALF", 2026, 3, "BS"), _fin_row("HALF", 2026, 3, "IS"), _fin_row("HALF", 2026, 2, "CF")])
+        db.commit()
+    calls = {}
+
+    def fake_ingest(ticker, data_types, **kw):
+        calls[ticker] = (tuple(data_types), kw.get("statements"))
+        return {"status": "SUCCESS", "prices": {"status": "UPDATED"}, "errors": []}
+
+    monkeypatch.setattr(weekly_updater, "run_ingest", fake_ingest)
+    monkeypatch.setattr(weekly_updater, "_CONSENSUS_SOURCES", ())
+    monkeypatch.setattr(weekly_updater.time, "sleep", lambda _s: None)
+    monkeypatch.setattr(weekly_updater, "_today_vn", lambda: __import__("datetime").date(2026, 11, 26))
+    monkeypatch.setattr(cfg_mod, "load_sotp_holdings", lambda: {"holders": {}})
+    monkeypatch.setattr(fhsc_bridge, "prefetch", lambda *_a, **_k: {})
+
+    with factory() as db:
+        out = weekly_updater.run_weekly_auto_update(db)
+    assert calls["FULL"] == (("prices",), ())
+    assert calls["HALF"] == (("prices", "financials"), ("CF",))
+    assert out["financials_skipped"] == ["FULL"]
+    assert "không tải lại: 1/2 mã" in out["message"]
+
+
+def test_run_ingest_fetches_only_requested_statements(monkeypatch):
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine)
+    monkeypatch.setattr(pipeline, "SessionLocalWrite", factory)
+    with factory() as db:
+        db.add(Ticker(ticker="AAA", company_name="AAA", is_vn100=True))
+        db.commit()
+    asked = []
+
+    def fake_fin(_t, stmt, period):
+        asked.append((stmt, period))
+        raise ValueError("bad BCTC")
+
+    monkeypatch.setattr(pipeline.vnstock_client, "get_financials", fake_fin)
+    result = pipeline.run_ingest("AAA", data_types=["financials"], include_yearly=False, statements=("CF",))
+    assert asked == [("CF", "quarter")]
+    assert set(result["financials"]) == {"CF"}

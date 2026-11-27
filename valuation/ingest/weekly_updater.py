@@ -2,16 +2,17 @@
 Weekly Auto Updater Module — Tự động cập nhật BCTC, Giá & Báo cáo Định giá CTCK hàng tuần.
 """
 
+import datetime as dt
 import logging
 import time
 from collections.abc import Callable
 from typing import Any
 
-from sqlalchemy import distinct
+from sqlalchemy import distinct, func
 from sqlalchemy.orm import Session
 
 from valuation.db.models import FinancialsQuarterly, Ticker
-from valuation.ingest.pipeline import run_ingest
+from valuation.ingest.pipeline import latest_ended_quarter, run_ingest
 from valuation.ingest.scrapers import broker_24hmoney, broker_simplize
 
 logger = logging.getLogger("weekly_updater")
@@ -24,6 +25,40 @@ _CONSENSUS_SOURCES = (
     ("24HMONEY", broker_24hmoney.import_broker_reports),
     ("SIMPLIZE", broker_simplize.import_reports),
 )
+
+
+_STATEMENTS = ("BS", "IS", "CF")
+
+
+def statements_due(db_read: Session, tickers: list[str], today: dt.date) -> dict[str, tuple[str, ...]]:
+    """D129: loại BCTC mỗi mã còn cần tải = bảng chưa có quý gần nhất đã kết thúc.
+
+    Mỗi lời gọi `Finance(get_all=True)` kéo lại toàn bộ lịch sử, mà ghi DB là DO NOTHING (không ghi đè kỳ đã lưu),
+    nên xin lại bảng đã có quý mới nhất không thêm được gì, chỉ tốn ~300 lời gọi Vietcap mỗi đợt quét — đúng chỗ
+    nguồn trả 418/quá giờ chờ (23/11 và 26/11/2026: 45–47/100 mã "một phần" dù DB đã đủ Q3/2026 cả 100 mã).
+    Mùa báo cáo (DB chưa có quý vừa kết thúc) vẫn xin đủ như cũ.
+    """
+    target = latest_ended_quarter(today)
+    rows = (
+        db_read.query(
+            FinancialsQuarterly.ticker,
+            FinancialsQuarterly.statement,
+            func.max(FinancialsQuarterly.fiscal_year * 10 + FinancialsQuarterly.fiscal_quarter),
+        )
+        .filter(FinancialsQuarterly.ticker.in_(tickers), FinancialsQuarterly.fiscal_quarter > 0)
+        .group_by(FinancialsQuarterly.ticker, FinancialsQuarterly.statement)
+        .all()
+    )
+    latest = {(t, s): (int(v) // 10, int(v) % 10) for t, s, v in rows if v is not None}
+    return {
+        t: tuple(s for s in _STATEMENTS if (t, s) not in latest or latest[(t, s)] < target) for t in tickers
+    }
+
+
+def _today_vn() -> dt.date:
+    from zoneinfo import ZoneInfo
+
+    return dt.datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
 
 
 def run_weekly_auto_update(
@@ -62,6 +97,11 @@ def run_weekly_auto_update(
     consensus_counts: dict[str, int] = {name: 0 for name, _ in _CONSENSUS_SOURCES}
     consensus_errors: list[str] = []
     missing: dict[str, list[str]] = {}
+    from valuation.config import sotp_holding_tickers
+
+    subs = sorted(sotp_holding_tickers() - vn100)
+    due = statements_due(db_read, tickers + subs, _today_vn())
+    fin_skipped = sorted(t for t in tickers if not due[t])
 
     from valuation.ingest import fhsc_bridge
     from valuation.ingest.pipeline import _incremental_price_start
@@ -83,9 +123,10 @@ def run_weekly_auto_update(
             # 1. Ingest Giá & BCTC
             ingest_result = run_ingest(
                 ticker,
-                data_types=["prices", "financials"],
+                data_types=["prices", "financials"] if due[ticker] else ["prices"],
                 incremental=True,
                 include_yearly=ticker not in have_financials,
+                statements=due[ticker],
             )
 
             # 2. Ingest Báo cáo định giá CTCK — từng nguồn độc lập
@@ -124,17 +165,15 @@ def run_weekly_auto_update(
 
     # Công ty con niêm yết ngoài VN100 khai trong config/sotp_holdings.yaml cũng is_vn100=0: không làm mới
     # thì giá cũ → SOTP_HOLDINGS_STALE chặn tập đoàn mẹ. Ingest với is_vn100=False (không đổi rổ).
-    from valuation.config import sotp_holding_tickers
-
-    subs = sorted(sotp_holding_tickers() - vn100)
     sotp_subs: dict[str, str] = {}
     for sub in subs:
         try:
             sub_result = run_ingest(
                 sub,
-                data_types=["prices", "financials"],
+                data_types=["prices", "financials"] if due[sub] else ["prices"],
                 incremental=True,
                 include_yearly=sub not in have_financials,
+                statements=due[sub],
                 include_market_flows=False,
                 is_vn100=False,
             )
@@ -162,7 +201,8 @@ def run_weekly_auto_update(
         f"{partial_count} mã một phần, {fail_count} mã thất bại. "
         f"Công ty con SOTP chưa cập nhật đủ: {len(subs_bad)}/{len(sotp_subs)}"
         f"{' (' + ', '.join(subs_bad) + ')' if subs_bad else ''}. "
-        f"Khuyến nghị CTCK thu được: {consensus_summary}."
+        f"Khuyến nghị CTCK thu được: {consensus_summary}. "
+        f"BCTC đã đủ quý gần nhất, không tải lại: {len(fin_skipped)}/{total} mã."
     )
     logger.info(summary_msg)
 
@@ -176,6 +216,7 @@ def run_weekly_auto_update(
         "fail_count": fail_count,
         "consensus": {**consensus_counts, "errors": consensus_errors},
         "sotp_subs": sotp_subs,
+        "financials_skipped": fin_skipped,
         "missing": missing,
         "missing_summary": summarize_missing(missing),
         "message": summary_msg,

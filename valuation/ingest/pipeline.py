@@ -361,6 +361,7 @@ def run_ingest(
     include_market_flows: bool = True,
     is_vn100: bool = False,
     parallel: bool = False,
+    statements: tuple[str, ...] = ("BS", "IS", "CF"),
 ):
     """
     Orchestrator hàm lấy dữ liệu, chuẩn hóa và lưu DB.
@@ -372,6 +373,7 @@ def run_ingest(
               hoặc caller truyền True khi danh sách nguồn chính là rổ VN100. Mã đã có giữ nguyên cờ.
     parallel: True (nút "Tải mới"/tự tải khi mở mã, D92) → mọi lời gọi mạng chạy cùng lúc, ghi DB
               vẫn tuần tự như dưới. Đợt quét VN100 giữ False để không vượt giới hạn request/phút của vnstock.
+    statements: loại BCTC cần tải (D129: đợt quét VN100 chỉ xin bảng chưa có quý gần nhất đã kết thúc).
     """
     # 1. Đảm bảo ticker tồn tại (để foreign key ko báo lỗi)
     db = SessionLocalWrite()
@@ -420,7 +422,7 @@ def run_ingest(
                 jobs["foreign"] = (market_client.fetch_foreign_flow, ticker, prefetch_start)
                 jobs["prop"] = (market_client.fetch_proprietary_flow, ticker, prefetch_start)
         if "financials" in data_types:
-            for stmt in ("BS", "IS", "CF"):
+            for stmt in statements:
                 for period in ("quarter", "year") if include_yearly else ("quarter",):
                     jobs[f"{stmt}/{period}"] = (vnstock_client.get_financials, ticker, stmt, period)
         if jobs:
@@ -497,7 +499,7 @@ def run_ingest(
             result["errors"].append({"component": "prices", "message": str(e)})
 
     if "financials" in data_types:
-        for stmt_type in ["BS", "IS", "CF"]:
+        for stmt_type in statements:
             statement_result: dict[str, Any] = {
                 "quarter": {"status": "SKIPPED", "rows": 0},
                 "year": {"status": "SKIPPED", "rows": 0},
