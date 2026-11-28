@@ -30,15 +30,8 @@ _CONSENSUS_SOURCES = (
 _STATEMENTS = ("BS", "IS", "CF")
 
 
-def statements_due(db_read: Session, tickers: list[str], today: dt.date) -> dict[str, tuple[str, ...]]:
-    """D129: loại BCTC mỗi mã còn cần tải = bảng chưa có quý gần nhất đã kết thúc.
-
-    Mỗi lời gọi `Finance(get_all=True)` kéo lại toàn bộ lịch sử, mà ghi DB là DO NOTHING (không ghi đè kỳ đã lưu),
-    nên xin lại bảng đã có quý mới nhất không thêm được gì, chỉ tốn ~300 lời gọi Vietcap mỗi đợt quét — đúng chỗ
-    nguồn trả 418/quá giờ chờ (23/11 và 26/11/2026: 45–47/100 mã "một phần" dù DB đã đủ Q3/2026 cả 100 mã).
-    Mùa báo cáo (DB chưa có quý vừa kết thúc) vẫn xin đủ như cũ.
-    """
-    target = latest_ended_quarter(today)
+def _latest_quarters(db_read: Session, tickers: list[str]) -> dict[tuple[str, str], tuple[tuple[int, int], bool]]:
+    """{(mã, bảng): ((năm, quý) mới nhất, kỳ đó có dòng từ VCI hay không)} — quý 0 (năm) không tính."""
     rows = (
         db_read.query(
             FinancialsQuarterly.ticker,
@@ -49,9 +42,42 @@ def statements_due(db_read: Session, tickers: list[str], today: dt.date) -> dict
         .group_by(FinancialsQuarterly.ticker, FinancialsQuarterly.statement)
         .all()
     )
-    latest = {(t, s): (int(v) // 10, int(v) % 10) for t, s, v in rows if v is not None}
+    out = {}
+    for t, s, v in rows:
+        if v is None:
+            continue
+        y, q = int(v) // 10, int(v) % 10
+        has_vci = (
+            db_read.query(FinancialsQuarterly.ticker)
+            .filter(
+                FinancialsQuarterly.ticker == t, FinancialsQuarterly.statement == s,
+                FinancialsQuarterly.fiscal_year == y, FinancialsQuarterly.fiscal_quarter == q,
+                FinancialsQuarterly.source != "fhsc",
+            )
+            .first()
+            is not None
+        )
+        out[(t, s)] = ((y, q), has_vci)
+    return out
+
+
+def statements_due(db_read: Session, tickers: list[str], today: dt.date) -> dict[str, tuple[str, ...]]:
+    """D129: loại BCTC mỗi mã còn cần tải = bảng chưa có quý gần nhất đã kết thúc.
+
+    Mỗi lời gọi `Finance(get_all=True)` kéo lại toàn bộ lịch sử, mà ghi DB là DO NOTHING (không ghi đè kỳ đã lưu),
+    nên xin lại bảng đã có quý mới nhất không thêm được gì, chỉ tốn ~300 lời gọi Vietcap mỗi đợt quét — đúng chỗ
+    nguồn trả 418/quá giờ chờ (23/11 và 26/11/2026: 45–47/100 mã "một phần" dù DB đã đủ Q3/2026 cả 100 mã).
+    Mùa báo cáo (DB chưa có quý vừa kết thúc) vẫn xin đủ như cũ.
+    D130: quý mới nhất chỉ có dòng FHSC (chỉ các chỉ tiêu đã ánh xạ) → vẫn xin VCI để bổ sung chỉ tiêu còn lại.
+    """
+    target = latest_ended_quarter(today)
+    latest = _latest_quarters(db_read, tickers)
     return {
-        t: tuple(s for s in _STATEMENTS if (t, s) not in latest or latest[(t, s)] < target) for t in tickers
+        t: tuple(
+            s for s in _STATEMENTS
+            if (t, s) not in latest or latest[(t, s)][0] < target or not latest[(t, s)][1]
+        )
+        for t in tickers
     }
 
 
@@ -102,6 +128,14 @@ def run_weekly_auto_update(
     subs = sorted(sotp_holding_tickers() - vn100)
     due = statements_due(db_read, tickers + subs, _today_vn())
     fin_skipped = sorted(t for t in tickers if not due[t])
+    # D130: BCTC quý lấy FHSC trước (mã đã có lịch sử; mã mới cần cả dữ liệu năm → VCI), VCI dự phòng.
+    latest = _latest_quarters(db_read, [t for t in tickers + subs if due[t]])
+    fin_after = {
+        t: {s: "%d-Q%d" % latest[(t, s)][0] for s in due[t] if (t, s) in latest}
+        for t in tickers + subs
+        if due[t] and t in have_financials
+    }
+    fin_after = {t: v for t, v in fin_after.items() if v}
 
     from valuation.ingest import fhsc_bridge
     from valuation.ingest.pipeline import _incremental_price_start
@@ -112,6 +146,12 @@ def run_weekly_auto_update(
     fhsc_stats = fhsc_bridge.prefetch(
         {t: _incremental_price_start(t) for t in tickers}, ["prices", "foreign", "prop"]
     )
+    fhsc_fin_stats = None
+    fin_sources: dict[str, int] = {}
+    if fin_after:
+        if progress_callback:
+            progress_callback(0, total, f"Đang tải trước BCTC {len(fin_after)} mã từ FHSC...")
+        fhsc_fin_stats = fhsc_bridge.prefetch_financials(fin_after)
 
     for idx, ticker in enumerate(tickers, start=1):
         status_msg = f"Đang cập nhật {ticker} ({idx}/{total})..."
@@ -128,6 +168,11 @@ def run_weekly_auto_update(
                 include_yearly=ticker not in have_financials,
                 statements=due[ticker],
             )
+
+            for part in (ingest_result.get("financials") or {}).values():
+                src = (part.get("quarter") or {}).get("source")
+                if (part.get("quarter") or {}).get("status") == "UPDATED" and src:
+                    fin_sources[src] = fin_sources.get(src, 0) + 1
 
             # 2. Ingest Báo cáo định giá CTCK — từng nguồn độc lập
             for source_name, importer in _CONSENSUS_SOURCES:
@@ -203,12 +248,15 @@ def run_weekly_auto_update(
         f"{' (' + ', '.join(subs_bad) + ')' if subs_bad else ''}. "
         f"Khuyến nghị CTCK thu được: {consensus_summary}. "
         f"BCTC đã đủ quý gần nhất, không tải lại: {len(fin_skipped)}/{total} mã."
+        + (f" Bảng BCTC quý đã tải theo nguồn: {fin_sources}." if fin_sources else "")
     )
     logger.info(summary_msg)
 
     fhsc_bridge.clear()
     return {
         "fhsc": fhsc_stats,
+        "fhsc_financials": fhsc_fin_stats,
+        "financials_sources": fin_sources,
         "status": "SUCCESS" if not (partial_count or fail_count or subs_bad) else "PARTIAL",
         "total": total,
         "success_count": success_count,

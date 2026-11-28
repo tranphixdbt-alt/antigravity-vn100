@@ -456,9 +456,13 @@ def test_weekly_update_skips_financial_calls_when_latest_quarter_stored(monkeypa
     monkeypatch.setattr(weekly_updater, "_today_vn", lambda: __import__("datetime").date(2026, 11, 26))
     monkeypatch.setattr(cfg_mod, "load_sotp_holdings", lambda: {"holders": {}})
     monkeypatch.setattr(fhsc_bridge, "prefetch", lambda *_a, **_k: {})
+    asked_fhsc = []
+    monkeypatch.setattr(fhsc_bridge, "prefetch_financials", lambda after, **_k: asked_fhsc.append(after) or {"ok": 0})
 
     with factory() as db:
         out = weekly_updater.run_weekly_auto_update(db)
+    # D130: FHSC được hỏi trước đúng bảng còn thiếu, kèm kỳ cuối đã có để chỉ lấy kỳ mới hơn
+    assert asked_fhsc == [{"HALF": {"CF": "2026-Q2"}}]
     assert calls["FULL"] == (("prices",), ())
     assert calls["HALF"] == (("prices", "financials"), ("CF",))
     assert out["financials_skipped"] == ["FULL"]

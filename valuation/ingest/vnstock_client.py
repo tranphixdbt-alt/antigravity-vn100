@@ -96,6 +96,19 @@ class VnstockClient:
         statement_type: 'BS' (Balance Sheet), 'IS' (Income Statement), 'CF' (Cash Flow)
         period: 'quarter' hoặc 'year'
         """
+        if period == "quarter":
+            # D130: job đã tải trước BCTC quý từ FHSC → dùng nếu đổi được sang chỉ tiêu VCI và đủ chỉ tiêu bắt buộc;
+            # không thì gọi VCI như cũ. Kết quả rỗng = FHSC chưa có kỳ mới hơn DB → cũng hỏi VCI.
+            from valuation.ingest import fhsc_bridge
+            from valuation.ingest.taxonomy import fhsc_to_legacy_long
+
+            hit = fhsc_bridge.cached(symbol, f"fin_{statement_type}", "")
+            if hit is not None and not hit.empty:
+                try:
+                    fhsc_to_legacy_long(hit, statement_type)
+                    return hit
+                except ValueError as exc:
+                    logger.warning("BCTC FHSC %s %s không dùng được, gọi VCI: %s", symbol, statement_type, exc)
         self._ensure_api_key()
 
         def _fetch():

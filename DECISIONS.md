@@ -1614,3 +1614,21 @@ Routine `trig_01R7tohvvnWM5t1jiGx7odZo` đổi nguồn sang `vn100_knowledge` (c
 - **Bước sau (người dùng chọn 27/11: FHSC chính → Vietcap → KBS):** thêm nguồn BCTC dự phòng trước mùa báo cáo quý 4 (cuối 01/2027).
 - Test: `tests/test_ingest.py::test_statements_due_only_asks_tables_missing_latest_quarter`,
   `::test_weekly_update_skips_financial_calls_when_latest_quarter_stored`, `::test_run_ingest_fetches_only_requested_statements`.
+
+### D130 — BCTC quý lấy FHSC trước, VCI dự phòng (2026-11-28, người dùng chọn « FHSC chính, VCI dự phòng » và « 3 »)
+- **Vì sao:** vnstock 4 (đường VCI) báo ngừng từ 10/11/2026; VCI hay trả 418 buổi sáng (D129). FHSC (vnstock 6, `~/.venv_6x`)
+  đã dùng cho giá/dòng tiền (D95, D97) và có BCTC quý dạng dọc mẫu biểu VAS (`IS_NET_REVENUE`…, đơn vị đồng).
+- **Đối chiếu trước khi làm (golden, AGENTS §3.8):** tải FHSC 20 mã (DN: DGC FPT GAS GMD HPG MWG PNJ REE VHM VNM; TCTD: ACB BID MBB
+  TCB VCB; CTCK: HCM SSI VIX VND; BH: BVH), so từng ô với số VCI trong DB 2023Q1–2026Q3. Mẫu DN và TCTD: quý 1/quý 3 khớp
+  5.779/5.796 ô trong 0,1%; 17 ô lệch là VCI ghi 0/thiếu (DGC đầu tư ngắn hạn) hoặc FHSC sai lẻ (VHM lợi ích thiểu số Q1/2024:
+  TCBS = VCI). Quý 2/quý 4 lệch 328/5.163 ô vì FHSC trả số đã soát xét/kiểm toán, VCI trong DB giữ số báo cáo quý ban đầu
+  (vd PNJ Q2/2026 LNST VCI −283 tỷ, FHSC và TCBS −739 tỷ). Ánh xạ trùng bảng `items` cũ ở mọi chỉ tiêu so được.
+- **Làm:** `config/financial_taxonomy.json` mục `fhsc` (ánh xạ theo mẫu biểu → bảng → chỉ tiêu VCI, dấu, bằng chứng; chỉ tiêu bắt
+  buộc mỗi bảng). `scripts/fhsc_fetch.py` thêm loại `fin_BS/IS/CF`. `fhsc_bridge.prefetch_financials` tải theo lô (10 mã, hạn giờ
+  riêng, trần 40 mã/đợt vì ~18 s/bảng), chỉ giữ kỳ MỚI HƠN kỳ cuối đã có trong DB (không chép số đã soát xét đè lịch sử).
+  `vnstock_client.get_financials` dùng FHSC nếu đổi được và đủ chỉ tiêu bắt buộc, không thì VCI. Dòng ghi có `source='fhsc'`.
+  `statements_due`: quý mới nhất chỉ có dòng FHSC → đợt sau vẫn xin VCI để bổ sung chỉ tiêu chưa ánh xạ.
+- **Chưa làm:** mẫu CTCK, BH (thiếu chỉ tiêu khớp) → vẫn VCI. Nút « Tải mới » từng mã vẫn VCI. Số soát xét/kiểm toán quý 2/quý 4
+  trong DB chưa cập nhật (chính sách DO NOTHING) — chờ người dùng quyết.
+- Test: `tests/test_fhsc_financials.py` (golden HPG, VCB Q1+Q3/2026 từ số thật; lô, lọc kỳ, ngoài giờ, mẫu chưa đối chiếu → VCI,
+  nguồn ghi DB, quét sau vẫn xin VCI, script tải). Chạy thật trong container 28/11: HPG IS 36/36 ô, VCB BS 28/28 ô khớp DB.

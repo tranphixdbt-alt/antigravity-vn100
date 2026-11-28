@@ -516,11 +516,13 @@ def run_ingest(
                 df_long_q = unpivot_financials(df_fin_q, stmt_type)
                 if df_long_q.empty:
                     raise ValueError("Nguồn không trả dữ liệu BCTC quý")
+                df_long_q["source"] = df_fin_q.attrs.get("source", "vnstock")  # D130: truy vết FHSC/VCI
                 upsert_financials(df_long_q, ticker)
                 successful_units += 1
                 statement_result["quarter"] = {
                     "status": "UPDATED",
                     "rows": len(df_long_q),
+                    "source": df_fin_q.attrs.get("source", "vci"),
                 }
                 latest = df_long_q.sort_values(["fiscal_year", "fiscal_quarter"]).iloc[
                     -1

@@ -101,7 +101,11 @@ def unpivot_financials(df_wide: pd.DataFrame, statement_type: str) -> pd.DataFra
     # Tìm các cột là quý (format: YYYY-QX) hoặc năm (format: YYYY)
     value_vars = [c for c in df_wide.columns if re.match(r"^\d{4}(-Q\d)?$", str(c))]
 
-    if "id" in df_wide.columns and "unit" in df_wide.columns:
+    if df_wide.attrs.get("source") == "fhsc":
+        from valuation.ingest.taxonomy import fhsc_to_legacy_long  # D130
+
+        df_long = fhsc_to_legacy_long(df_wide, statement_type)
+    elif "id" in df_wide.columns and "unit" in df_wide.columns:
         from valuation.ingest.taxonomy import taxonomy_to_legacy_long
 
         df_long = taxonomy_to_legacy_long(df_wide, statement_type)

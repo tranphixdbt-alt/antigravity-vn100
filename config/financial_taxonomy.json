@@ -113,5 +113,506 @@
     "CF_EFFECT_OF_FOREIGN_EXCHANGE_DIFFERENCES": "effect_of_foreign_exchange_differences",
     "CF_CASH_AND_CASH_EQUIVALENTS_AT_BEGINNING_OF_PERIOD": "cash_and_cash_equivalents_at_beginning_of_period",
     "CF_CASH_AND_CASH_EQUIVALENTS_AT_END_OF_PERIOD": "cash_and_cash_equivalents_at_end_of_period"
+  },
+  "fhsc": {
+    "version": "fhsc-20261128",
+    "evidence": "D130: đối chiếu số FHSC (Fundamental fhsc, quý) với số VCI đã lưu trong DB VPS ngày 28/11/2026, 2023Q1–2026Q3. DN: DGC FPT GAS GMD HPG MWG PNJ REE VHM VNM; TCTD: ACB BID MBB TCB VCB. Một cặp được nhận khi mọi quý 1 và quý 3 khớp trong 0,1% (quý 2/quý 4 có thể lệch vì FHSC trả số đã soát xét/kiểm toán); trùng bảng items cũ thì giữ id cũ. Mẫu CTCK, BH chưa nhận (thiếu chỉ tiêu) → VCI.",
+    "templates": {
+      "DN": {
+        "BS": {
+          "accounts_receivable": {
+            "id": "BS_SHORT_TERM_RECEIVABLES",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "capital_and_reserves": {
+            "id": "BS_OWNERS_EQUITY",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "cash": {
+            "id": "BS_CASH",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "cash_and_cash_equivalents": {
+            "id": "BS_CASH_AND_PRECIOUS_METALS",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "common_shares": {
+            "id": "BS_CHARTER_CAPITAL",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "construction_in_progress": {
+            "id": "BS_CAPITAL_CONSTRUCTION_IN_PROGRESS",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "current_assets": {
+            "id": "BS_SHORT_TERM_ASSETS",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "current_liabilities": {
+            "id": "BS_SHORT_TERM_LIABILITIES",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "deferred_revenue": {
+            "id": "BS_LONG_TERM_UNEARNED_REVENUE",
+            "sign": 1,
+            "evidence": "6/10 mã"
+          },
+          "fixed_assets": {
+            "id": "BS_FIXED_ASSETS",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "inventories": {
+            "id": "BS_INVENTORIES_GROSS",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "inventories_net": {
+            "id": "BS_INVENTORIES",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "investment_properties": {
+            "id": "BS_INVESTMENT_PROPERTIES",
+            "sign": 1,
+            "evidence": "5/10 mã"
+          },
+          "investments_in_associates": {
+            "id": "BS_INVESTMENTS_IN_JOINT_VENTURES",
+            "sign": 1,
+            "evidence": "7/10 mã"
+          },
+          "liabilities": {
+            "id": "BS_TOTAL_LIABILITIES",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "long_term_assets": {
+            "id": "BS_LONG_TERM_ASSETS",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "long_term_borrowings": {
+            "id": "BS_LONG_TERM_BORROWINGS",
+            "sign": 1,
+            "evidence": "8/10 mã"
+          },
+          "long_term_cost_of_work_in_progress": {
+            "id": "BS_LONG_TERM_PRODUCTION_IN_PROGRESS",
+            "sign": 1,
+            "evidence": "2/10 mã"
+          },
+          "long_term_investments": {
+            "id": "BS_LONG_TERM_INVESTMENTS",
+            "sign": 1,
+            "evidence": "9/10 mã"
+          },
+          "long_term_liabilities": {
+            "id": "BS_LONG_TERM_LIABILITIES",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "minority_interests": {
+            "id": "BS_MINORITY_INTEREST",
+            "sign": 1,
+            "evidence": "8/10 mã"
+          },
+          "other_current_assets": {
+            "id": "BS_OTHER_SHORT_TERM_ASSETS",
+            "sign": 1,
+            "evidence": "9/10 mã"
+          },
+          "other_long_term_assets": {
+            "id": "BS_OTHER_LONG_TERM_ASSETS",
+            "sign": 1,
+            "evidence": "9/10 mã"
+          },
+          "owners_equity": {
+            "id": "BS_EQUITY",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "paid_in_capital": {
+            "id": "BS_CHARTER_CAPITAL",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "provision_for_decline_in_inventories": {
+            "id": "BS_PROVISION_INVENTORIES",
+            "sign": 1,
+            "evidence": "9/10 mã"
+          },
+          "short_term_borrowings": {
+            "id": "BS_SHORT_TERM_BORROWINGS",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "short_term_investments": {
+            "id": "BS_SHORT_TERM_INVESTMENTS",
+            "sign": 1,
+            "evidence": "9/10 mã"
+          },
+          "short_term_unrealized_revenue": {
+            "id": "BS_SHORT_TERM_UNEARNED_REVENUE",
+            "sign": 1,
+            "evidence": "8/10 mã"
+          },
+          "tangible_fixed_assets": {
+            "id": "BS_TANGIBLE_FIXED_ASSETS",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "total_assets": {
+            "id": "BS_TOTAL_ASSETS",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "trade_accounts_payable": {
+            "id": "BS_TRADE_ACCOUNTS_PAYABLE",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "trade_accounts_receivable": {
+            "id": "BS_TRADE_RECEIVABLES",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          }
+        },
+        "IS": {
+          "attributable_to_parent_company": {
+            "id": "IS_PROFIT_AFTER_TAX_FOR_SHAREHOLDERS_OF_PARENT_COMPANY",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "business_income_tax_current": {
+            "id": "IS_CURRENT_CORPORATE_INCOME_TAX_EXPENSES",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "business_income_tax_deferred": {
+            "id": "IS_DEFERRED_INCOME_TAX_EXPENSES",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "corporate_income_tax_expenses": {
+            "id": "IS_CORPORATE_INCOME_TAX_EXPENSES",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "cost_of_sales": {
+            "id": "IS_COST_OF_GOODS_SOLD",
+            "sign": 1,
+            "evidence": "9/10 mã"
+          },
+          "financial_expenses": {
+            "id": "IS_FINANCIAL_EXPENSES",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "financial_income": {
+            "id": "IS_FINANCIAL_INCOME",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "gain_loss_from_joint_ventures_from_2015": {
+            "id": "IS_SHARE_OF_ASSOCIATES_AND_JOINT_VENTURES_RESULT",
+            "sign": 1,
+            "evidence": "7/10 mã"
+          },
+          "general_and_admin_expenses": {
+            "id": "IS_GENERAL_AND_ADMINISTRATIVE_EXPENSES",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "gross_profit": {
+            "id": "IS_GROSS_PROFIT",
+            "sign": 1,
+            "evidence": "9/10 mã"
+          },
+          "interest_expenses": {
+            "id": "IS_INTEREST_EXPENSES",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "minority_interests": {
+            "id": "IS_MINORITY_INTEREST",
+            "sign": 1,
+            "evidence": "9/10 mã"
+          },
+          "net_accounting_profit_loss_before_tax": {
+            "id": "IS_PROFIT_BEFORE_TAX",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "net_profit_loss_after_tax": {
+            "id": "IS_NET_PROFIT_AFTER_TAX",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "net_sales": {
+            "id": "IS_NET_REVENUE",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "operating_profit_loss": {
+            "id": "IS_OPERATING_PROFIT",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "sales": {
+            "id": "IS_REVENUE",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "selling_expenses": {
+            "id": "IS_SELLING_EXPENSES",
+            "sign": 1,
+            "evidence": "9/10 mã"
+          }
+        },
+        "CF": {
+          "depreciation_and_amortization": {
+            "id": "CF_DEPRECIATION_AND_AMORTISATION",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "dividends_paid": {
+            "id": "CF_DIVIDENDS_PAID",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "effect_of_foreign_exchange_differences": {
+            "id": "CF_EFFECT_OF_FOREIGN_EXCHANGE_DIFFERENCES",
+            "sign": 1,
+            "evidence": "9/10 mã"
+          },
+          "interest_expense": {
+            "id": "CF_INTEREST_EXPENSE",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "net_cash_inflows_outflows_from_financing_activities": {
+            "id": "CF_NET_CASH_FLOWS_FROM_FINANCING_ACTIVITIES",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "net_cash_inflows_outflows_from_investing_activities": {
+            "id": "CF_NET_CASH_FLOWS_FROM_INVESTING_ACTIVITIES",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "net_cash_inflows_outflows_from_operating_activities": {
+            "id": "CF_NET_CASH_FLOWS_FROM_OPERATING_ACTIVITIES",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "net_profit_loss_before_tax": {
+            "id": "CF_PROFIT_BEFORE_TAX",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          },
+          "proceeds_from_issue_of_shares": {
+            "id": "CF_PROCEEDS_FROM_ISSUANCE_OF_SHARES",
+            "sign": 1,
+            "evidence": "9/10 mã"
+          },
+          "purchases_of_fixed_assets_and_other_long_term_assets": {
+            "id": "CF_PAYMENTS_FOR_FIXED_ASSETS",
+            "sign": 1,
+            "evidence": "10/10 mã"
+          }
+        }
+      },
+      "TCTD": {
+        "BS": {
+          "capital_surplus": {
+            "id": "BS_SHARE_PREMIUM",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "cash_and_precious_metals": {
+            "id": "BS_CASH_AND_PRECIOUS_METALS",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "charter_capital": {
+            "id": "BS_CHARTER_CAPITAL",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "deposits_from_customers": {
+            "id": "BS_CUSTOMER_DEPOSITS",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "fixed_assets": {
+            "id": "BS_FIXED_ASSETS",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "investment_properties": {
+            "id": "BS_INVESTMENT_PROPERTIES",
+            "sign": 1,
+            "evidence": "2/5 mã"
+          },
+          "loans_and_advances_to_customers": {
+            "id": "BS_LOANS_TO_CUSTOMERS_GROSS",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "loans_and_advances_to_customers_net": {
+            "id": "BS_LOANS_TO_CUSTOMERS",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "minority_interest": {
+            "id": "BS_MINORITY_INTEREST",
+            "sign": 1,
+            "evidence": "4/5 mã"
+          },
+          "owners_equity": {
+            "id": "BS_EQUITY",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "retained_earnings": {
+            "id": "BS_RETAINED_EARNINGS",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "tangible_fixed_assets": {
+            "id": "BS_TANGIBLE_FIXED_ASSETS",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "total_assets": {
+            "id": "BS_TOTAL_ASSETS",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "total_liabilities": {
+            "id": "BS_TOTAL_LIABILITIES",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          }
+        },
+        "IS": {
+          "attributable_to_parent_company": {
+            "id": "IS_PROFIT_AFTER_TAX_FOR_SHAREHOLDERS_OF_PARENT_COMPANY",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "business_income_tax_current": {
+            "id": "IS_CURRENT_CORPORATE_INCOME_TAX_EXPENSES",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "business_income_tax_deferred": {
+            "id": "IS_DEFERRED_INCOME_TAX_EXPENSES",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "minority_interest": {
+            "id": "IS_MINORITY_INTEREST",
+            "sign": -1,
+            "evidence": "4/5 mã"
+          },
+          "net_accounting_profit_loss_before_tax": {
+            "id": "IS_PROFIT_BEFORE_TAX",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "net_interest_income": {
+            "id": "IS_NET_INTEREST_INCOME",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "net_profit_loss_after_tax": {
+            "id": "IS_NET_PROFIT_AFTER_TAX",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "provision_for_credit_losses": {
+            "id": "IS_PROVISION_FOR_CREDIT_LOSSES",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "total_operating_income": {
+            "id": "IS_TOTAL_OPERATING_INCOME",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "general_and_admin_expenses": {
+            "id": "IS_OPERATING_EXPENSES",
+            "sign": 1,
+            "evidence": "5/5 mã; giống quy tắc ngân hàng sẵn có trong taxonomy_to_legacy_long"
+          }
+        },
+        "CF": {
+          "dividends_paid": {
+            "id": "CF_DIVIDENDS_PAID",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "effect_of_foreign_exchange_differences": {
+            "id": "CF_EFFECT_OF_FOREIGN_EXCHANGE_DIFFERENCES",
+            "sign": 1,
+            "evidence": "2/5 mã"
+          },
+          "net_cash_from_investing_activities": {
+            "id": "CF_NET_CASH_FLOWS_FROM_INVESTING_ACTIVITIES",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "net_cash_from_operating_activities": {
+            "id": "CF_NET_CASH_FLOWS_FROM_OPERATING_ACTIVITIES",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          },
+          "purchases_of_fixed_assets_and_other_long_term_assets": {
+            "id": "CF_PAYMENTS_FOR_FIXED_ASSETS",
+            "sign": 1,
+            "evidence": "5/5 mã"
+          }
+        }
+      }
+    },
+    "required": {
+      "DN": {
+        "BS": [
+          "total_assets",
+          "owners_equity"
+        ],
+        "IS": [
+          "net_sales",
+          "net_profit_loss_after_tax"
+        ],
+        "CF": [
+          "net_cash_inflows_outflows_from_operating_activities"
+        ]
+      },
+      "TCTD": {
+        "BS": [
+          "total_assets",
+          "owners_equity",
+          "deposits_from_customers"
+        ],
+        "IS": [
+          "net_interest_income",
+          "net_profit_loss_after_tax"
+        ],
+        "CF": [
+          "net_cash_from_operating_activities"
+        ]
+      }
+    }
   }
 }

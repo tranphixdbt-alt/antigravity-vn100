@@ -1,0 +1,1307 @@
+{
+ "nguon": "FHSC Fundamental(fhsc) quý, tải 28/11/2026 trên VPS; kỳ vọng = số VCI trong DB VPS cùng ngày (golden D130)",
+ "bang": [
+  {
+   "ma": "HPG",
+   "bang": "BS",
+   "template": "DN",
+   "rows": [
+    {
+     "period": "2026-Q3",
+     "id": "BS_SHORT_TERM_ASSETS",
+     "unit": "VNĐ",
+     "value": 114130245788457.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_CASH_AND_PRECIOUS_METALS",
+     "unit": "VNĐ",
+     "value": 6852876731299.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_CASH",
+     "unit": "VNĐ",
+     "value": 2099322069470.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_SHORT_TERM_INVESTMENTS",
+     "unit": "VNĐ",
+     "value": 39273855125563.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_SHORT_TERM_RECEIVABLES",
+     "unit": "VNĐ",
+     "value": 16896454116193.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_TRADE_RECEIVABLES",
+     "unit": "VNĐ",
+     "value": 12237586718883.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_INVENTORIES",
+     "unit": "VNĐ",
+     "value": 46949170967714.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_INVENTORIES_GROSS",
+     "unit": "VNĐ",
+     "value": 47021643392102.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_PROVISION_INVENTORIES",
+     "unit": "VNĐ",
+     "value": -72472424388.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_OTHER_SHORT_TERM_ASSETS",
+     "unit": "VNĐ",
+     "value": 3094527193788.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_LONG_TERM_ASSETS",
+     "unit": "VNĐ",
+     "value": 169319524676146.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_FIXED_ASSETS",
+     "unit": "VNĐ",
+     "value": 132668551246046.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_TANGIBLE_FIXED_ASSETS",
+     "unit": "VNĐ",
+     "value": 132458330440788.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_INVESTMENT_PROPERTIES",
+     "unit": "VNĐ",
+     "value": 0.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_LONG_TERM_PRODUCTION_IN_PROGRESS",
+     "unit": "VNĐ",
+     "value": 31891464340.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_CAPITAL_CONSTRUCTION_IN_PROGRESS",
+     "unit": "VNĐ",
+     "value": 16113318372418.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_LONG_TERM_INVESTMENTS",
+     "unit": "VNĐ",
+     "value": 12666427135738.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_INVESTMENTS_IN_JOINT_VENTURES",
+     "unit": "VNĐ",
+     "value": 12664127135738.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_OTHER_LONG_TERM_ASSETS",
+     "unit": "VNĐ",
+     "value": 7041251423410.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_TOTAL_ASSETS",
+     "unit": "VNĐ",
+     "value": 283449770464603.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_TOTAL_LIABILITIES",
+     "unit": "VNĐ",
+     "value": 133881417845277.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_SHORT_TERM_LIABILITIES",
+     "unit": "VNĐ",
+     "value": 102807599304288.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_TRADE_ACCOUNTS_PAYABLE",
+     "unit": "VNĐ",
+     "value": 16773046559276.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_SHORT_TERM_UNEARNED_REVENUE",
+     "unit": "VNĐ",
+     "value": 77474638099.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_SHORT_TERM_BORROWINGS",
+     "unit": "VNĐ",
+     "value": 78615048528530.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_LONG_TERM_LIABILITIES",
+     "unit": "VNĐ",
+     "value": 31073818540989.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_LONG_TERM_UNEARNED_REVENUE",
+     "unit": "VNĐ",
+     "value": 0.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_LONG_TERM_BORROWINGS",
+     "unit": "VNĐ",
+     "value": 27121712703040.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_EQUITY",
+     "unit": "VNĐ",
+     "value": 149568352619326.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_OWNERS_EQUITY",
+     "unit": "VNĐ",
+     "value": 149568352619326.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_CHARTER_CAPITAL",
+     "unit": "VNĐ",
+     "value": 84429645200000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_MINORITY_INTEREST",
+     "unit": "VNĐ",
+     "value": 772935036121.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_SHORT_TERM_ASSETS",
+     "unit": "VNĐ",
+     "value": 104365180994071.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_CASH_AND_PRECIOUS_METALS",
+     "unit": "VNĐ",
+     "value": 11455231038505.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_CASH",
+     "unit": "VNĐ",
+     "value": 3614809922085.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_SHORT_TERM_INVESTMENTS",
+     "unit": "VNĐ",
+     "value": 24267452864302.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_SHORT_TERM_RECEIVABLES",
+     "unit": "VNĐ",
+     "value": 16692782771439.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_TRADE_RECEIVABLES",
+     "unit": "VNĐ",
+     "value": 10919196457706.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_INVENTORIES",
+     "unit": "VNĐ",
+     "value": 43515585272210.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_INVENTORIES_GROSS",
+     "unit": "VNĐ",
+     "value": 43571823623004.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_PROVISION_INVENTORIES",
+     "unit": "VNĐ",
+     "value": -56238350794.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_OTHER_SHORT_TERM_ASSETS",
+     "unit": "VNĐ",
+     "value": 7993939737022.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_LONG_TERM_ASSETS",
+     "unit": "VNĐ",
+     "value": 154962319211157.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_FIXED_ASSETS",
+     "unit": "VNĐ",
+     "value": 134574365284040.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_TANGIBLE_FIXED_ASSETS",
+     "unit": "VNĐ",
+     "value": 134372566192062.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_INVESTMENT_PROPERTIES",
+     "unit": "VNĐ",
+     "value": 519713379632.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_LONG_TERM_PRODUCTION_IN_PROGRESS",
+     "unit": "VNĐ",
+     "value": 395261847976.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_CAPITAL_CONSTRUCTION_IN_PROGRESS",
+     "unit": "VNĐ",
+     "value": 10328735819240.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_LONG_TERM_INVESTMENTS",
+     "unit": "VNĐ",
+     "value": 1860315612782.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_INVESTMENTS_IN_JOINT_VENTURES",
+     "unit": "VNĐ",
+     "value": 1860315612782.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_OTHER_LONG_TERM_ASSETS",
+     "unit": "VNĐ",
+     "value": 6552910435885.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_TOTAL_ASSETS",
+     "unit": "VNĐ",
+     "value": 259327500205228.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_TOTAL_LIABILITIES",
+     "unit": "VNĐ",
+     "value": 119545707998756.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_SHORT_TERM_LIABILITIES",
+     "unit": "VNĐ",
+     "value": 86369839061570.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_TRADE_ACCOUNTS_PAYABLE",
+     "unit": "VNĐ",
+     "value": 17164200903296.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_SHORT_TERM_UNEARNED_REVENUE",
+     "unit": "VNĐ",
+     "value": 60310161581.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_SHORT_TERM_BORROWINGS",
+     "unit": "VNĐ",
+     "value": 62799568273773.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_LONG_TERM_LIABILITIES",
+     "unit": "VNĐ",
+     "value": 33175868937186.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_LONG_TERM_UNEARNED_REVENUE",
+     "unit": "VNĐ",
+     "value": 0.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_LONG_TERM_BORROWINGS",
+     "unit": "VNĐ",
+     "value": 27817253418546.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_EQUITY",
+     "unit": "VNĐ",
+     "value": 139781792206472.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_OWNERS_EQUITY",
+     "unit": "VNĐ",
+     "value": 139781792206472.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_CHARTER_CAPITAL",
+     "unit": "VNĐ",
+     "value": 76754658550000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_MINORITY_INTEREST",
+     "unit": "VNĐ",
+     "value": 837215500064.0
+    }
+   ],
+   "ky_vong_vci": {
+    "2026-Q1|accounts_receivable": 16692782771439,
+    "2026-Q1|capital_and_reserves": 139781792206472,
+    "2026-Q1|cash": 3614809922085,
+    "2026-Q1|cash_and_cash_equivalents": 11455231038505,
+    "2026-Q1|common_shares": 76754658550000,
+    "2026-Q1|construction_in_progress": 10328735819240,
+    "2026-Q1|current_assets": 104365180994071,
+    "2026-Q1|current_liabilities": 86369839061570,
+    "2026-Q1|deferred_revenue": 0,
+    "2026-Q1|fixed_assets": 134574365284040,
+    "2026-Q1|inventories": 43571823623004,
+    "2026-Q1|inventories_net": 43515585272210,
+    "2026-Q1|investment_properties": 519713379632,
+    "2026-Q1|investments_in_associates": 1860315612782,
+    "2026-Q1|liabilities": 119545707998756,
+    "2026-Q1|long_term_assets": 154962319211157,
+    "2026-Q1|long_term_borrowings": 27817253418546,
+    "2026-Q1|long_term_cost_of_work_in_progress": 395261847976,
+    "2026-Q1|long_term_investments": 1860315612782,
+    "2026-Q1|long_term_liabilities": 33175868937186,
+    "2026-Q1|minority_interests": 837215500064,
+    "2026-Q1|other_current_assets": 7993939737022,
+    "2026-Q1|other_long_term_assets": 6552910435885,
+    "2026-Q1|owners_equity": 139781792206472,
+    "2026-Q1|paid_in_capital": 76754658550000,
+    "2026-Q1|provision_for_decline_in_inventories": -56238350794,
+    "2026-Q1|short_term_borrowings": 62799568273773,
+    "2026-Q1|short_term_investments": 24267452864302,
+    "2026-Q1|short_term_unrealized_revenue": 60310161581,
+    "2026-Q1|tangible_fixed_assets": 134372566192062,
+    "2026-Q1|total_assets": 259327500205228,
+    "2026-Q1|trade_accounts_payable": 17164200903296,
+    "2026-Q1|trade_accounts_receivable": 10919196457706,
+    "2026-Q3|accounts_receivable": 16896454116193,
+    "2026-Q3|capital_and_reserves": 149568352619326,
+    "2026-Q3|cash": 2099322069470,
+    "2026-Q3|cash_and_cash_equivalents": 6852876731299,
+    "2026-Q3|common_shares": 84429645200000,
+    "2026-Q3|construction_in_progress": 16113318372418,
+    "2026-Q3|current_assets": 114130245788457,
+    "2026-Q3|current_liabilities": 102807599304288,
+    "2026-Q3|deferred_revenue": 0,
+    "2026-Q3|fixed_assets": 132668551246046,
+    "2026-Q3|inventories": 47021643392102,
+    "2026-Q3|inventories_net": 46949170967714,
+    "2026-Q3|investment_properties": 0,
+    "2026-Q3|investments_in_associates": 12664127135738,
+    "2026-Q3|liabilities": 133881417845277,
+    "2026-Q3|long_term_assets": 169319524676146,
+    "2026-Q3|long_term_borrowings": 27121712703040,
+    "2026-Q3|long_term_cost_of_work_in_progress": 31891464340,
+    "2026-Q3|long_term_investments": 12666427135738,
+    "2026-Q3|long_term_liabilities": 31073818540989,
+    "2026-Q3|minority_interests": 772935036121,
+    "2026-Q3|other_current_assets": 3094527193788,
+    "2026-Q3|other_long_term_assets": 7041251423410,
+    "2026-Q3|owners_equity": 149568352619326,
+    "2026-Q3|paid_in_capital": 84429645200000,
+    "2026-Q3|provision_for_decline_in_inventories": -72472424388,
+    "2026-Q3|short_term_borrowings": 78615048528530,
+    "2026-Q3|short_term_investments": 39273855125563,
+    "2026-Q3|short_term_unrealized_revenue": 77474638099,
+    "2026-Q3|tangible_fixed_assets": 132458330440788,
+    "2026-Q3|total_assets": 283449770464603,
+    "2026-Q3|trade_accounts_payable": 16773046559276,
+    "2026-Q3|trade_accounts_receivable": 12237586718883
+   }
+  },
+  {
+   "ma": "HPG",
+   "bang": "IS",
+   "template": "DN",
+   "rows": [
+    {
+     "period": "2026-Q3",
+     "id": "IS_REVENUE",
+     "unit": "VNĐ",
+     "value": 62669083327239.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_NET_REVENUE",
+     "unit": "VNĐ",
+     "value": 62214187236976.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_COST_OF_GOODS_SOLD",
+     "unit": "VNĐ",
+     "value": -50291718592341.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_GROSS_PROFIT",
+     "unit": "VNĐ",
+     "value": 11922468644635.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_FINANCIAL_INCOME",
+     "unit": "VNĐ",
+     "value": 1187964192001.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_FINANCIAL_EXPENSES",
+     "unit": "VNĐ",
+     "value": -2134779639341.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_INTEREST_EXPENSES",
+     "unit": "VNĐ",
+     "value": -1774028837792.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_SHARE_OF_ASSOCIATES_AND_JOINT_VENTURES_RESULT",
+     "unit": "VNĐ",
+     "value": 0.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_SELLING_EXPENSES",
+     "unit": "VNĐ",
+     "value": -1692092188248.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_GENERAL_AND_ADMINISTRATIVE_EXPENSES",
+     "unit": "VNĐ",
+     "value": -461399322972.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_OPERATING_PROFIT",
+     "unit": "VNĐ",
+     "value": 8822161686075.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_PROFIT_BEFORE_TAX",
+     "unit": "VNĐ",
+     "value": 9108749304090.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_CORPORATE_INCOME_TAX_EXPENSES",
+     "unit": "VNĐ",
+     "value": -843288841124.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_CURRENT_CORPORATE_INCOME_TAX_EXPENSES",
+     "unit": "VNĐ",
+     "value": -822816533926.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_DEFERRED_INCOME_TAX_EXPENSES",
+     "unit": "VNĐ",
+     "value": -20472307198.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_NET_PROFIT_AFTER_TAX",
+     "unit": "VNĐ",
+     "value": 8265460462966.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_PROFIT_AFTER_TAX_FOR_SHAREHOLDERS_OF_PARENT_COMPANY",
+     "unit": "VNĐ",
+     "value": 8217339610974.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_MINORITY_INTEREST",
+     "unit": "VNĐ",
+     "value": 48120851992.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_REVENUE",
+     "unit": "VNĐ",
+     "value": 53312910120686.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_NET_REVENUE",
+     "unit": "VNĐ",
+     "value": 52900847302653.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_COST_OF_GOODS_SOLD",
+     "unit": "VNĐ",
+     "value": -44535778694658.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_GROSS_PROFIT",
+     "unit": "VNĐ",
+     "value": 8365068607995.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_FINANCIAL_INCOME",
+     "unit": "VNĐ",
+     "value": 5938347436208.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_FINANCIAL_EXPENSES",
+     "unit": "VNĐ",
+     "value": -1868827249709.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_INTEREST_EXPENSES",
+     "unit": "VNĐ",
+     "value": -1333414699291.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_SHARE_OF_ASSOCIATES_AND_JOINT_VENTURES_RESULT",
+     "unit": "VNĐ",
+     "value": 315612782.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_SELLING_EXPENSES",
+     "unit": "VNĐ",
+     "value": -1344969024100.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_GENERAL_AND_ADMINISTRATIVE_EXPENSES",
+     "unit": "VNĐ",
+     "value": -385901879604.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_OPERATING_PROFIT",
+     "unit": "VNĐ",
+     "value": 10704033503572.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_PROFIT_BEFORE_TAX",
+     "unit": "VNĐ",
+     "value": 10762183839545.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_CORPORATE_INCOME_TAX_EXPENSES",
+     "unit": "VNĐ",
+     "value": -1706265639522.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_CURRENT_CORPORATE_INCOME_TAX_EXPENSES",
+     "unit": "VNĐ",
+     "value": -1681871206942.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_DEFERRED_INCOME_TAX_EXPENSES",
+     "unit": "VNĐ",
+     "value": -24394432580.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_NET_PROFIT_AFTER_TAX",
+     "unit": "VNĐ",
+     "value": 9055918200023.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_PROFIT_AFTER_TAX_FOR_SHAREHOLDERS_OF_PARENT_COMPANY",
+     "unit": "VNĐ",
+     "value": 8994003244142.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_MINORITY_INTEREST",
+     "unit": "VNĐ",
+     "value": 61914955881.0
+    }
+   ],
+   "ky_vong_vci": {
+    "2026-Q1|attributable_to_parent_company": 8994003244142,
+    "2026-Q1|business_income_tax_current": -1681871206942,
+    "2026-Q1|business_income_tax_deferred": -24394432580,
+    "2026-Q1|corporate_income_tax_expenses": -1706265639522,
+    "2026-Q1|cost_of_sales": -44535778694658,
+    "2026-Q1|financial_expenses": -1868827249709,
+    "2026-Q1|financial_income": 5938347436208,
+    "2026-Q1|gain_loss_from_joint_ventures_from_2015": 315612782,
+    "2026-Q1|general_and_admin_expenses": -385901879604,
+    "2026-Q1|gross_profit": 8365068607995,
+    "2026-Q1|interest_expenses": -1333414699291,
+    "2026-Q1|minority_interests": 61914955881,
+    "2026-Q1|net_accounting_profit_loss_before_tax": 10762183839545,
+    "2026-Q1|net_profit_loss_after_tax": 9055918200023,
+    "2026-Q1|net_sales": 52900847302653,
+    "2026-Q1|operating_profit_loss": 10704033503572,
+    "2026-Q1|sales": 53312910120686,
+    "2026-Q1|selling_expenses": -1344969024100,
+    "2026-Q3|attributable_to_parent_company": 8217339610974,
+    "2026-Q3|business_income_tax_current": -822816533926,
+    "2026-Q3|business_income_tax_deferred": -20472307198,
+    "2026-Q3|corporate_income_tax_expenses": -843288841124,
+    "2026-Q3|cost_of_sales": -50291718592341,
+    "2026-Q3|financial_expenses": -2134779639341,
+    "2026-Q3|financial_income": 1187964192001,
+    "2026-Q3|gain_loss_from_joint_ventures_from_2015": 0,
+    "2026-Q3|general_and_admin_expenses": -461399322972,
+    "2026-Q3|gross_profit": 11922468644635,
+    "2026-Q3|interest_expenses": -1774028837792,
+    "2026-Q3|minority_interests": 48120851992,
+    "2026-Q3|net_accounting_profit_loss_before_tax": 9108749304090,
+    "2026-Q3|net_profit_loss_after_tax": 8265460462966,
+    "2026-Q3|net_sales": 62214187236976,
+    "2026-Q3|operating_profit_loss": 8822161686075,
+    "2026-Q3|sales": 62669083327239,
+    "2026-Q3|selling_expenses": -1692092188248
+   }
+  },
+  {
+   "ma": "HPG",
+   "bang": "CF",
+   "template": "DN",
+   "rows": [
+    {
+     "period": "2026-Q3",
+     "id": "CF_NET_CASH_FLOWS_FROM_OPERATING_ACTIVITIES",
+     "unit": "VNĐ",
+     "value": 8294632187118.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "CF_PROFIT_BEFORE_TAX",
+     "unit": "VNĐ",
+     "value": 9108749304090.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "CF_DEPRECIATION_AND_AMORTISATION",
+     "unit": "VNĐ",
+     "value": 3063154901470.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "CF_INTEREST_EXPENSE",
+     "unit": "VNĐ",
+     "value": 1774028837792.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "CF_NET_CASH_FLOWS_FROM_INVESTING_ACTIVITIES",
+     "unit": "VNĐ",
+     "value": -18975745163431.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "CF_PAYMENTS_FOR_FIXED_ASSETS",
+     "unit": "VNĐ",
+     "value": -2083588212012.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "CF_NET_CASH_FLOWS_FROM_FINANCING_ACTIVITIES",
+     "unit": "VNĐ",
+     "value": 7755320117720.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "CF_PROCEEDS_FROM_ISSUANCE_OF_SHARES",
+     "unit": "VNĐ",
+     "value": 20720000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "CF_DIVIDENDS_PAID",
+     "unit": "VNĐ",
+     "value": -5405528275.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "CF_EFFECT_OF_FOREIGN_EXCHANGE_DIFFERENCES",
+     "unit": "VNĐ",
+     "value": -3387771017.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "CF_NET_CASH_FLOWS_FROM_OPERATING_ACTIVITIES",
+     "unit": "VNĐ",
+     "value": 6816755450021.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "CF_PROFIT_BEFORE_TAX",
+     "unit": "VNĐ",
+     "value": 10762183839545.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "CF_DEPRECIATION_AND_AMORTISATION",
+     "unit": "VNĐ",
+     "value": 2854213903270.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "CF_INTEREST_EXPENSE",
+     "unit": "VNĐ",
+     "value": 1333414699291.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "CF_NET_CASH_FLOWS_FROM_INVESTING_ACTIVITIES",
+     "unit": "VNĐ",
+     "value": -2921294017214.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "CF_PAYMENTS_FOR_FIXED_ASSETS",
+     "unit": "VNĐ",
+     "value": -5489839982929.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "CF_NET_CASH_FLOWS_FROM_FINANCING_ACTIVITIES",
+     "unit": "VNĐ",
+     "value": -767794471020.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "CF_PROCEEDS_FROM_ISSUANCE_OF_SHARES",
+     "unit": "VNĐ",
+     "value": 906464079800.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "CF_DIVIDENDS_PAID",
+     "unit": "VNĐ",
+     "value": -3593041781.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "CF_EFFECT_OF_FOREIGN_EXCHANGE_DIFFERENCES",
+     "unit": "VNĐ",
+     "value": 2460733821.0
+    }
+   ],
+   "ky_vong_vci": {
+    "2026-Q1|depreciation_and_amortization": 2854213903270,
+    "2026-Q1|dividends_paid": -3593041781,
+    "2026-Q1|effect_of_foreign_exchange_differences": 2460733821,
+    "2026-Q1|interest_expense": 1333414699291,
+    "2026-Q1|net_cash_inflows_outflows_from_financing_activities": -767794471020,
+    "2026-Q1|net_cash_inflows_outflows_from_investing_activities": -2921294017214,
+    "2026-Q1|net_cash_inflows_outflows_from_operating_activities": 6816755450021,
+    "2026-Q1|net_profit_loss_before_tax": 10762183839545,
+    "2026-Q1|proceeds_from_issue_of_shares": 906464079800,
+    "2026-Q1|purchases_of_fixed_assets_and_other_long_term_assets": -5489839982929,
+    "2026-Q3|depreciation_and_amortization": 3063154901470,
+    "2026-Q3|dividends_paid": -5405528275,
+    "2026-Q3|effect_of_foreign_exchange_differences": -3387771017,
+    "2026-Q3|interest_expense": 1774028837792,
+    "2026-Q3|net_cash_inflows_outflows_from_financing_activities": 7755320117720,
+    "2026-Q3|net_cash_inflows_outflows_from_investing_activities": -18975745163431,
+    "2026-Q3|net_cash_inflows_outflows_from_operating_activities": 8294632187118,
+    "2026-Q3|net_profit_loss_before_tax": 9108749304090,
+    "2026-Q3|proceeds_from_issue_of_shares": 20720000,
+    "2026-Q3|purchases_of_fixed_assets_and_other_long_term_assets": -2083588212012
+   }
+  },
+  {
+   "ma": "VCB",
+   "bang": "BS",
+   "template": "TCTD",
+   "rows": [
+    {
+     "period": "2026-Q3",
+     "id": "BS_TOTAL_ASSETS",
+     "unit": "VNĐ",
+     "value": 2682408935000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_CASH_AND_PRECIOUS_METALS",
+     "unit": "VNĐ",
+     "value": 13375646000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_LOANS_TO_CUSTOMERS",
+     "unit": "VNĐ",
+     "value": 1784925179000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_LOANS_TO_CUSTOMERS_GROSS",
+     "unit": "VNĐ",
+     "value": 1816093286000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_FIXED_ASSETS",
+     "unit": "VNĐ",
+     "value": 18167343000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_TANGIBLE_FIXED_ASSETS",
+     "unit": "VNĐ",
+     "value": 10607584000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_INVESTMENT_PROPERTIES",
+     "unit": "VNĐ",
+     "value": 0.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_TOTAL_LIABILITIES",
+     "unit": "VNĐ",
+     "value": 2428647789000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_CUSTOMER_DEPOSITS",
+     "unit": "VNĐ",
+     "value": 1781703044000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_EQUITY",
+     "unit": "VNĐ",
+     "value": 253761146000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_CHARTER_CAPITAL",
+     "unit": "VNĐ",
+     "value": 83556751000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_SHARE_PREMIUM",
+     "unit": "VNĐ",
+     "value": 4995389000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_RETAINED_EARNINGS",
+     "unit": "VNĐ",
+     "value": 115198883000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "BS_MINORITY_INTEREST",
+     "unit": "VNĐ",
+     "value": 92442000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_TOTAL_ASSETS",
+     "unit": "VNĐ",
+     "value": 2550963342000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_CASH_AND_PRECIOUS_METALS",
+     "unit": "VNĐ",
+     "value": 12930996000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_LOANS_TO_CUSTOMERS",
+     "unit": "VNĐ",
+     "value": 1727390880000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_LOANS_TO_CUSTOMERS_GROSS",
+     "unit": "VNĐ",
+     "value": 1754926268000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_FIXED_ASSETS",
+     "unit": "VNĐ",
+     "value": 8131775000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_TANGIBLE_FIXED_ASSETS",
+     "unit": "VNĐ",
+     "value": 5622860000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_INVESTMENT_PROPERTIES",
+     "unit": "VNĐ",
+     "value": 0.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_TOTAL_LIABILITIES",
+     "unit": "VNĐ",
+     "value": 2316932013000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_CUSTOMER_DEPOSITS",
+     "unit": "VNĐ",
+     "value": 1682032374000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_EQUITY",
+     "unit": "VNĐ",
+     "value": 234031329000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_CHARTER_CAPITAL",
+     "unit": "VNĐ",
+     "value": 83556751000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_SHARE_PREMIUM",
+     "unit": "VNĐ",
+     "value": 4995389000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_RETAINED_EARNINGS",
+     "unit": "VNĐ",
+     "value": 97278893000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "BS_MINORITY_INTEREST",
+     "unit": "VNĐ",
+     "value": 76614000000.0
+    }
+   ],
+   "ky_vong_vci": {
+    "2026-Q1|capital_surplus": 4995389000000,
+    "2026-Q1|cash_and_precious_metals": 12930996000000,
+    "2026-Q1|charter_capital": 83556751000000,
+    "2026-Q1|deposits_from_customers": 1682032374000000,
+    "2026-Q1|fixed_assets": 8131775000000,
+    "2026-Q1|investment_properties": 0,
+    "2026-Q1|loans_and_advances_to_customers": 1754926268000000,
+    "2026-Q1|loans_and_advances_to_customers_net": 1727390880000000,
+    "2026-Q1|minority_interest": 76614000000,
+    "2026-Q1|owners_equity": 234031329000000,
+    "2026-Q1|retained_earnings": 97278893000000,
+    "2026-Q1|tangible_fixed_assets": 5622860000000,
+    "2026-Q1|total_assets": 2550963342000000,
+    "2026-Q1|total_liabilities": 2316932013000000,
+    "2026-Q3|capital_surplus": 4995389000000,
+    "2026-Q3|cash_and_precious_metals": 13375646000000,
+    "2026-Q3|charter_capital": 83556751000000,
+    "2026-Q3|deposits_from_customers": 1781703044000000,
+    "2026-Q3|fixed_assets": 18167343000000,
+    "2026-Q3|investment_properties": 0,
+    "2026-Q3|loans_and_advances_to_customers": 1816093286000000,
+    "2026-Q3|loans_and_advances_to_customers_net": 1784925179000000,
+    "2026-Q3|minority_interest": 92442000000,
+    "2026-Q3|owners_equity": 253761146000000,
+    "2026-Q3|retained_earnings": 115198883000000,
+    "2026-Q3|tangible_fixed_assets": 10607584000000,
+    "2026-Q3|total_assets": 2682408935000000,
+    "2026-Q3|total_liabilities": 2428647789000000
+   }
+  },
+  {
+   "ma": "VCB",
+   "bang": "IS",
+   "template": "TCTD",
+   "rows": [
+    {
+     "period": "2026-Q3",
+     "id": "IS_NET_INTEREST_INCOME",
+     "unit": "VNĐ",
+     "value": 20385955000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_TOTAL_OPERATING_INCOME",
+     "unit": "VNĐ",
+     "value": 25431117000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_OPERATING_EXPENSES",
+     "unit": "VNĐ",
+     "value": -8029332000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_PROVISION_FOR_CREDIT_LOSSES",
+     "unit": "VNĐ",
+     "value": -6184109000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_PROFIT_BEFORE_TAX",
+     "unit": "VNĐ",
+     "value": 11217676000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_CURRENT_CORPORATE_INCOME_TAX_EXPENSES",
+     "unit": "VNĐ",
+     "value": -2175584000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_DEFERRED_INCOME_TAX_EXPENSES",
+     "unit": "VNĐ",
+     "value": -971000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_NET_PROFIT_AFTER_TAX",
+     "unit": "VNĐ",
+     "value": 9041121000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_MINORITY_INTEREST",
+     "unit": "VNĐ",
+     "value": 7819000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "IS_PROFIT_AFTER_TAX_FOR_SHAREHOLDERS_OF_PARENT_COMPANY",
+     "unit": "VNĐ",
+     "value": 9033302000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_NET_INTEREST_INCOME",
+     "unit": "VNĐ",
+     "value": 17651083000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_TOTAL_OPERATING_INCOME",
+     "unit": "VNĐ",
+     "value": 21179810000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_OPERATING_EXPENSES",
+     "unit": "VNĐ",
+     "value": -6884055000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_PROVISION_FOR_CREDIT_LOSSES",
+     "unit": "VNĐ",
+     "value": -2493102000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_PROFIT_BEFORE_TAX",
+     "unit": "VNĐ",
+     "value": 11802653000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_CURRENT_CORPORATE_INCOME_TAX_EXPENSES",
+     "unit": "VNĐ",
+     "value": -2343764000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_DEFERRED_INCOME_TAX_EXPENSES",
+     "unit": "VNĐ",
+     "value": 3206000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_NET_PROFIT_AFTER_TAX",
+     "unit": "VNĐ",
+     "value": 9462095000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_MINORITY_INTEREST",
+     "unit": "VNĐ",
+     "value": 5529000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "IS_PROFIT_AFTER_TAX_FOR_SHAREHOLDERS_OF_PARENT_COMPANY",
+     "unit": "VNĐ",
+     "value": 9456566000000.0
+    }
+   ],
+   "ky_vong_vci": {
+    "2026-Q1|attributable_to_parent_company": 9456566000000,
+    "2026-Q1|business_income_tax_current": -2343764000000,
+    "2026-Q1|business_income_tax_deferred": 3206000000,
+    "2026-Q1|minority_interest": -5529000000,
+    "2026-Q1|net_accounting_profit_loss_before_tax": 11802653000000,
+    "2026-Q1|net_interest_income": 17651083000000,
+    "2026-Q1|net_profit_loss_after_tax": 9462095000000,
+    "2026-Q1|provision_for_credit_losses": -2493102000000,
+    "2026-Q1|total_operating_income": 21179810000000,
+    "2026-Q1|general_and_admin_expenses": -6884055000000,
+    "2026-Q3|attributable_to_parent_company": 9033302000000,
+    "2026-Q3|business_income_tax_current": -2175584000000,
+    "2026-Q3|business_income_tax_deferred": -971000000,
+    "2026-Q3|minority_interest": -7819000000,
+    "2026-Q3|net_accounting_profit_loss_before_tax": 11217676000000,
+    "2026-Q3|net_interest_income": 20385955000000,
+    "2026-Q3|net_profit_loss_after_tax": 9041121000000,
+    "2026-Q3|provision_for_credit_losses": -6184109000000,
+    "2026-Q3|total_operating_income": 25431117000000,
+    "2026-Q3|general_and_admin_expenses": -8029332000000
+   }
+  },
+  {
+   "ma": "VCB",
+   "bang": "CF",
+   "template": "TCTD",
+   "rows": [
+    {
+     "period": "2026-Q3",
+     "id": "CF_NET_CASH_FLOWS_FROM_OPERATING_ACTIVITIES",
+     "unit": "VNĐ",
+     "value": -49547932000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "CF_NET_CASH_FLOWS_FROM_INVESTING_ACTIVITIES",
+     "unit": "VNĐ",
+     "value": -729139000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "CF_PAYMENTS_FOR_FIXED_ASSETS",
+     "unit": "VNĐ",
+     "value": -748481000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "CF_DIVIDENDS_PAID",
+     "unit": "VNĐ",
+     "value": -3760054000000.0
+    },
+    {
+     "period": "2026-Q3",
+     "id": "CF_EFFECT_OF_FOREIGN_EXCHANGE_DIFFERENCES",
+     "unit": "VNĐ",
+     "value": 0.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "CF_NET_CASH_FLOWS_FROM_OPERATING_ACTIVITIES",
+     "unit": "VNĐ",
+     "value": 35398194000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "CF_NET_CASH_FLOWS_FROM_INVESTING_ACTIVITIES",
+     "unit": "VNĐ",
+     "value": -294108000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "CF_PAYMENTS_FOR_FIXED_ASSETS",
+     "unit": "VNĐ",
+     "value": -308060000000.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "CF_DIVIDENDS_PAID",
+     "unit": "VNĐ",
+     "value": 0.0
+    },
+    {
+     "period": "2026-Q1",
+     "id": "CF_EFFECT_OF_FOREIGN_EXCHANGE_DIFFERENCES",
+     "unit": "VNĐ",
+     "value": 0.0
+    }
+   ],
+   "ky_vong_vci": {
+    "2026-Q1|dividends_paid": 0,
+    "2026-Q1|effect_of_foreign_exchange_differences": 0,
+    "2026-Q1|net_cash_from_investing_activities": -294108000000,
+    "2026-Q1|net_cash_from_operating_activities": 35398194000000,
+    "2026-Q1|purchases_of_fixed_assets_and_other_long_term_assets": -308060000000,
+    "2026-Q3|dividends_paid": -3760054000000,
+    "2026-Q3|effect_of_foreign_exchange_differences": 0,
+    "2026-Q3|net_cash_from_investing_activities": -729139000000,
+    "2026-Q3|net_cash_from_operating_activities": -49547932000000,
+    "2026-Q3|purchases_of_fixed_assets_and_other_long_term_assets": -748481000000
+   }
+  }
+ ]
+}

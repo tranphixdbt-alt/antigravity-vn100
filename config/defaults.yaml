@@ -764,6 +764,11 @@ fhsc:
   # lấy lại phiên đó từ Vietcap (`vietcap_flow`). Ngày thường chỉ 0–3 mã VN100 có khối ngoại bằng 0 (đo 10–26/11).
   foreign_zero_share: 0.9
   foreign_zero_min_tickers: 20    # lượt tải ít mã hơn (vd 1 mã) thì không suy được "cả rổ" → không xét
+  # D130: BCTC quý lấy FHSC trước (mẫu DN, TCTD đã đối chiếu — config/financial_taxonomy.json mục fhsc), VCI dự phòng.
+  financials_batch: 10            # mã mỗi tiến trình; mỗi bảng ~18 s (12 trang) → lô 10 mã × 3 bảng ≈ 9 phút
+  financials_timeout_sec: 1500    # hạn giờ mỗi lô; lô quá giờ thì mã của lô đi VCI
+  financials_max_tickers: 40      # trần số mã mỗi đợt quét (~36 phút); mã còn lại đi VCI
+  financials_cache_ttl_sec: 14400 # bộ đệm BCTC dùng suốt vòng quét 100 mã (dài hơn TTL giá)
 # Khối ngoại từng mã từ Vietcap IQ (cùng nguồn flow_ingest dùng qua vnstock_data trước khi gói bị khóa, D97), gọi
 # thẳng API, chỉ để vá phiên FHSC trả trống. Cột *Total = khớp lệnh + thỏa thuận, cùng định nghĩa cột FHSC đang ghi
 # (đối chiếu FPT 18–25/11/2026: khớp từng đồng).

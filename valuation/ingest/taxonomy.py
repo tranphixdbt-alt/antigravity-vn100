@@ -116,3 +116,41 @@ def classify_source_value(existing: float | None, source: float, line_item: str)
     if line_item in set(mapping["publication_critical_items"]):
         return "CRITICAL_CONFLICT"
     return "INFORMATIONAL_CONFLICT"
+
+
+def fhsc_mapping() -> dict:
+    """D130: ánh xạ chỉ tiêu FHSC (mẫu biểu VAS: IS_NET_REVENUE…) → chỉ tiêu VCI đang lưu trong DB, theo mẫu biểu.
+    Dựng bằng đối chiếu số FHSC với số VCI đã lưu (xem `fhsc.evidence` trong config), không đoán theo tên."""
+    return taxonomy_mapping()["fhsc"]
+
+
+def fhsc_to_legacy_long(frame: pd.DataFrame, statement: str) -> pd.DataFrame:
+    """BCTC dọc FHSC → (line_item, period, value) theo tên chỉ tiêu VCI. Chỉ nhận mẫu biểu đã đối chiếu; mỗi kỳ
+    phải có đủ chỉ tiêu bắt buộc của bảng, thiếu là lỗi (để app dùng VCI) — không ghi kỳ thiếu chỉ tiêu chính."""
+    cfg = fhsc_mapping()
+    template = frame.attrs.get("template")
+    items = (cfg["templates"].get(template) or {}).get(statement)
+    if not items:
+        raise ValueError(f"Mẫu biểu FHSC {template!r} bảng {statement} chưa đối chiếu với VCI")
+    # Cùng tên chỉ tiêu VCI có thể ở cả BS và IS (vd minority_interests) → ánh xạ tách theo bảng
+    pairs = [(it, m["id"], int(m["sign"])) for it, m in items.items()]
+    data = frame[frame["id"].isin({fid for _, fid, _ in pairs})].dropna(subset=["value"])
+    factor = data["unit"].map({"VNĐ": 1.0, "VND": 1.0})
+    if factor.isna().any():
+        raise ValueError(f"Đơn vị BCTC FHSC chưa hỗ trợ: {sorted(set(data.loc[factor.isna(), 'unit']))}")
+    data = data.assign(value=pd.to_numeric(data["value"], errors="raise") * factor)
+    by_id = data.groupby("id")
+    out = []
+    for item, fid, sign in pairs:
+        if fid in by_id.groups:
+            g = by_id.get_group(fid)
+            out.append(pd.DataFrame({"line_item": item, "period": g["period"].astype(str), "value": g["value"] * sign}))
+    if not out:
+        raise ValueError("BCTC FHSC không có chỉ tiêu nào đã ánh xạ")
+    df = pd.concat(out, ignore_index=True)
+    need = set(cfg["required"].get(template, {}).get(statement, []))
+    for period, got in df.groupby("period")["line_item"]:
+        lack = need - set(got)
+        if lack:
+            raise ValueError(f"BCTC FHSC {period} thiếu chỉ tiêu bắt buộc {sorted(lack)}")
+    return df
