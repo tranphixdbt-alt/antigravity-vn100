@@ -1632,3 +1632,16 @@ Routine `trig_01R7tohvvnWM5t1jiGx7odZo` đổi nguồn sang `vn100_knowledge` (c
   trong DB chưa cập nhật (chính sách DO NOTHING) — chờ người dùng quyết.
 - Test: `tests/test_fhsc_financials.py` (golden HPG, VCB Q1+Q3/2026 từ số thật; lô, lọc kỳ, ngoài giờ, mẫu chưa đối chiếu → VCI,
   nguồn ghi DB, quét sau vẫn xin VCI, script tải). Chạy thật trong container 28/11: HPG IS 36/36 ô, VCB BS 28/28 ô khớp DB.
+
+### D131 — Ghi số soát xét/kiểm toán FHSC thành bản điều chỉnh; nguồn đối chiếu chuyển sang FHSC (2026-11-28, người dùng « Duyệt »)
+- **Vì sao:** DB giữ số báo cáo quý ban đầu, còn số FHSC/TCBS đã điều chỉnh. Ví dụ PNJ Q2/2026: lợi nhuận gộp +1.563 tỷ trong DB, số đã điều chỉnh −667 tỷ. Một số ô VCI để 0 (lỗ hổng).
+  Bộ đệm nguồn của audit (`.vn100_ranking/sponsor`, lấy từ vnstock_data ngày 01/09) không làm mới được nữa vì gói đã bị khoá từ 10/11.
+- **Làm:**
+  - Ghi 1.288 ô của 58 mã (mẫu DN/TCTD, kỳ từ Q4/2024) thành `is_restated=1`, `source='fhsc'`; giữ nguyên số gốc.
+    Quy tắc: Q2/Q4 lệch >0,1% và >100 triệu; ô DB = 0 mà FHSC ≥1 tỷ (mọi quý); không đụng ô đã có bản điều chỉnh chính thức.
+  - Bộ đệm sponsor thay bằng số FHSC; kỳ FHSC thiếu thì giữ số cũ. Chạy audit đầy đủ lại.
+- **Kết quả:** giá trị hợp lý KDC +16,7%, PNJ −11,5%, HAG −10,1%, HDG +9,1%; các mã khác <1%.
+  Nếu giữ audit cũ thì 51 mã thành SOURCE_AUDIT_STALE. Sau audit mới: 0 mã chặn, 92 SOURCE_CONFLICT_IMMATERIAL, 3 PARTIAL.
+- **Sao lưu / quay lại:** `/data/vn100_full.db.bak-20261128-dieu-chinh`, `/data/sponsor.bak-20261128-dieu-chinh`, `backups/source_quality_status.json.bak-20261128`, image `vn100:truoc-dieu-chinh-20261128`.
+  Xoá dữ liệu mới: `DELETE FROM financials_quarterly WHERE source='fhsc' AND is_restated=1`.
+- **Chưa làm:** mẫu CTCK/BH (13 mã) chưa có ánh xạ; 7 bảng FHSC lỗi mạng lúc tải.
