@@ -1645,3 +1645,9 @@ Routine `trig_01R7tohvvnWM5t1jiGx7odZo` đổi nguồn sang `vn100_knowledge` (c
 - **Sao lưu / quay lại:** `/data/vn100_full.db.bak-20261128-dieu-chinh`, `/data/sponsor.bak-20261128-dieu-chinh`, `backups/source_quality_status.json.bak-20261128`, image `vn100:truoc-dieu-chinh-20261128`.
   Xoá dữ liệu mới: `DELETE FROM financials_quarterly WHERE source='fhsc' AND is_restated=1`.
 - **Chưa làm:** mẫu CTCK/BH (13 mã) chưa có ánh xạ; 7 bảng FHSC lỗi mạng lúc tải.
+
+## D132 — Bảng chứng quyền (web hợp nhất): đưa lại cột "Lệch 20 phiên" (30/11/2026)
+- **Lý do:** Chủ yêu cầu ("chứng quyền chưa có lệch 20 phiên, tôi muốn thêm cột này"). Cột bị bỏ ngày 27/11 để gọn bảng; số liệu vẫn có sẵn trong `/api/chung-quyen` (`lech_20`, `moc_lech`).
+- **Làm:** `web/app.js`: thêm cột `lech_20` sau "So với hợp lý" (bấm tiêu đề xếp, âm nhất trước); đậm khi |lệch| ≥ 15% (như web chứng quyền cũ); mốc là chính ngày quét → "—"; số quá lớn cắt ở ±999%. Không đổi cách tính, không đổi API.
+- **Triển khai:** build lại ảnh `vn100:local` (sao lưu `vn100:truoc-cot-lech20-20261130`), chạy lại riêng `btinvest-web`; `app.js` cũ ở `/srv/apps/vn100/patches-backup/app.js.truoc-cot-lech20-20261130`.
+- **Quay lại:** `docker tag vn100:truoc-cot-lech20-20261130 vn100:local && docker compose up -d --no-deps btinvest-web`.

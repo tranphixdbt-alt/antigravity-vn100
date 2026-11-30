@@ -593,10 +593,10 @@ const loiPane = (id, ten, e) => { $(`#pane-${id}`).innerHTML = `<div class="pane
 
 /* Chứng quyền: bảng gọn, bấm tiêu đề cột để xếp, bấm lần nữa để đảo chiều (như bảng của web chứng quyền cũ). Người dùng
    27/11/2026: giữ cách trình bày của web mới nhưng xếp bằng cách bấm tiêu đề, bỏ bớt phần thừa. Cột bỏ so với web cũ
-   (IV riêng, lệch 20 phiên, delta, KL chào bán, lý do) vẫn có trong tờ chi tiết của từng mã. */
+   (IV riêng, delta, KL chào bán, lý do) vẫn có trong tờ chi tiết của từng mã; "Lệch 20 phiên" được đưa lại thành cột ngày 30/11/2026 theo Chủ. */
 // k: trường của /api/chung-quyen; tang: chiều của lần bấm đầu, chọn chiều có ích nhất (rẻ nhất, đòn bẩy cao nhất, khớp nhiều nhất trước)
 const COT_CQ = [
-  { k: "ma", ten: "Mã CW", tang: true }, { k: "dat_re", ten: "So với hợp lý", tang: true }, { k: "iv_hv", ten: "IV − HV", tang: true },
+  { k: "ma", ten: "Mã CW", tang: true }, { k: "dat_re", ten: "So với hợp lý", tang: true }, { k: "lech_20", ten: "Lệch 20 phiên", tang: true }, { k: "iv_hv", ten: "IV − HV", tang: true },
   { k: "hoa_von", ten: "Hòa vốn", tang: true }, { k: "don_bay", ten: "Đòn bẩy", tang: false }, { k: "con_ngay", ten: "Còn ngày", tang: false },
   { k: "gia_mua", ten: "Giá mua", tang: true }, { k: "hop_ly", ten: "Hợp lý", tang: true }, { k: "kl", ten: "KL khớp", tang: false },
   { k: "nhom", ten: "Nhóm", tang: true },
@@ -619,6 +619,14 @@ function oCQ(k, c) {
   if (k === "ma") return `<td class="trai"><span class="cq-ma"><button type="button" class="o-ma">${esc(c.ma)}</button>${c.moi ? `<span class="nho-the">Mới</span>` : ""}${dauCanh(c.canh_bao)}</span><small>${esc(c.cs)} · ${esc(c.tcph)}</small></td>`;
   if (k === "dat_re") return `<td class="${lopDR(c)}">${thieu(c.dat_re) ? "—" : esc(c.chu_dat_re)}</td>`;
   if (k === "iv_hv") return `<td>${thieu(c.iv_hv) ? "—" : dau(c.iv_hv, 1)}</td>`;
+  // Lệch 20 phiên (Chủ 30/11/2026 đưa lại cột này): CW so với giá lẽ ra nếu giữ IV ngày mốc và chạy theo cổ phiếu cơ sở; âm = CW tụt hơn cổ phiếu.
+  // Đậm khi từ 15% trở lên (như web chứng quyền cũ); mốc là chính ngày quét thì chưa đủ lịch sử; số quá lớn (CW giá quá thấp) cắt ở ±999%.
+  if (k === "lech_20") {
+    const chua = c.moc_lech === S.cq.ngay;
+    if (thieu(c.lech_20) || chua) return `<td title="${chua ? "Mốc là chính ngày quét, chưa đủ lịch sử" : "Chưa tính được"}">—</td>`;
+    const v = c.lech_20, t = Math.abs(v) > 999 ? (v > 0 ? "> +999%" : "< −999%") : pt(v);
+    return `<td title="Mốc ${esc(ngay(c.moc_lech))}">${Math.abs(v) >= 15 ? `<b>${t}</b>` : t}</td>`;
+  }
   if (k === "hoa_von") return `<td>${pt(c.hoa_von)}</td>`;
   if (k === "don_bay") return `<td>${thieu(c.don_bay) ? "—" : `${so(c.don_bay, 1)}x`}</td>`;
   if (k === "gia_mua") return `<td>${so(c.gia_mua)}${c.nguon_gia && c.nguon_gia !== "ask" ? ` <small>${c.nguon_gia === "tham chiếu" ? "TC" : esc(c.nguon_gia)}</small>` : ""}</td>`;
