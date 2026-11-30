@@ -1675,3 +1675,8 @@ Routine `trig_01R7tohvvnWM5t1jiGx7odZo` đổi nguồn sang `vn100_knowledge` (c
 - **Phía coin-check (không thuộc repo này):** đăng ký không gửi thư; đăng nhập đúng mật khẩu mà chưa ACTIVATED → 403 câu chờ duyệt; bỏ đòi `isVerified`. Bản vá: `/srv/team/cho-duyet/ban-va/2026-11-30-crypto-bo-xac-minh-email.patch`.
 - **Kiểm:** `node --check web/app.js`; sau triển khai `/api/suc-khoe` 200, https://btinvest.vn/ 200, `/dang-nhap` 200.
 - **Quay lại:** `cd /srv/apps/vn100 && docker tag vn100:truoc-d135-20261130 vn100:local && docker compose up -d --no-deps btinvest-web` (và `git revert` commit D135); trang đăng nhập: chép `/srv/apps/coin-check/backups/bo-xac-minh-email-20261130/vn100/dang-nhap-index.html` về `/srv/web/sites/dang-nhap/index.html`.
+
+## D136 — Giá SSI: khung ATO/ATC dùng Vietcap (30/11/2026)
+- **Lý do:** đo bóng phiên 30/11 (kb/he-thong/2026-11-30-ssi-bong-ket-qua.md): trong ATC 14:30–14:45 SSI chỉ gửi lệnh khớp thật (cả VNINDEX), Vietcap hiện giá dự kiến → web đứng giá cũ 15 phút nếu dùng SSI.
+- **Làm:** `web.live.ssi_skip_windows` (09:00–09:15, 14:30–14:45): trong các khung này `snapshot_ssi` dùng bản Vietcap, trạng thái "du_phong". Ngoài khung giữ D133/D134.
+- **Quay lại:** xoá `ssi_skip_windows` khỏi config hoặc chép `/srv/apps/vn100/patches-backup/*.truoc-d136`, build và chạy lại btinvest-web.

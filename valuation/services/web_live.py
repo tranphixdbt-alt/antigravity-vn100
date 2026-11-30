@@ -574,7 +574,16 @@ def snapshot_ssi(now: dt.datetime | None = None) -> dict:
     Ngoài giờ giao dịch dùng đúng bản Vietcap/DB như mọi người (hub không có gì mới để đẩy)."""
     now = now or dt.datetime.now(_tz())
     live = in_live_hours(now)
-    if live:
+    # D136: ATO/ATC (khớp định kỳ) SSI chỉ gửi lệnh khớp thật, Vietcap hiện giá dự kiến → trong các khung này dùng Vietcap
+    hhmm = now.strftime("%H:%M")
+    phien_dinh_ky = any(a <= hhmm < b for a, b in (_cfg().get("ssi_skip_windows") or []))
+    if live and phien_dinh_ky:
+        base = _hit(now)
+        value = {k: v for k, v in base.items() if k != "phien"} | {
+            "nguon_trang_thai": "du_phong",
+            "cap_nhat_luc": dt.datetime.fromisoformat(base["luc"]).timestamp(),
+        }
+    elif live:
         value = {k: v for k, v in _hit_ssi(now).items() if k != "phien"}
     else:
         base = _hit(now)
