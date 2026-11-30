@@ -37,6 +37,7 @@ class Identity:
     email: str | None
     username: str | None
     name: str | None
+    role: str | None = None  # vai ở web crypto (user.role: NORMAL, ADMIN…); D133 dùng để cho xem giá SSI
 
 
 class AuthError(Exception):
@@ -86,6 +87,7 @@ def _identity_from_payload(data: Any) -> Identity:
         email=email.lower() if email else None,
         username=username.lower() if username else None,
         name=name or None,
+        role=(_text(user.get("role")) or "").upper() or None,
     )
 
 

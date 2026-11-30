@@ -151,6 +151,8 @@ class Settings(BaseSettings):
     web_auth_mode: str = Field(default="coin")  # "coin" (mặc định) hoặc "dev" (chỉ trên chính máy này)
     web_auth_me_url: str = Field(default="")  # địa chỉ /api/v1/auth/me của dịch vụ coin
     web_admin_emails: str = Field(default="")  # email hoặc tên đăng nhập của Quản trị đầu tiên, cách nhau dấu phẩy
+    # D133: email/tên đăng nhập (cách nhau dấu phẩy) được xem giá SSI ngoài vai ADMIN của web crypto; không ghi vào mã
+    web_ssi_emails: str = Field(default="")
     web_dev_user: str = Field(default="")  # email của người dùng thử khi WEB_AUTH_MODE=dev
     # lát 6: địa chỉ dịch vụ chứng quyền khi không cùng máy (VPS: tên container); trống thì dùng web.cw_base_url
     web_cw_base_url: str = Field(default="")

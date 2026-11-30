@@ -232,7 +232,7 @@ function veHomNay() {
   const t = S.tt, v = S.vm, cs = t.chi_so, MUI = { 1: "↑", "-1": "↓" }, nt = t.nhan_tin;
   // Số trong DB chỉ tới phiên đã chốt; điểm trong phiên (Vietcap) vẽ ở veTrucTiep, đè lên con số lớn khi có (D122)
   const ghiCu = [t.cu ? `Giá trong DB đến ${ngay(t.gia_den)}, đã cũ hơn mức cho phép: lượt tải giá tự động có thể chưa chạy.` : ""];
-  const dai = `<div class="bang"><div class="bang-trong le"><div id="tt-chi-so">${cs ? `<div class="bang-nhan">VN-Index${khacHomNay(cs.ngay) ? ` ${ngay(cs.ngay)}` : ""}</div><div class="bang-so"><strong>${esc(cs.diem_chu)}</strong></div>` : `<div class="bang-nhan">Chưa có dữ liệu VN-Index</div>`}</div>${cs ? `<div class="bang-so bang-lich">${cs.thay_doi.map((c) => `<span class="${c.ty_le >= 0 ? "bs-tang" : ""}">${so(c.phien)} phiên ${esc(c.chu)}</span>`).join("")}${khacHomNay(cs.ngay) ? `<span class="bs-ghi">đến ${ngay(cs.ngay)}</span>` : ""}</div>` : ""}<p class="bang-cau">${damChu(t.tieu_de)}</p>${luuY(ghiCu, true)}<div id="tt-ly"></div></div></div>`;
+  const dai = `<div class="bang"><div class="bang-trong le"><div id="tt-chi-so">${cs ? `<div class="bang-nhan">VN-Index${khacHomNay(cs.ngay) ? ` ${ngay(cs.ngay)}` : ""}</div><div class="bang-so"><strong>${esc(cs.diem_chu)}</strong></div>` : `<div class="bang-nhan">Chưa có dữ liệu VN-Index</div>`}</div>${cs ? `<div class="bang-so bang-lich">${cs.thay_doi.map((c) => `<span class="${c.ty_le >= 0 ? "bs-tang" : ""}">${so(c.phien)} phiên ${esc(c.chu)}</span>`).join("")}${khacHomNay(cs.ngay) ? `<span class="bs-ghi">đến ${ngay(cs.ngay)}</span>` : ""}</div>` : ""}<p class="bang-cau">${damChu(t.tieu_de)}</p>${luuY(ghiCu, true)}<div id="tt-ly"></div><div id="tt-nguon" class="tt-nguon" hidden aria-live="off"></div></div></div>`;
   const LOP_TRU = { 1: "re", "-1": "dat" };
   const tru = t.tru_cot.map((p) => mr(`${DAU_TRU[p.diem] || `<i class="pg mo">·</i>`}<b class="${LOP_TRU[p.diem] || ""}">${esc(p.ten)}</b>: <span class="${LOP_TRU[p.diem] || ""}">${esc(p.tom_tat)}</span>`, p.chi_tiet.length ? lietKe(p.chi_tiet) : "<p>Thiếu dữ liệu.</p>", false)).join("");
   const sapToi = cs ? `<section class="khoi"><h3 class="le">VN-Index sắp tới<small>kịch bản, không phải dự báo</small></h3><div class="nb le"><p>Xu hướng: ${cs.xu_huong.map((x) => `${esc(x.khung)} ${MUI[x.huong] || "–"}`).join(" · ")}${thieu(cs.rsi) ? "" : ` · RSI ${so(cs.rsi)}`}.${cs.khang_cu ? ` Kháng cự ${esc(cs.khang_cu.muc)} (${esc(cs.khang_cu.nguon)}).` : ""}${cs.ho_tro ? ` Hỗ trợ ${esc(cs.ho_tro.muc)} (${esc(cs.ho_tro.nguon)}).` : ""}</p>${lietKe(cs.sap_toi)}</div></section>` : "";
@@ -250,13 +250,42 @@ function veHomNay() {
 }
 /* ---------- Giá trong phiên (D122): VN-Index, VN30, mã VN100 tăng giảm mạnh nhất hôm nay ---------- */
 const lopDau = (x) => (x > 0 ? "re" : x < 0 ? "dat" : "tt");
+const nhanCS = (c) => `${c.ma === "VNINDEX" ? "VN-Index" : esc(c.ma)}${c.trong_phien ? ` <span class="cs-song">trong phiên</span>` : khacHomNay(c.ngay) ? ` ${ngay(c.ngay)}` : ""}`;
+const lopCS = (c) => (c.thay_doi > 0 ? "bs-tang" : c.thay_doi < 0 ? "bs-giam" : "");
+const doiCS = (c) => `${dau(c.thay_doi, 2)} (${dau(c.ty_le * 100, 2)}%)`;
 function oChiSo(c) {
-  const ten = c.ma === "VNINDEX" ? "VN-Index" : c.ma;
-  return `<div class="cs-o"><div class="bang-nhan">${ten}${c.trong_phien ? ` <span class="cs-song">trong phiên</span>` : khacHomNay(c.ngay) ? ` ${ngay(c.ngay)}` : ""}</div><div class="cs-dong"><strong>${so(c.diem, 2)}</strong><span class="${c.thay_doi > 0 ? "bs-tang" : c.thay_doi < 0 ? "bs-giam" : ""}">${dau(c.thay_doi, 2)} (${dau(c.ty_le * 100, 2)}%)</span></div></div>`;
+  return `<div class="cs-o" data-cs="${esc(c.ma)}"><div class="bang-nhan">${nhanCS(c)}</div><div class="cs-dong"><strong>${so(c.diem, 2)}</strong><span class="${lopCS(c)}">${doiCS(c)}</span></div></div>`;
 }
+/* D133: giá đẩy về (SSE) chỉ thay đúng ô đổi số và nháy nhẹ xanh/đỏ, không vẽ lại cả khối (đang chạm, cuộn vẫn giữ). */
+const nhay = (el, len) => { if (!el || itChuyenDong) return; el.classList.remove("nhay-tang", "nhay-giam"); void el.offsetWidth; el.classList.add(len ? "nhay-tang" : "nhay-giam"); };
+function capNhatChiSo(cho, ds) {
+  const o = [...cho.querySelectorAll(".cs-o[data-cs]")];
+  if (o.length !== ds.length || o.some((x, i) => x.dataset.cs !== ds[i].ma)) { cho.innerHTML = `<div class="cs-hai">${ds.map(oChiSo).join("")}</div>`; return; }
+  ds.forEach((c, i) => {
+    const st = o[i].querySelector("strong"), sp = o[i].querySelector(".cs-dong span"), nh = o[i].querySelector(".bang-nhan"), moi = so(c.diem, 2);
+    if (st.textContent !== moi) { const cu = Number(o[i].dataset.diem); st.textContent = moi; if (!Number.isNaN(cu)) nhay(st, c.diem >= cu); }
+    o[i].dataset.diem = c.diem;
+    if (sp.textContent !== doiCS(c)) sp.textContent = doiCS(c);
+    if (sp.className !== lopCS(c)) sp.className = lopCS(c);
+    const n = nhanCS(c); if (nh.innerHTML !== n) nh.innerHTML = n;
+  });
+}
+const giaNB = new Map(); // tỷ lệ đang hiện của từng thẻ mã nổi bật, để chỉ nháy thẻ đổi số
+const CHAM_NGUON = { ssi: ["xanh", "SSI trực tiếp"], du_phong: ["vang", "Dự phòng Vietcap"], mat: ["do", "Mất dữ liệu"] };
+function veNguon() {
+  const el = $("#tt-nguon"), d = S.live; if (!el) return;
+  const c = d && d.gia_ssi && d.trong_gio ? CHAM_NGUON[d.nguon_trang_thai] : null;
+  if (!c) { el.hidden = true; return; }
+  const giay = thieu(d.cap_nhat_luc) ? null : Math.max(0, Math.round(Date.now() / 1000 - d.cap_nhat_luc));
+  el.hidden = false; el.className = `tt-nguon ${c[0]}`;
+  el.title = d.ly_do_nguon || d.nguon || "";
+  el.innerHTML = `<i class="cham" aria-hidden="true"></i><span>${c[1]}${giay === null ? "" : ` · cập nhật ${so(giay)} giây trước`}${luong ? "" : " · hỏi định kỳ"}</span>`;
+}
+setInterval(() => { if (!document.hidden && S.live && S.live.gia_ssi) veNguon(); }, 1000);
 function veTrucTiep() {
   const d = S.live, cho = $("#tt-chi-so"), nb = $("#tt-noi-bat"), ly = $("#tt-ly"); if (!d || !cho) return;
-  if (d.chi_so.length) cho.innerHTML = `<div class="cs-hai">${d.chi_so.map(oChiSo).join("")}</div>`;
+  veNguon();
+  if (d.chi_so.length) capNhatChiSo(cho, d.chi_so);
   if (ly) ly.innerHTML = luuY(d.loi.map((x) => `Giá trong phiên chưa lấy được: ${x}. Đang hiện số đóng cửa trong DB.`), true);
   if (!nb) return;
   const n = d.noi_bat; if (!n) { nb.hidden = true; return; }
@@ -267,10 +296,15 @@ function veTrucTiep() {
   const khoiNN = kn ? `<p><b>Khối ngoại</b> <b class="${lopDau(kn.rong)}">${kn.rong >= 0 ? "mua" : "bán"} ròng ${so(Math.abs(kn.rong) / 1e9, 1)} tỷ</b> trên ${so(kn.so_ma)} mã</p>
     <div><b>Ngoại mua ròng nhiều nhất</b> <small class="don-vi">tỷ đồng</small><div class="the-ma">${theNN(kn.mua)}</div></div><div><b>Ngoại bán ròng nhiều nhất</b> <small class="don-vi">tỷ đồng</small><div class="the-ma">${theNN(kn.ban)}</div></div>` : "";
   nb.hidden = false;
-  nb.innerHTML = `<h3 class="le">VN100 ${d.chi_so.length && khacHomNay(d.chi_so[0].ngay) ? `phiên ${ngay(d.chi_so[0].ngay)}` : "hôm nay"}</h3><div class="nb le">
+  const htmlNB = `<h3 class="le">VN100 ${d.chi_so.length && khacHomNay(d.chi_so[0].ngay) ? `phiên ${ngay(d.chi_so[0].ngay)}` : "hôm nay"}</h3><div class="nb le">
     <div class="do-rong" role="img" aria-label="${so(dr.tang)} mã tăng, ${so(dr.dung)} đứng giá, ${so(dr.giam)} mã giảm">${tong ? `<i class="dr-tang" style="flex:${dr.tang}"></i><i class="dr-dung" style="flex:${dr.dung}"></i><i class="dr-giam" style="flex:${dr.giam}"></i>` : ""}</div>
     <p><b class="re">${so(dr.tang)} tăng</b> · ${so(dr.dung)} đứng giá · <b class="dat">${so(dr.giam)} giảm</b>${dr.chua_khop ? ` · ${so(dr.chua_khop)} chưa khớp lệnh` : ""}</p>
     <div><b>Tăng mạnh nhất</b><div class="the-ma">${the(n.tang)}</div></div><div><b>Giảm mạnh nhất</b><div class="the-ma">${the(n.giam)}</div></div>${khoiNN}</div>`;
+  if (nb.dataset.html === htmlNB) return; // số không đổi: giữ nguyên khối
+  const daCo = !!nb.dataset.html; nb.dataset.html = htmlNB; nb.innerHTML = htmlNB;
+  const moi = new Map([...n.tang, ...n.giam].map((r) => [r.ma, r.ty_le]));
+  if (daCo) nb.querySelectorAll(".the-ma .o-ma[data-ma]").forEach((b) => { const ma = b.dataset.ma, cu = giaNB.get(ma), v = moi.get(ma); if (v !== undefined && cu !== undefined && cu !== v) nhay(b, v > cu); });
+  giaNB.clear(); moi.forEach((v, k) => giaNB.set(k, v));
 }
 let henLive = null, lucPS = 0;
 // tab Cổ phiếu hoặc trang một mã đang mở: xin thêm khối ngoại trong phiên của từng mã (D128)
@@ -289,10 +323,30 @@ async function napTrucTiep() {
   } catch (e) { if (e.daChuyen) return; S.live = null; }
   // Máy chủ báo lúc hỏi lại: trong giờ giao dịch 10 giây; ngoài giờ 5 phút (chỉ xem DB có số mới chưa, không gọi
   // Vietcap) hoặc sớm hơn nếu sắp tới mốc kiểm 4 giờ, 8 giờ sáng, lúc mở cửa. Lỗi mạng: thử lại sau 1 phút. Tab ẩn thì chờ hiện lại.
-  const giay = Math.min((S.live && S.live.hoi_lai_giay) || 60, 6 * 3600);
+  if (S.live && S.live.luong && S.live.gia_ssi) moLuong(); else dongLuong();
+  const giay = Math.min((S.live && (luong && S.live.hoi_lai_giay_khi_luong ? Math.max(S.live.hoi_lai_giay_khi_luong, S.live.hoi_lai_giay) : S.live.hoi_lai_giay)) || 60, 6 * 3600);
   // hai lượt gọi chồng nhau (đổi tab lúc đang chờ) chỉ được để lại một hẹn giờ, không thành hai vòng hỏi
   clearTimeout(henLive); henLive = setTimeout(() => { if (document.hidden) return; napTrucTiep(); }, giay * 1000);
 }
+/* D133: luồng giá đẩy (SSE) cho tài khoản được xem giá SSI. Luồng mở thì /api/truc-tiep chỉ hỏi thưa (DB, dòng tiền,
+   phái sinh); luồng lỗi liên tiếp, hết giờ hoặc máy chủ đóng thì quay về hỏi định kỳ như cũ, 60 giây sau mới thử mở lại. */
+let luong = null, loiLuong = 0, khongMoTruoc = 0;
+function moLuong() {
+  if (luong || document.hidden || Date.now() < khongMoTruoc || typeof EventSource === "undefined") return;
+  const es = new EventSource("/api/truc-tiep/luong"); luong = es;
+  es.onmessage = (e) => {
+    loiLuong = 0;
+    let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+    if (!S.live) return;
+    Object.assign(S.live, m); veTrucTiep();
+  };
+  es.addEventListener("het", () => { dongLuong(); napTrucTiep(); });
+  es.onerror = () => {
+    if (++loiLuong >= 3 || es.readyState === EventSource.CLOSED) { dongLuong(); khongMoTruoc = Date.now() + 60000; loiLuong = 0; napTrucTiep(); }
+  };
+}
+function dongLuong() { if (luong) { luong.close(); luong = null; veNguon(); } }
+document.addEventListener("visibilitychange", () => { if (document.hidden) dongLuong(); });
 function lamMoiDB() {
   napHomNay(); napTongQuan(); S.xh = null; if (S.xem === "xh" && TAB[dangXem][0] === "co-phieu") veXepHang();
   if (S.loai === "cp" && S.ma) veBieuDo(); // nến tạm trong phiên được thay bằng phiên đã chốt

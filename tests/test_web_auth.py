@@ -465,3 +465,20 @@ def test_schema_tao_lai_khong_trung(env):
         assert [(m.khoa, m.gia_tri) for m in db.query(wu.WebMeta)] == [
             ("schema_version", wu.SCHEMA_VERSION)
         ]
+
+
+def test_d133_gia_ssi_chi_cho_admin_crypto_hoac_email_trong_env(monkeypatch):
+    from types import SimpleNamespace
+
+    from valuation.api import web_deps
+    from valuation.config import settings as cfg
+
+    monkeypatch.setattr(cfg, "web_ssi_emails", "doi@thu.local")
+    monkeypatch.setattr(cfg, "web_admin_emails", "")
+    u = SimpleNamespace(email=None, username=None)
+    ident = lambda **k: web_auth.Identity(coin_user_id="1", email=k.get("email"), username=None, name=None, role=k.get("role"))  # noqa: E731
+    assert web_deps.ssi_allowed(ident(role="ADMIN"), u)
+    assert not web_deps.ssi_allowed(ident(role="NORMAL", email="khach@thu.local"), u)
+    assert web_deps.ssi_allowed(ident(email="doi@thu.local"), u)
+    p = web_auth._identity_from_payload({"user": {"_id": "x", "role": "admin"}})
+    assert p.role == "ADMIN"

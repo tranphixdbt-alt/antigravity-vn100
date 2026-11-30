@@ -10,6 +10,7 @@ from fastapi import Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from valuation.db.web_user import DA_DUYET, KHOA, VAI_QUAN_TRI, WebUser, get_user_db
+from valuation.config import load_defaults, settings
 from valuation.services import web_auth, web_users
 
 UserDb = Annotated[Session, Depends(get_user_db)]
@@ -61,3 +62,31 @@ def same_origin(request: Request) -> None:
         raise HTTPException(status_code=403, detail="Yêu cầu không gửi từ trang này.")
     if not request.headers.get("content-type", "").startswith("application/json"):
         raise HTTPException(status_code=415, detail="Yêu cầu ghi phải gửi dạng JSON.")
+
+
+def _ds(text: str) -> set[str]:
+    return {k.strip().lower() for k in (text or "").split(",") if k.strip()}
+
+
+def ssi_allowed(identity: web_auth.Identity, user: WebUser) -> bool:
+    """D133: giá SSI chỉ cho tài khoản của Chủ và đội (Chủ 30/11/2026, chờ điều khoản phân phối dữ liệu SSI):
+    vai ADMIN ở web crypto (`web.live.ssi_roles`), hoặc email/tên đăng nhập trong WEB_ADMIN_EMAILS hay WEB_SSI_EMAILS.
+    Danh sách email chỉ nằm trong biến môi trường, không ghi vào mã."""
+    roles = {str(r).upper() for r in load_defaults()["web"]["live"].get("ssi_roles") or []}
+    if identity.role and identity.role.upper() in roles:
+        return True
+    names = _ds(settings.web_ssi_emails) | _ds(settings.web_admin_emails)
+    keys = {x.lower() for x in (identity.email, identity.username, user.email, user.username) if x}
+    return bool(names & keys)
+
+
+def ssi_viewer(request: Request, user: ApprovedUser) -> bool:
+    """Người đang xem có được thấy giá SSI không (người được duyệt; nhận diện lấy lại từ bộ nhớ của web_auth)."""
+    try:
+        identity = web_auth.resolve(request)
+    except web_auth.AuthError:
+        return False
+    return ssi_allowed(identity, user)
+
+
+SsiViewer = Annotated[bool, Depends(ssi_viewer)]

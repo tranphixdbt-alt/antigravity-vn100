@@ -854,6 +854,21 @@ web:
     timeout_seconds: 8
     top_n: 5                      # số mã tăng mạnh nhất, giảm mạnh nhất hiện ra
     chart_bars: 3                 # số nến ngày xin Vietcap (hôm nay + phiên trước, dư một nến)
+    # D133 (30/11/2026): giá khớp + chỉ số trong phiên lấy từ trạm market-hub (luồng SSI, đẩy), CHỈ cho tài khoản của Chủ +
+    # đội (vai ADMIN ở web crypto, hoặc email trong WEB_ADMIN_EMAILS / WEB_SSI_EMAILS); người khác giữ Vietcap như trên.
+    # Vietcap còn: nến ngày/biểu đồ, giá tham chiếu/trần/sàn + khối ngoại (gọi thưa `ssi_base_seconds`), và dự phòng giá
+    # khi hub báo không dùng được (dung_duoc=false hoặc im lặng quá `hub_stale_seconds` trong giờ).
+    hub_url: "http://market-hub:8090"   # HTTP nội bộ mạng docker `web`; ghi đè bằng env MARKET_HUB_URL
+    hub_timeout_seconds: 1.5
+    hub_stale_seconds: 15
+    hub_min_coverage: 0.8         # hub có giá mới cho ít nhất ngần này phần mã VN100 thì cổ phiếu lấy từ hub
+    ssi_cache_seconds: 1          # bản SSI dựng nhiều nhất 1 lần mỗi giây, dùng chung cho mọi người được xem
+    ssi_base_seconds: 60          # bảng giá Vietcap làm nền (tham chiếu, trần, sàn, khối ngoại) cho bản SSI
+    ssi_roles: ["ADMIN"]          # vai ở web crypto (coin /me user.role) được xem giá SSI
+    sse_tick_seconds: 1           # luồng sự kiện (SSE) /api/truc-tiep/luong: kiểm số mới mỗi giây, chỉ gửi khi đổi
+    sse_beat_seconds: 5           # không đổi gì thì vẫn gửi trạng thái nguồn ngần này giây một lần
+    sse_max_seconds: 600          # mỗi luồng sống tối đa 10 phút rồi trình duyệt tự nối lại (kiểm lại đăng nhập)
+    poll_seconds_sse: 30          # khi luồng đang mở, trình duyệt chỉ hỏi /api/truc-tiep để xem DB/dòng tiền/phái sinh
     chart_url: "https://trading.vietcap.com.vn/api/chart/OHLCChart/gap-chart"
     board_url: "https://trading.vietcap.com.vn/api/price/symbols/getList"
     headers:                      # như cw_scanner/cw_scanner.py HEADERS

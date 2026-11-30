@@ -12,12 +12,19 @@ Trong giờ giao dịch (`live_hours`, T2–T6) máy chủ lấy số nhiều nh
 người xem, nên số lượt gọi Vietcap không tăng theo số người. Ngoài giờ (người dùng 26/11/2026) số đã lấy dùng tiếp, chỉ
 lấy lại khi qua một mốc kiểm `off_hours_checks` (4 giờ, 8 giờ sáng) hoặc lúc vừa hết giờ giao dịch (giá đã chốt). Chỉ hiển thị, KHÔNG ghi DB: giá phiên chưa chốt không được vào DB (D121, `ingest/session_guard.py`).
 Lỗi nguồn không bị nuốt: trả câu báo trong `loi` để web hiện nút cảnh báo, phần còn lại vẫn hiện.
+
+D133 (30/11/2026): với tài khoản của Chủ + đội (`snapshot(ssi=True)`), giá khớp và chỉ số trong phiên lấy từ trạm
+`market-hub` (luồng SSI đẩy về, HTTP nội bộ). Vietcap chỉ còn làm nền (tham chiếu, trần, sàn, khối ngoại; gọi thưa
+`ssi_base_seconds`) và dự phòng giá khi hub báo không dùng được. Từng phần thiếu ở hub (chỉ số, độ phủ mã VN100 dưới
+`hub_min_coverage`) thì phần đó lấy Vietcap; `nguon_trang_thai`: "ssi" (cả hai từ hub), "du_phong" (có phần Vietcap),
+"mat" (không có số). Người dùng khác giữ nguyên đường Vietcap ở trên.
 """
 
 from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import threading
 import time
 import urllib.error
@@ -359,3 +366,229 @@ def session_data(now: dt.datetime | None = None) -> tuple[dict[str, dict], list[
     """Phiên trên bảng giá của từng mã VN100 (cùng lượt lấy, cùng bộ nhớ với `snapshot`) và các lỗi nguồn."""
     value = _hit(now or dt.datetime.now(_tz()))
     return value["phien"], [x for x in value["loi"] if x.startswith("Bảng giá")]
+
+
+# ---------------------------------------------------------------- D133: trạm market-hub (luồng SSI)
+
+
+def _hub(path: str) -> Any:
+    """GET JSON từ market-hub (mạng docker nội bộ). Lỗi thì LiveDataError."""
+    cfg = _cfg()
+    base = os.environ.get("MARKET_HUB_URL") or cfg["hub_url"]
+    try:
+        with urllib.request.urlopen(
+            base.rstrip("/") + path, timeout=float(cfg["hub_timeout_seconds"])
+        ) as r:
+            return json.load(r)
+    except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
+        raise LiveDataError(f"trạm SSI không trả lời ({type(exc).__name__})") from exc
+
+
+def hub_usable(status: dict, stale: float) -> bool:
+    """Hub dùng được: tự báo `dung_duoc`, và trong giờ thì tin cuối không cũ quá `stale` giây."""
+    if not status.get("dung_duoc"):
+        return False
+    if status.get("trong_gio"):
+        g = status.get("giay_tu_tin_cuoi")
+        return g is not None and float(g) <= stale
+    return True
+
+
+def _hub_day(o: dict, tz: ZoneInfo) -> dt.date | None:
+    ts = o.get("ts") or o.get("nhan")
+    try:
+        return dt.datetime.fromtimestamp(float(ts), tz).date() if ts else None
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+def hub_index_row(o: dict | None, now: dt.datetime) -> dict | None:
+    """Một chỉ số từ hub: điểm khớp mới nhất, so với phiên trước = điểm tổng hợp − thay đổi tổng hợp (indexsummary)."""
+    if not o:
+        return None
+    gia, tong, doi = (o.get(k) for k in ("gia", "tong_hop_gia", "tong_hop_thay_doi"))
+    try:
+        gia, prev = float(gia), float(tong) - float(doi)
+    except (TypeError, ValueError):
+        return None
+    if gia <= 0 or prev <= 0:
+        return None
+    tz = _tz()
+    local = now.astimezone(tz)
+    ngay = _hub_day(o, tz) or local.date()
+    close_hhmm = str(load_defaults()["market_session"]["close"])
+    return {
+        "ma": o.get("ma"),
+        "diem": gia,
+        "ngay": ngay,
+        "thay_doi": round(gia - prev, 2),
+        "ty_le": gia / prev - 1,
+        "trong_phien": ngay == local.date() and local.strftime("%H:%M") < close_hhmm,
+    }
+
+
+def _vnd(x: Any) -> float | None:
+    """Giá cổ phiếu VN100 về đồng/cp: hub có thể trả nghìn đồng (vd 98.5) thì nhân 1.000."""
+    v = _num(x)
+    if v is None:
+        return None
+    return v * 1000 if v < 1000 else v
+
+
+def overlay_hub(rows: list[dict], hub: dict[str, dict], day: dt.date, tz: ZoneInfo) -> tuple[list[dict], int]:
+    """Đè giá khớp (và mở/cao/thấp, khối lượng nếu hub có) của hub lên các dòng bảng giá Vietcap làm nền.
+
+    Chỉ đè mã hub có lần khớp trong `day`. Tham chiếu, trần, sàn, giá trị, khối ngoại giữ của nền. Trả (dòng mới, số mã đè).
+    """
+    out, n = [], 0
+    for r in rows:
+        info, m = r.get("listingInfo") or {}, r.get("matchPrice") or {}
+        ma = m.get("symbol") or info.get("symbol")
+        o = hub.get(ma or "")
+        gia = _vnd((o or {}).get("gia"))
+        if not o or gia is None or _hub_day(o, tz) != day:
+            out.append(r)
+            continue
+        m2 = dict(m, symbol=ma, matchPrice=gia)
+        m2["time"] = dt.datetime.fromtimestamp(float(o.get("ts") or o["nhan"]), tz).isoformat()
+        for k, ten in (("mo", "openPrice"), ("cao", "highest"), ("thap", "lowest")):
+            v = _vnd(o.get(k))
+            if v is not None:
+                m2[ten] = v
+        if (o.get("cao") is not None) and _num(m2.get("highest")):
+            m2["highest"] = max(float(m2["highest"]), gia)
+        if (o.get("thap") is not None) and _num(m2.get("lowest")):
+            m2["lowest"] = min(float(m2["lowest"]), gia)
+        kl = _money(o.get("kl"))
+        if kl is not None:
+            m2["accumulatedVolume"] = kl
+        out.append({**r, "matchPrice": m2})
+        n += 1
+    return out, n
+
+
+def _base_rows(now: dt.datetime) -> tuple[list[dict], str | None]:
+    """Bảng giá Vietcap làm nền cho bản SSI, lấy thưa `ssi_base_seconds`; lỗi thì dùng tiếp bản cũ nếu có."""
+    cfg = _cfg()
+    with _lock:
+        hit = _memo.get("nen")
+    if hit and (now - hit[0]).total_seconds() < float(cfg["ssi_base_seconds"]):
+        return hit[1]["rows"], None
+    try:
+        rows = _board(_vn100())
+    except LiveDataError as exc:
+        if hit:
+            return hit[1]["rows"], None
+        return [], f"Bảng giá VN100 (nền): {exc}"
+    with _lock:
+        _memo["nen"] = (now, {"rows": rows})
+    return rows, None
+
+
+def _build_ssi(now: dt.datetime) -> dict:
+    cfg = _cfg()
+    tz = _tz()
+    try:
+        status = _hub("/trang-thai")
+    except LiveDataError as exc:
+        status = {"dung_duoc": False, "loi": str(exc)}
+    usable = hub_usable(status, float(cfg["hub_stale_seconds"]))
+    if not usable:
+        base = _hit(now)  # dự phòng: đường Vietcap như mọi người
+        return {
+            **base,
+            "nguon": "Vietcap (dự phòng)",
+            "nguon_trang_thai": "mat" if base["loi"] and not base["chi_so"] else "du_phong",
+            "cap_nhat_luc": dt.datetime.fromisoformat(base["luc"]).timestamp(),
+            "ly_do_nguon": status.get("loi") or "trạm SSI báo không dùng được hoặc im lặng quá lâu",
+        }
+    syms = _vn100()
+    try:
+        hub = {o["ma"]: o for o in _hub("/bang?ma=" + ",".join(list(INDICES) + syms))["ma"] if o.get("ma")}
+    except (LiveDataError, KeyError, TypeError) as exc:
+        hub = {}
+        status["loi"] = str(exc)
+    errors: list[str] = []
+    phan_vc: list[str] = []
+    indices = []
+    vc = None
+    for sym in INDICES:
+        row = hub_index_row(hub.get(sym), now)
+        if row is None:
+            vc = vc or _hit(now)
+            row = next((x for x in vc["chi_so"] if x["ma"] == sym), None)
+            phan_vc.append(sym)
+        if row:
+            indices.append(row)
+    local = now.astimezone(tz)
+    day = local.date()
+    fresh = sum(1 for s in syms if _vnd((hub.get(s) or {}).get("gia")) and _hub_day(hub[s], tz) == day)
+    top, bars = None, {}
+    top_n = int(cfg["top_n"])
+    if syms and fresh / len(syms) >= float(cfg["hub_min_coverage"]):
+        rows, err = _base_rows(now)
+        if err:
+            errors.append(err)
+        if rows:
+            rows, _ = overlay_hub(rows, hub, day, tz)
+            top = movers(rows, top_n)
+            bars = session_bars(rows, tz)
+            top["khoi_ngoai"] = foreign_summary(bars, top_n)
+    else:
+        vc = vc or _hit(now)
+        top, bars = vc["noi_bat"], vc["phien"]
+        errors += [x for x in vc["loi"] if x.startswith("Bảng giá")]
+        phan_vc.append("cổ phiếu VN100")
+    tin = status.get("giay_tu_tin_cuoi")
+    cap_nhat = now.timestamp() - float(tin) if tin is not None else now.timestamp()
+    return {
+        "luc": local.isoformat(timespec="seconds"),
+        "chi_so": indices,
+        "noi_bat": top,
+        "loi": errors,
+        "nguon": "SSI" if not phan_vc else f"SSI, Vietcap cho {', '.join(phan_vc)}",
+        "nguon_trang_thai": "ssi" if not phan_vc else "du_phong",
+        "cap_nhat_luc": cap_nhat,
+        "ly_do_nguon": None if not phan_vc else f"trạm SSI chưa có giá {', '.join(phan_vc)} (có {fresh}/{len(syms)} mã)",
+        "phien": bars,
+    }
+
+
+_lock_ssi = threading.Lock()
+
+
+def _hit_ssi(now: dt.datetime) -> dict:
+    """Bản SSI dùng chung cho mọi người được xem (dựng nhiều nhất mỗi `ssi_cache_seconds` giây)."""
+    with _lock_ssi:
+        with _lock:
+            hit = _memo.get("ssi")
+        if hit is None or not 0 <= (now - hit[0]).total_seconds() < float(_cfg()["ssi_cache_seconds"]):
+            hit = (now, _build_ssi(now))
+            with _lock:
+                _memo["ssi"] = hit
+        return hit[1]
+
+
+def snapshot_ssi(now: dt.datetime | None = None) -> dict:
+    """Như `snapshot` nhưng giá khớp + chỉ số từ trạm SSI (D133). Chỉ gọi cho người được xem giá SSI.
+    Ngoài giờ giao dịch dùng đúng bản Vietcap/DB như mọi người (hub không có gì mới để đẩy)."""
+    now = now or dt.datetime.now(_tz())
+    live = in_live_hours(now)
+    if live:
+        value = {k: v for k, v in _hit_ssi(now).items() if k != "phien"}
+    else:
+        base = _hit(now)
+        value = {k: v for k, v in base.items() if k != "phien"} | {
+            "nguon_trang_thai": "ngoai_gio",
+            "cap_nhat_luc": dt.datetime.fromisoformat(base["luc"]).timestamp(),
+        }
+    cfg = _cfg()
+    return {
+        **value,
+        "hoi_lai_giay": _poll_after(now),
+        "hoi_lai_giay_khi_luong": int(cfg["poll_seconds_sse"]),
+        "luong": live,  # trình duyệt mở /api/truc-tiep/luong khi True
+        "trong_gio": live,
+        "hoi_bieu_do_giay": int(cfg["chart_poll_seconds"]),
+        "hoi_phai_sinh_giay": int(cfg["ps_poll_seconds"]),
+    }

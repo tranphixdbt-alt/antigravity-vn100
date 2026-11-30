@@ -8,16 +8,20 @@ Chạy tại máy: `uvicorn valuation.api.web_main:app --host 127.0.0.1 --port 8
 
 from __future__ import annotations
 
+import asyncio
+import json
+import time
 from pathlib import Path as FsPath
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Path, Query
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Path, Query, Request
+from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 from starlette.responses import Response
 
 from valuation.api import web_user_routes
-from valuation.api.web_deps import require_approved
+from valuation.api.web_deps import SsiViewer, require_approved
 from valuation.config import load_defaults
 from valuation.db.session import get_read_db
 from valuation.services import web_cw, web_flow, web_live, web_market, web_valuation
@@ -106,16 +110,62 @@ def thi_truong(db: Db) -> dict:
 
 
 @data.get("/api/truc-tiep")
-def truc_tiep(db: Db, dong_tien: bool = False) -> dict:
+def truc_tiep(db: Db, ssi: SsiViewer, dong_tien: bool = False) -> dict:
     """Giá trong phiên: VN-Index, VN30, mã VN100 tăng giảm mạnh nhất, khối ngoại (Vietcap, nhớ chung cho mọi người).
 
     D128: kèm `phien_db` (dấu phiên bản số trong DB) để trình duyệt nạp lại các tab khi job vừa ghi; `dong_tien=true`
     (tab Dòng tiền, trang một mã đang mở) kèm khối ngoại ròng của phiên đang chạy theo từng mã và ngành.
+
+    D133: tài khoản của Chủ + đội (`ssi_viewer`) nhận giá khớp + chỉ số từ trạm SSI (market-hub) và `luong`: True
+    để mở luồng đẩy `/api/truc-tiep/luong`; người khác giữ Vietcap như cũ.
     """
-    out = web_live.snapshot() | {"phien_db": web_flow.data_version(db)}
+    snap = web_live.snapshot_ssi() if ssi else web_live.snapshot()
+    out = snap | {"phien_db": web_flow.data_version(db), "gia_ssi": ssi}
     if dong_tien:
         out["dong_tien"] = web_flow.session_flows(db)
     return web_flow.clean(out)
+
+
+_LUONG_KHOA = ("chi_so", "noi_bat", "nguon_trang_thai", "loi")
+
+
+@data.get("/api/truc-tiep/luong")
+async def truc_tiep_luong(request: Request, ssi: SsiViewer) -> StreamingResponse:
+    """D133: luồng sự kiện từ máy chủ (SSE) cho trang Hôm nay, chỉ người được xem giá SSI. Mỗi giây dựng lại bản SSI
+    dùng chung (`web_live.snapshot_ssi`), chỉ gửi khi chỉ số/mã nổi bật/trạng thái nguồn đổi, hoặc mỗi `sse_beat_seconds`
+    giây gửi lại để trình duyệt biết nguồn còn sống. Hết giờ giao dịch hoặc sống quá `sse_max_seconds` thì đóng;
+    trình duyệt tự quay về hỏi định kỳ. Không ghi gì.
+    """
+    if not ssi:
+        raise HTTPException(status_code=403, detail="Luồng giá trực tiếp chỉ mở cho tài khoản được phép.")
+    cfg = load_defaults()["web"]["live"]
+    tick, beat, max_s = (float(cfg[k]) for k in ("sse_tick_seconds", "sse_beat_seconds", "sse_max_seconds"))
+
+    async def gen():
+        yield "retry: 3000\n\n"
+        het = time.monotonic() + max_s
+        cu, gui_luc = None, 0.0
+        while time.monotonic() < het:
+            if await request.is_disconnected():
+                return
+            snap = web_flow.clean(await asyncio.to_thread(web_live.snapshot_ssi))
+            if not snap.get("luong"):
+                yield "event: het\ndata: {}\n\n"
+                return
+            khoa = json.dumps([snap.get(k) for k in _LUONG_KHOA], sort_keys=True, ensure_ascii=False)
+            if khoa != cu or time.monotonic() - gui_luc >= beat:
+                body = {k: snap.get(k) for k in (*_LUONG_KHOA, "luc", "nguon", "cap_nhat_luc", "ly_do_nguon")}
+                body["gui_luc"] = time.time()
+                yield f"data: {json.dumps(body, ensure_ascii=False)}\n\n"
+                cu, gui_luc = khoa, time.monotonic()
+            await asyncio.sleep(tick)
+        yield "event: het\ndata: {}\n\n"
+
+    return StreamingResponse(
+        gen(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"},
+    )
 
 
 @data.get("/api/vi-mo")

@@ -338,3 +338,78 @@ def test_snapshot_co_khoi_ngoai_nhung_khong_gui_tung_ma(monkeypatch):
     assert set(bars) == {"FPT", "HPG"} and loi == []
     assert s["hoi_bieu_do_giay"] == 30
     web_live.clear_cache()
+
+
+# ---------------------------------------------------------------- D133: trạm market-hub (luồng SSI)
+
+
+def _hub_o(ma, gia, ts, **kw):
+    return {"ma": ma, "gia": gia, "ts": ts, "nhan": ts, **kw}
+
+
+def test_hub_dung_duoc_theo_trang_thai_va_do_cu():
+    assert web_live.hub_usable({"dung_duoc": True, "trong_gio": True, "giay_tu_tin_cuoi": 3}, 15)
+    assert not web_live.hub_usable({"dung_duoc": True, "trong_gio": True, "giay_tu_tin_cuoi": 16}, 15)
+    assert not web_live.hub_usable({"dung_duoc": True, "trong_gio": True, "giay_tu_tin_cuoi": None}, 15)
+    assert not web_live.hub_usable({"dung_duoc": False, "trong_gio": False}, 15)
+    assert web_live.hub_usable({"dung_duoc": True, "trong_gio": False, "giay_tu_tin_cuoi": 900}, 15)
+
+
+def test_chi_so_tu_hub_so_voi_phien_truoc():
+    now = dt.datetime(2026, 11, 30, 13, 5, tzinfo=VN)
+    o = _hub_o("VNINDEX", 1652.0, now.timestamp() - 2, tong_hop_gia=1650.39, tong_hop_thay_doi=-3.51)
+    r = web_live.hub_index_row(o, now)
+    assert r["diem"] == 1652.0 and r["thay_doi"] == pytest.approx(1652.0 - 1653.9)
+    assert r["ty_le"] == pytest.approx(1652.0 / 1653.9 - 1) and r["trong_phien"] is True
+    assert web_live.hub_index_row({"ma": "VN30", "gia": 1}, now) is None  # thiếu tổng hợp: không đoán
+
+
+def test_de_gia_hub_len_nen_vietcap():
+    now = dt.datetime(2026, 11, 30, 13, 5, tzinfo=VN)
+    rows = [_bg("AAA", 10000, 10100), _bg("BBB", 20000, 20000), _bg("CCC", 30000, 30000)]
+    hub = {
+        "AAA": _hub_o("AAA", 10.6, now.timestamp(), cao=10.7, kl=5000),  # nghìn đồng -> đồng
+        "BBB": _hub_o("BBB", 19500, now.timestamp() - 86400),  # khớp hôm qua: không đè
+    }
+    out, n = web_live.overlay_hub(rows, hub, now.date(), VN)
+    assert n == 1
+    assert out[0]["matchPrice"]["matchPrice"] == 10600 and out[0]["matchPrice"]["accumulatedVolume"] == 5000
+    assert out[0]["listingInfo"]["refPrice"] == 10000  # tham chiếu giữ của nền
+    assert out[1] is rows[1] and out[2] is rows[2]
+    top = web_live.movers(out, 2)
+    assert top["tang"][0]["ma"] == "AAA" and top["tang"][0]["ty_le"] == pytest.approx(0.06)
+
+
+def test_snapshot_ssi_lay_hub_va_du_phong_khi_hub_hong(monkeypatch):
+    now = dt.datetime(2026, 11, 30, 13, 5, tzinfo=VN)
+    ts = now.timestamp() - 1
+    bang = {
+        "ma": [
+            _hub_o("VNINDEX", 1652.0, ts, tong_hop_gia=1650.0, tong_hop_thay_doi=-4.0),
+            _hub_o("VN30", 1761.0, ts, tong_hop_gia=1760.0, tong_hop_thay_doi=7.0),
+            _hub_o("AAA", 10600, ts),
+        ]
+    }
+    trang = {"dung_duoc": True, "trong_gio": True, "giay_tu_tin_cuoi": 0.5}
+    goi = []
+    monkeypatch.setattr(web_live, "_hub", lambda p: goi.append(p) or (trang if p == "/trang-thai" else bang))
+    monkeypatch.setattr(web_live, "_chart", lambda ma: goi.append(ma) or _nen([("2026-11-27", 100.0), ("2026-11-30", 101.0)]))
+    monkeypatch.setattr(web_live, "_board", lambda syms: goi.append("board") or [_bg("AAA", 10000, 10100)])
+    monkeypatch.setattr(web_live, "_vn100", lambda: ["AAA"])
+    web_live.clear_cache()
+    a = web_live.snapshot_ssi(now)
+    assert a["nguon_trang_thai"] == "ssi" and a["luong"] is True and a["loi"] == []
+    assert [x["diem"] for x in a["chi_so"]] == [1652.0, 1761.0]
+    assert a["noi_bat"]["tang"][0]["gia"] == 10600
+    assert "VNINDEX" not in goi and goi.count("board") == 1  # chỉ số không gọi Vietcap; bảng giá làm nền một lần
+    web_live.snapshot_ssi(now + dt.timedelta(seconds=30))
+    assert goi.count("board") == 1  # nền gọi thưa (60 giây)
+
+    web_live.clear_cache()
+    trang["giay_tu_tin_cuoi"] = 40  # hub im lặng quá 15 giây trong giờ -> dự phòng Vietcap
+    b = web_live.snapshot_ssi(now)
+    assert b["nguon_trang_thai"] == "du_phong" and b["chi_so"][0]["diem"] == 101.0
+    web_live.clear_cache()
+    ngoai = web_live.snapshot_ssi(dt.datetime(2026, 11, 30, 20, 0, tzinfo=VN))
+    assert ngoai["luong"] is False and ngoai["nguon_trang_thai"] == "ngoai_gio"
+    web_live.clear_cache()
