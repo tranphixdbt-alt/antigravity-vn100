@@ -60,6 +60,7 @@ svg.bt { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
   text-align: center; transition: transform .15s ease; }
 .nut-chinh:active { transform: scale(.985); } .nut-chinh:focus-visible { outline-color: #fff; }
 .dn-ghi { font-size: 13px; color: var(--tren-navy-2); text-align: center; }
+.dn-ghi a { color: var(--vang); font-weight: 700; text-decoration: underline; }
 
 /* ---------- Vỏ ứng dụng ---------- */
 #vo { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "dau" "than" "tab"; background: var(--mat); }

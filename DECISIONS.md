@@ -1668,3 +1668,10 @@ Routine `trig_01R7tohvvnWM5t1jiGx7odZo` đổi nguồn sang `vn100_knowledge` (c
 - **Lý do:** Chủ: "Tất cả tk đều thấy được" (sau D133 chỉ cho Chủ/đội). Chủ đã được báo về điều khoản phân phối dữ liệu SSI và tự quyết.
 - **Làm:** `ssi_roles: ["*"]` trong `config/defaults.yaml`; `web_deps.ssi_allowed` coi "*" là mọi tài khoản đã duyệt. Người chưa đăng nhập vẫn không có luồng (401).
 - **Quay lại:** đặt lại `ssi_roles: ["ADMIN"]`, build và chạy lại btinvest-web; hoặc `docker tag vn100:truoc-d134-20261130 vn100:local && docker compose up -d --no-deps btinvest-web`.
+
+## D135 — Bỏ xác minh email, tài khoản mới chờ Admin duyệt + link Zalo (30/11/2026)
+- **Lý do:** Chủ 30/11/2026: "Bây giờ không cần xác nhận mail nữa. Chỉ cần tạo tài khoản và chờ admin duyệt là xong. Khi tạo tài khoản kêu người tạo nhắn cho Zalo BT Invest sđt 0942037820 để được active ngay."
+- **Làm (vn100):** `web/app.js` cổng "Tài khoản đang chờ duyệt" thêm dòng "Nhắn Zalo BT Invest 0942037820 để được kích hoạt ngay" (link https://zalo.me/0942037820; `veCong` nhận thêm tham số HTML cố định); `web/app.css` màu link trong `.dn-ghi`. `deploy/dang-nhap/index.html` (= bản thật `/srv/web/sites/dang-nhap/index.html`, tệp tĩnh Caddy phục vụ, không cần nạp lại Caddy): lỗi 403 của coin dạng `{message:{message,code}}` nay hiện đúng câu (trước đây có thể hiện "[object Object]"); `code=ACCOUNT_PENDING_APPROVAL` thì thêm link Zalo.
+- **Phía coin-check (không thuộc repo này):** đăng ký không gửi thư; đăng nhập đúng mật khẩu mà chưa ACTIVATED → 403 câu chờ duyệt; bỏ đòi `isVerified`. Bản vá: `/srv/team/cho-duyet/ban-va/2026-11-30-crypto-bo-xac-minh-email.patch`.
+- **Kiểm:** `node --check web/app.js`; sau triển khai `/api/suc-khoe` 200, https://btinvest.vn/ 200, `/dang-nhap` 200.
+- **Quay lại:** `cd /srv/apps/vn100 && docker tag vn100:truoc-d135-20261130 vn100:local && docker compose up -d --no-deps btinvest-web` (và `git revert` commit D135); trang đăng nhập: chép `/srv/apps/coin-check/backups/bo-xac-minh-email-20261130/vn100/dang-nhap-index.html` về `/srv/web/sites/dang-nhap/index.html`.

@@ -971,21 +971,23 @@ const dinhDanh = (d) => d.email || d.username || d.ten;
 const hai = (n) => String(n).padStart(2, "0");
 const lucVN = (iso) => { if (!iso) return "chưa có"; const d = new Date(iso); return `${hai(d.getHours())}:${hai(d.getMinutes())} ngày ${hai(d.getDate())}/${hai(d.getMonth() + 1)}`; };
 // Màn hình chắn: chờ duyệt, bị khóa hoặc chưa hỏi được máy chủ. Che toàn bộ web, không có số liệu nào phía sau được nạp.
-function veCong(tieuDe, doan, coThuLai) {
+function veCong(tieuDe, doan, coThuLai, themHtml = "") {
   let c = $("#dang-nhap"); if (!c) { c = document.createElement("section"); c.id = "dang-nhap"; c.setAttribute("aria-label", "Trạng thái tài khoản"); app.appendChild(c); }
   c.innerHTML = `<div class="luoi" aria-hidden="true"></div><div class="dn le"><div class="dn-logo"><div class="dn-bt" aria-hidden="true"><b>B</b><i>T</i></div><div class="dn-invest">INVEST</div></div>
-    <div class="dn-form"><h1 class="dn-tieu">${esc(tieuDe)}</h1>${doan.map((d) => `<p class="dn-ghi">${esc(d)}</p>`).join("")}
+    <div class="dn-form"><h1 class="dn-tieu">${esc(tieuDe)}</h1>${doan.map((d) => `<p class="dn-ghi">${esc(d)}</p>`).join("")}${themHtml}
       ${coThuLai ? `<button class="nut-chinh" type="button" id="cong-thu">Kiểm tra lại</button>` : ""}${TK ? `<a class="dn-ra" href="${esc(TK.dang_xuat)}">Đăng xuất</a>` : ""}</div></div>`;
   c.classList.remove("roi");
 }
 function goCong() { const c = $("#dang-nhap"); if (!c) return; c.classList.add("roi"); setTimeout(() => c.remove(), itChuyenDong ? 0 : 480); }
 function veNutTK() { const n = $("#nut-tk"); n.hidden = false; $("#nut-dm").hidden = false; nutEch.hidden = S.chat.mo; $("#nut-lh").hidden = !TK.lien_he; veChuong(); $("#tk-chu").textContent = tenTat(TK); n.setAttribute("aria-label", `Tài khoản ${TK.ten}`); }
+// 30/11/2026 (Chủ): tài khoản mới chờ Admin duyệt, nhắn Zalo BT Invest để được kích hoạt ngay (D135)
+const ZALO_DUYET = `<p class="dn-ghi">Nhắn <a href="https://zalo.me/0942037820" target="_blank" rel="noopener noreferrer">Zalo BT Invest 0942037820</a> để được kích hoạt ngay.</p>`;
 async function vaoCong() {
   let d;
   try { d = await api("/api/toi"); }
   catch (e) { if (!e.daChuyen) veCong("Chưa vào được", [e.message, "Máy chủ không xác nhận được bạn là ai nên chưa mở số liệu."], true); return; }
   TK = d;
-  if (d.trang_thai === "cho_duyet") { veCong("Tài khoản đang chờ duyệt", [`Bạn đã đăng nhập bằng ${dinhDanh(d)}.`, "Quản trị cần duyệt tài khoản này trước khi bạn xem được số liệu."], true); return; }
+  if (d.trang_thai === "cho_duyet") { veCong("Tài khoản đang chờ duyệt", [`Bạn đã đăng nhập bằng ${dinhDanh(d)}.`, "Quản trị cần duyệt tài khoản này trước khi bạn xem được số liệu."], true, ZALO_DUYET); return; }
   if (d.trang_thai !== "da_duyet") { veCong("Tài khoản đã bị khóa", [`Tài khoản ${dinhDanh(d)} không còn được xem số liệu.`, "Liên hệ Quản trị nếu bạn cho rằng đây là nhầm lẫn."], false); return; }
   goCong(); veNutTK();
   if (!daBatDau) { daBatDau = true; batDau(); }

@@ -70,8 +70,21 @@
   function message(res, data) {
     if (res.status === 429) return "Thử quá nhiều lần. Chờ 1 phút rồi đăng nhập lại.";
     var m = data && (data.message || (data.error && data.error.message));
+    if (m && typeof m === "object" && !Array.isArray(m)) m = m.message; // lỗi 403 của coin: { message: { message, code } }
     if (Array.isArray(m)) m = m.join(". ");
+    if (typeof m !== "string") m = "";
     return m || (res.status === 401 ? "Sai email/tên đăng nhập hoặc mật khẩu." : "Không đăng nhập được (lỗi " + res.status + ").");
+  }
+  // 30/11/2026 (Chủ): tài khoản chờ Admin duyệt → kèm link Zalo BT Invest để được kích hoạt ngay.
+  function showError(res, data) {
+    err.textContent = message(res, data);
+    var pending = res.status === 403 && data && data.message && data.message.code === "ACCOUNT_PENDING_APPROVAL";
+    if (pending) {
+      var a = document.createElement("a");
+      a.href = "https://zalo.me/0942037820"; a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.textContent = "Nhắn Zalo BT Invest 0942037820";
+      err.appendChild(document.createElement("br")); err.appendChild(a);
+    }
   }
 
   var start = q.get("dang-xuat") ? post("logout").catch(function () {}).then(function () { return null; })
@@ -86,7 +99,7 @@
     post("login", { usernameOrEmail: document.getElementById("u").value.trim(), password: document.getElementById("p").value })
       .then(function (res) {
         if (res.ok) { location.replace(next); return; }
-        return res.json().catch(function () { return null; }).then(function (d) { err.textContent = message(res, d); });
+        return res.json().catch(function () { return null; }).then(function (d) { showError(res, d); });
       })
       .catch(function () { err.textContent = "Mất kết nối. Thử lại."; })
       .then(function () { btn.disabled = false; });
