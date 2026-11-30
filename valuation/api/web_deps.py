@@ -73,6 +73,8 @@ def ssi_allowed(identity: web_auth.Identity, user: WebUser) -> bool:
     vai ADMIN ở web crypto (`web.live.ssi_roles`), hoặc email/tên đăng nhập trong WEB_ADMIN_EMAILS hay WEB_SSI_EMAILS.
     Danh sách email chỉ nằm trong biến môi trường, không ghi vào mã."""
     roles = {str(r).upper() for r in load_defaults()["web"]["live"].get("ssi_roles") or []}
+    if "*" in roles:  # D134 (Chủ 30/11/2026: "Tất cả tk đều thấy được"): mọi tài khoản đã duyệt
+        return True
     if identity.role and identity.role.upper() in roles:
         return True
     names = _ds(settings.web_ssi_emails) | _ds(settings.web_admin_emails)

@@ -1663,3 +1663,8 @@ Routine `trig_01R7tohvvnWM5t1jiGx7odZo` đổi nguồn sang `vn100_knowledge` (c
 - **Triển khai:** sao lưu ảnh `vn100:truoc-d133-20261130-0601`, tệp sửa ở `/srv/apps/vn100/backups/d133-20261130-0601/`; `docker compose build btinvest-web && docker compose up -d --no-deps btinvest-web` (vn100, worker, bot không chạy lại).
 - **Quay lại:** `cd /srv/apps/vn100 && docker tag vn100:truoc-d133-20261130-0601 vn100:local && docker compose up -d --no-deps btinvest-web` (và `git revert` commit D133). Tắt riêng giá SSI không cần quay lại: đặt `web.live.ssi_roles: []` và bỏ email khỏi `WEB_SSI_EMAILS`.
 - **Còn lại:** chứng quyền/ETF/phái sinh đọc giá từ hub (bước 3); `WEB_SSI_EMAILS` chưa đặt trong môi trường (cần thêm vào `.env`/compose — việc của Chủ/Thư ký); mở cho người dùng khác sau khi Chủ kiểm điều khoản SSI.
+
+## D134 — Giá SSI cho mọi tài khoản (30/11/2026)
+- **Lý do:** Chủ: "Tất cả tk đều thấy được" (sau D133 chỉ cho Chủ/đội). Chủ đã được báo về điều khoản phân phối dữ liệu SSI và tự quyết.
+- **Làm:** `ssi_roles: ["*"]` trong `config/defaults.yaml`; `web_deps.ssi_allowed` coi "*" là mọi tài khoản đã duyệt. Người chưa đăng nhập vẫn không có luồng (401).
+- **Quay lại:** đặt lại `ssi_roles: ["ADMIN"]`, build và chạy lại btinvest-web; hoặc `docker tag vn100:truoc-d134-20261130 vn100:local && docker compose up -d --no-deps btinvest-web`.
