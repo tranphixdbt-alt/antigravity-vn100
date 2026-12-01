@@ -344,7 +344,10 @@ def _hit(now: dt.datetime) -> dict:
     with _lock:
         hit = _memo.get("live")
         if hit is None or not _fresh(hit[0], hit[1], now):
-            hit = (now, _build(now))
+            built = _build(now)
+            if not built["loi"] and built.get("noi_bat"):
+                _memo["live_ok"] = (now, built)
+            hit = (now, built)
             _memo["live"] = hit
         return hit[1]
 
@@ -587,7 +590,44 @@ def snapshot_ssi(now: dt.datetime | None = None) -> dict:
         value = {k: v for k, v in _hit_ssi(now).items() if k != "phien"}
     else:
         base = _hit(now)
-        value = {k: v for k, v in base.items() if k != "phien"} | {
+        value = {k: v for k, v in base.items() if k != "phien"}
+        # D138: ngoài giờ khi Vietcap bảo trì/chậm (TimeoutError/503), bù chỉ số chốt phiên từ market-hub (SSI)
+        # và giữ lại bảng VN100 gần nhất (nếu có), tránh hiện lỗi đỏ "Giá trong phiên chưa lấy được" lúc ngoài giờ.
+        co_ma = {x["ma"] for x in value.get("chi_so") or []}
+        thieu_cs = [s for s in INDICES if s not in co_ma]
+        if thieu_cs:
+            try:
+                hub_cs = {
+                    o["ma"]: o
+                    for o in _hub("/bang?ma=" + ",".join(thieu_cs))["ma"]
+                    if o.get("ma")
+                }
+            except (LiveDataError, KeyError, TypeError):
+                hub_cs = {}
+            bo_sung = []
+            for sym in INDICES:
+                hien = next((x for x in value["chi_so"] if x["ma"] == sym), None)
+                if hien is None:
+                    hien = hub_index_row(hub_cs.get(sym), now)
+                if hien is not None:
+                    bo_sung.append(hien)
+            if bo_sung:
+                da_co = {x["ma"] for x in bo_sung}
+                value["chi_so"] = bo_sung
+                value["loi"] = [
+                    e for e in value["loi"] if not any(e.startswith(f"{s}:") for s in da_co)
+                ]
+                if len(da_co) > len(co_ma):
+                    value["nguon"] = "SSI (chốt phiên)" if not co_ma else "SSI, Vietcap"
+        if not value.get("noi_bat"):
+            with _lock:
+                ok_hit = _memo.get("live_ok")
+            if ok_hit:
+                value["noi_bat"] = ok_hit[1].get("noi_bat")
+        # Ngoài giờ giao dịch và đã có chỉ số (từ SSI/Vietcap): bỏ cảnh báo lỗi bảng giá Vietcap đêm
+        if value.get("chi_so"):
+            value["loi"] = [e for e in value["loi"] if not e.startswith("Bảng giá VN100")]
+        value = value | {
             "nguon_trang_thai": "ngoai_gio",
             "cap_nhat_luc": dt.datetime.fromisoformat(base["luc"]).timestamp(),
         }
