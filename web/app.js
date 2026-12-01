@@ -713,7 +713,7 @@ function veCQ() {
     <p class="chan le">Bấm tiêu đề cột để xếp, bấm lần nữa để đảo chiều; bấm một dòng để xem chi tiết. Định giá bằng Black-Scholes, sàng lọc theo mô hình, không phải khuyến nghị đầu tư.</p></div>`;
   veDsCQ(); veCBCQ();
 }
-const khoiTrangCu = (phu) => `<section class="khoi sau"><h3 class="le">Phân tích theo giá lúc này<small>${phu}</small></h3><div id="cho-cu" class="dang-ve le">Đang tải giá trực tiếp và biểu đồ…</div></section>`;
+const khoiTrangCu = (phu) => `<section class="khoi sau"><h3 class="le">Số bây giờ — định giá lại lúc mở<small>${phu}</small></h3><div id="cho-cu" class="dang-ve le">Đang tải giá trực tiếp và biểu đồ…</div></section>`;
 function veCW(d) {
   demMr = 0;
   const c = d.cw, gt = (S.cq && S.cq.giai_thich) || {}, coCP = S.ds.some((r) => r.ma === c.cs && r.co_dong_tien), khac = d.cung_cs.filter((x) => x.ma !== c.ma);
@@ -721,7 +721,7 @@ function veCW(d) {
   return dauTo(c.ma, `Chứng quyền mua ${c.cs} · ${c.tcph}`, `<span class="muc ${LOP_NHOM[c.nhom] || "bq"}">${esc(tenNhom(c.nhom))}</span>`) + `<div class="to-than">
     <div class="kl le"><h2>${esc(tenNhom(c.nhom))}${thieu(c.dat_re) ? "" : `: ${esc(c.chu_dat_re.toLowerCase())} so với giá hợp lý`}</h2>
       <div class="kl-thuoc">${thieu(c.dat_re) ? "" : thuoc(c.dat_re, BIEN_THUOC.cw)}<div class="kl-hai"><div>Giá mua${ct(gt["Giá mua"])}<b>${so(c.gia_mua)} đ</b></div><div>Giá hợp lý (Black-Scholes)<b>${so(c.hop_ly)} đ</b></div></div></div>
-      <p class="kl-gio">Số lúc quét ${esc(d.lan_quet)}. Còn ${so(c.con_ngay)} ngày tới đáo hạn ${ngay(d.ngay_dao_han)}${c.gd_cuoi ? `, bán được đến hết ngày ${ngay(c.gd_cuoi)}` : ""}.</p>
+      <p class="kl-gio"><b>Số lúc quét ${esc(d.lan_quet)}</b> (phần trên giữ nguyên theo lần quét; định giá lại theo giá trực tiếp nằm ở mục “Số bây giờ” bên dưới). Còn ${so(c.con_ngay)} ngày tới đáo hạn ${ngay(d.ngay_dao_han)}${c.gd_cuoi ? `, bán được đến hết ngày ${ngay(c.gd_cuoi)}` : ""}.</p>
       ${c.canh_bao ? luuY([`${c.canh_bao}.`]) : ""}</div>
     <section class="khoi"><h3 class="le">Bốn tiêu chí lúc quét</h3><ul class="phieu le">${d.tieu_chi.map((t) => `<li>${t.dat ? `<i class="pg re">✓</i>` : `<i class="pg dat">✗</i>`}<div><b>${esc(t.noi_dung)}</b><span>${esc(t.yeu_cau)}</span></div></li>`).join("")}</ul>
       <div class="ghi le"><p>Kết luận của lần quét: ${esc(c.ly_do)}.</p></div></section>
