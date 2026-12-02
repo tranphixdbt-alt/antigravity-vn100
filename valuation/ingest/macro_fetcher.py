@@ -22,7 +22,10 @@ YF_SYMBOL_TO_CODE: dict[str, str] = {
     "VND=X": "USDVND",     # Tỷ giá USD/VND
     "HRC=F": "STEEL_HRC",  # HRC futures (USD/tấn)
     "CL=F": "CRUDE_OIL",   # Dầu WTI (USD/thùng)
+    "^TNX": "UST_10Y",     # Lợi suất TPCP Mỹ 10Y (%, chia 100 -> decimal_rate; D139 dự phòng khi FRED timeout)
 }
+# Mã Yahoo trả về đơn vị phần trăm (vd 5.05 cho 5.05%) cần chia 100 về decimal_rate
+YF_PERCENT_CODES: frozenset[str] = frozenset({"UST_10Y"})
 
 # (date, close) của quan sát mới nhất cho một symbol.
 PricePoint = tuple[datetime.date, float]
@@ -60,6 +63,8 @@ def fetch_market_macro(
         if pp is None:
             continue
         trade_date, value = pp
+        if code in YF_PERCENT_CODES:
+            value = value / 100.0
         points.append(MacroPoint(code, trade_date, value, source="yfinance"))
 
     if not points:

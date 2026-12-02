@@ -1698,3 +1698,10 @@ Routine `trig_01R7tohvvnWM5t1jiGx7odZo` đổi nguồn sang `vn100_knowledge` (c
   - `vn100/app/valuation/services/web_live.py`: trong `snapshot_ssi` ngoài giờ, tự bù chỉ số `VNINDEX`/`VN30` bị thiếu từ `market-hub` (SSI), giữ lại `noi_bat` hợp lệ gần nhất và không hiện cảnh báo lỗi bảng giá Vietcap đêm khi đã có chỉ số.
 - **Kiểm:** `chungquyen` pytest 44/44 đạt; gọi song song 5 API (`phai-sinh`, `chung-quyen`, `etf`, `chung-quyen/CVRE2610`, `canh-bao/tin`) đều 200 trong 0,01–0,54s; `vn100` pytest `test_web_live.py` đạt; build riêng `btinvest-web`.
 - **Quay lại:** `cd /srv/apps/vn100 && docker tag vn100:truoc-d138-20261201 vn100:local && docker compose up -d --no-deps btinvest-web`; `chungquyen`: chép `/srv/apps/chungquyen/backups/tong-duyet-20261201/*` về `/srv/apps/chungquyen/app/` và `docker compose restart chungquyen`.
+
+## D139 — Vĩ mô: thêm nguồn Yahoo (`^TNX`) cho `UST_10Y` khi FRED timeout; cập nhật xác nhận `POLICY_RATE` 11/2026 (02/12/2026)
+- **Lý do:** `UST_10Y` đứng ở 24/11 vì `fred.stlouisfed.org` bị ReadTimeout (>20s) từ IP VPS; `POLICY_RATE` đứng ở 30/06/2026 dù SBV giữ nguyên 4,50% tới 11/2026. (`CREDIT_GROWTH` là chuỗi cả năm `macro_max_age_days=430` cho mô hình định giá ngân hàng nên giữ 2025-12-31, không ghi số YTD 10 tháng đè vào.)
+- **Làm:**
+  - `valuation/ingest/macro_fetcher.py`: thêm `"^TNX": "UST_10Y"` vào `YF_SYMBOL_TO_CODE` và quy đổi `% → decimal_rate` (`YF_PERCENT_CODES`), chạy tự động mỗi sáng 07:50 cùng `USDVND/HRC/CRUDE_OIL`.
+  - Chạy cập nhật ngay `UST_10Y` (đến 01/12/2026) và ghi điểm xác nhận `POLICY_RATE` (`2026-11-30 = 0.045`, nguồn `SBV/tradingeconomics`) qua `upsert_macro_series`.
+- **Quay lại:** `cd /srv/apps/vn100 && docker tag vn100:truoc-d139-20261202 vn100:local && docker compose up -d --no-deps vn100-worker btinvest-web`.
