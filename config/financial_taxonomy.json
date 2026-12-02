@@ -583,6 +583,1522 @@
             "evidence": "5/5 mã"
           }
         }
+      },
+      "CTCK": {
+        "BS": {
+          "account_receivables": {
+            "id": "BS_RECEIVABLES_FROM_DISPOSAL_OF_FINANCIAL_ASSETS",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "accrued_expenses": {
+            "id": "BS_ACCRUED_EXPENSES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "accumulated_depreciation": {
+            "id": "BS_TANGIBLE_FIXED_ASSETS_ACCUMULATED_DEPRECIATION",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "accumulated_depreciation__khau_khao_luy_ke_tsc_vo_hinh": {
+            "id": "BS_INTANGIBLE_FIXED_ASSETS_ACCUMULATED_DEPRECIATION",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "advance": {
+            "id": "BS_ADVANCES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "advances_from_customers": {
+            "id": "BS_ADVANCES_FROM_CUSTOMERS",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "available_for_sale_financial_assets_afs": {
+            "id": "BS_AVAILABLE_FOR_SALE_FINANCIAL_ASSETS_AFS",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "bonus_and_welfare_funds": {
+            "id": "BS_BONUS_AND_WELFARE_FUND",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "capital_surplus": {
+            "id": "BS_SHARE_PREMIUM",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "cash": {
+            "id": "BS_CASH",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "cash_and_cash_equivalents": {
+            "id": "BS_CASH_AND_PRECIOUS_METALS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "cash_equivalents": {
+            "id": "BS_CASH_EQUIVALENTS",
+            "sign": 1,
+            "evidence": "2/3 mã, 10 quý khớp 0 lỗi"
+          },
+          "charter_reserve": {
+            "id": "BS_SUPPLEMENTARY_CAPITAL_RESERVE",
+            "sign": 1,
+            "evidence": "3/3 mã, 19 quý khớp 0 lỗi"
+          },
+          "common_shares": {
+            "id": "BS_CAPITAL_FROM_OWNERS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "construction_in_progress": {
+            "id": "BS_CONSTRUCTION_IN_PROGRESS",
+            "sign": 1,
+            "evidence": "3/3 mã, 20 quý khớp 0 lỗi"
+          },
+          "current_assets": {
+            "id": "BS_SHORT_TERM_ASSETS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "current_liabilities": {
+            "id": "BS_SHORT_TERM_LIABILITIES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "current_period_undistributed_earnings": {
+            "id": "BS_REALIZED_PROFITS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "deferred_income_tax_assets": {
+            "id": "BS_DEFERRED_TAX_ASSETS",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "deferred_income_tax_liabilities": {
+            "id": "BS_DEFERRED_TAX_LIABILITIES",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "differences_upon_asset_revaluation": {
+            "id": "BS_FAIR_VALUE_REVALUATION_DIFFERENCES",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "employees_welfare_payable_to_authorities": {
+            "id": "BS_EMPLOYEE_WELFARE_PAYABLES",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "financial_assets_at_fair_value_through_profit_or_loss_fvtpl": {
+            "id": "BS_FVTPL_FINANCIAL_ASSETS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "financial_reserve_funds": {
+            "id": "BS_FINANCIAL_RESERVES",
+            "sign": 1,
+            "evidence": "2/3 mã, 4 quý khớp 0 lỗi"
+          },
+          "fixed_assets": {
+            "id": "BS_FIXED_ASSETS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "held_to_maturity_investment": {
+            "id": "BS_HELD_TO_MATURITY_SECURITIES",
+            "sign": 1,
+            "evidence": "3/3 mã, 17 quý khớp 0 lỗi"
+          },
+          "historical_cost": {
+            "id": "BS_TANGIBLE_FIXED_ASSETS_COST",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "historical_cost__nguyen_gia_tsc_vo_hinh": {
+            "id": "BS_INTANGIBLE_FIXED_ASSETS_COST",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "intangible_fixed_assets": {
+            "id": "BS_INTANGIBLE_FIXED_ASSETS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "liabilities": {
+            "id": "BS_TOTAL_LIABILITIES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "loans": {
+            "id": "BS_LOANS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "long_term_assets": {
+            "id": "BS_LONG_TERM_ASSETS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "long_term_collaterals": {
+            "id": "BS_LONG_TERM_PLEDGED_ASSETS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "long_term_financial_assets": {
+            "id": "BS_LONG_TERM_FINANCIAL_ASSETS",
+            "sign": 1,
+            "evidence": "2/3 mã, 9 quý khớp 0 lỗi"
+          },
+          "long_term_incomplete_assets": {
+            "id": "BS_CAPITAL_CONSTRUCTION_IN_PROGRESS",
+            "sign": 1,
+            "evidence": "3/3 mã, 20 quý khớp 0 lỗi"
+          },
+          "long_term_investments": {
+            "id": "BS_LONG_TERM_INVESTMENTS",
+            "sign": 1,
+            "evidence": "2/3 mã, 9 quý khớp 0 lỗi"
+          },
+          "long_term_liabilities": {
+            "id": "BS_LONG_TERM_LIABILITIES",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "long_term_prepayments": {
+            "id": "BS_LONG_TERM_PREPAYMENTS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "other_current_assets": {
+            "id": "BS_OTHER_SHORT_TERM_ASSETS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "other_current_assets__tai_san_ngan_han_khac": {
+            "id": "BS_OTHER_SHORT_TERM_ASSETS_DETAIL",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "other_long_term_assets": {
+            "id": "BS_OTHER_LONG_TERM_ASSETS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "other_long_term_assets__cac_tai_san_dai_han_khac": {
+            "id": "BS_OTHER_LONG_TERM_ASSETS_DETAIL",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "other_payables": {
+            "id": "BS_OTHER_PAYABLES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "other_receivables": {
+            "id": "BS_OTHER_RECEIVABLES",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "owners_equity": {
+            "id": "BS_OWNERS_EQUITY",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "paid_in_capital": {
+            "id": "BS_CHARTER_CAPITAL",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "payable_to_employees": {
+            "id": "BS_PAYABLE_TO_EMPLOYEES",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "payables_to_securities_trading": {
+            "id": "BS_PAYABLES_SECURITIES_TRADING",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "payments_to_settlement_assistance_fund": {
+            "id": "BS_SETTLEMENT_ASSISTANCE_FUND",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "prepayments_to_suppliers": {
+            "id": "BS_PREPAYMENTS_TO_SUPPLIERS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "provision_for_diminution": {
+            "id": "BS_PROVISIONS_FOR_IMPAIRMENT_LOSS_OF_FINANCIAL_ASSETS_AND_MORTGAGES",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "provision_for_short_term_receivables": {
+            "id": "BS_PROVISION_FOR_DOUBTFUL_DEBTS",
+            "sign": 1,
+            "evidence": "3/3 mã, 23 quý khớp 0 lỗi"
+          },
+          "realized_gain": {
+            "id": "BS_REALIZED_PROFITS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "receivables_and_accrued_dividend_interest_of_financial_assets": {
+            "id": "BS_UNDUE_DIVIDEND_AND_INTEREST_RECEIVABLES",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "receivables_form_services_provided_by_the_stock_company": {
+            "id": "BS_SERVICE_RELATED_RECEIVABLE",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "receivables_from_2016": {
+            "id": "BS_RECEIVABLES",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "shareholders_equity": {
+            "id": "BS_INVESTMENT_CAPITAL_FROM_OWNERS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "short_term_borrowings": {
+            "id": "BS_SHORT_TERM_BORROWINGS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "short_term_collaterals": {
+            "id": "BS_PLEDGED_ASSETS_MORTGAGES_SECURITY_DEPOSITS_IN_SHORT_TERM",
+            "sign": 1,
+            "evidence": "3/3 mã, 17 quý khớp 0 lỗi"
+          },
+          "short_term_financial_assets": {
+            "id": "BS_SHORT_TERM_FINANCIAL_ASSETS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "short_term_prepayments": {
+            "id": "BS_SHORT_TERM_PREPAYMENTS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "tangible_fixed_assets": {
+            "id": "BS_TANGIBLE_FIXED_ASSETS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "taxes_and_other_payable_to_state_budget": {
+            "id": "BS_TAXES_AND_OTHER_PAYABLES_TO_STATE_AUTHORITIES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "tools_and_equipments": {
+            "id": "BS_OFFICE_SUPPLIES_TOOLS",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "total_assets": {
+            "id": "BS_TOTAL_ASSETS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "total_resources": {
+            "id": "BS_TOTAL_ASSETS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "trade_accounts_payable": {
+            "id": "BS_TRADE_ACCOUNTS_PAYABLE",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "treasury_shares": {
+            "id": "BS_TREASURY_SHARES",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "undistributed_earnings": {
+            "id": "BS_RETAINED_EARNINGS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "undue_accrued_dividend_interest": {
+            "id": "BS_UNDUE_DIVIDEND_AND_INTEREST_RECEIVABLES",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "unrealized_gain": {
+            "id": "BS_UNREALIZED_PROFITS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          }
+        },
+        "IS": {
+          "attributable_to_parent_company": {
+            "id": "IS_PROFIT_AFTER_TAX_FOR_SHAREHOLDERS_OF_PARENT_COMPANY",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "brokerage_expenses": {
+            "id": "IS_SECURITIES_BROKERAGE_EXPENSES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "business_income_tax_current": {
+            "id": "IS_CURRENT_CORPORATE_INCOME_TAX_EXPENSES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "business_income_tax_expenses": {
+            "id": "IS_PROFIT_BEFORE_TAX",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "dividend_interest_from_fvtpl_financial_assets": {
+            "id": "IS_C_DIVIDENDS_AND_INTEREST_INCOME_FROM_FVTPL_FINANCIAL_ASSETS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "expense_from_financial_activities": {
+            "id": "IS_FINANCIAL_EXPENSES",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "expenses_for_financial_advisory_activities": {
+            "id": "IS_FINANCIAL_ADVISORY_EXPENSES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "fvtpl_financial_assets_purchase_transaction_costs": {
+            "id": "IS_TRANSACTION_COSTS_FOR_FVTPL_FINANCIAL_ASSETS",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "gain_loss_from_revaluation_of_available_for_sales_financial_assets": {
+            "id": "IS_GAINS_LOSS_FROM_REVALUATION_OF_AVAILABLES_FOR_SALE_FINANCIAL_ASSETS",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "general_and_administrative_expenses": {
+            "id": "IS_GENERAL_AND_ADMINISTRATIVE_EXPENSES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "gross_profit": {
+            "id": "IS_GROSS_PROFIT",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "income_from_available_for_sales_assets_afs": {
+            "id": "IS_GAINS_FROM_AVAILABLE_FOR_SALE_FINANCIAL_ASSETS_AFS",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "income_from_financial_assets_recognized_through_profit_loss_fvtpl": {
+            "id": "IS_GAINS_FROM_FINANCIAL_ASSETS_AT_FAIR_VALUE_THROUGH_PROFIT_OR_LOSS_FVTPL",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "income_from_held_to_maturity_investment_htm": {
+            "id": "IS_GAINS_FROM_HELD_TO_MATURITY_INVESTMENTS",
+            "sign": 1,
+            "evidence": "3/3 mã, 17 quý khớp 0 lỗi"
+          },
+          "income_from_loans_and_receivables": {
+            "id": "IS_INTEREST_INCOME_FROM_LOANS_AND_RECEIVABLES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "income_from_non_fixed_accrued_dividend_and_interest": {
+            "id": "IS_DIVIDENDS_INTEREST_INCOME_FROM_DEMAND_DEPOSITS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "income_from_selling_financial_assets_fvtpl": {
+            "id": "IS_A_REALISED_GAINS_ON_DISPOSALS_OF_FVTPL_FINANCIAL_ASSETS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "interests_expenses": {
+            "id": "IS_INTEREST_EXPENSES",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "investors_securities_depository_expenses": {
+            "id": "IS_SECURITIES_CUSTODY_EXPENSES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "loss_from_financial_assets_recognized_through_profit_loss_fvtpl": {
+            "id": "IS_LOSS_FROM_FVTPL_FINANCIAL_ASSETS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "loss_from_selling_financial_assets_fvtpl": {
+            "id": "IS_LOSS_FROM_DISPOSAL_OF_FINANCIAL_ASSETS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "net_profit_loss_after_tax": {
+            "id": "IS_NET_PROFIT_AFTER_TAX",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "net_sales": {
+            "id": "IS_REVENUE",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "operating_expense": {
+            "id": "IS_OPERATING_EXPENSES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "operating_profit_loss": {
+            "id": "IS_OPERATING_RESULT",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "operating_sales": {
+            "id": "IS_REVENUE",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "other_comprehensive_income_loss_after_tax": {
+            "id": "IS_TOTAL_OTHER_COMPREHENSIVE_INCOME",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "other_expenses": {
+            "id": "IS_OTHER_SERVICES_EXPENSES",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "other_investment_expenses": {
+            "id": "IS_OTHER_INVESTMENT_EXPENSES",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "other_revenue_from_investments": {
+            "id": "IS_OTHER_INCOME_ABOUT_INVESTMENT",
+            "sign": 1,
+            "evidence": "2/3 mã, 9 quý khớp 0 lỗi"
+          },
+          "others_revenue": {
+            "id": "IS_OTHER_REVENUE",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "proprietary_trading_services_expenses": {
+            "id": "IS_PROPRIETARY_TRADING_EXPENSES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "provision_for_losses_from_mortgage_assets_uncollectible_receivables_and_loan_expenses": {
+            "id": "IS_PROVISION_EXPENSES_FOR_FINANCIAL_ASSETS_AND_DOUBTFUL_DEBTS",
+            "sign": 1,
+            "evidence": "2/3 mã, 12 quý khớp 0 lỗi"
+          },
+          "realized_and_unrealized_foreign_exchange_gain": {
+            "id": "IS_REALIZED_AND_UNREALIZED_GAIN_FROM_CHANGES_IN_FOREIGN_EXCHANGE_RATES",
+            "sign": 1,
+            "evidence": "2/3 mã, 13 quý khớp 0 lỗi"
+          },
+          "realized_and_unrealized_foreign_exchange_loss": {
+            "id": "IS_REALIZED_AND_UNREALIZED_LOSS_FROM_FOREIGN_EXCHANGE",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "realized_profit": {
+            "id": "IS_REALISED_PROFIT",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "revenue_from_financial_activities": {
+            "id": "IS_FINANCIAL_INCOME",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "revenue_in_brokerage_services": {
+            "id": "IS_REVENUE_FROM_BROKERAGE_SERVICES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "revenue_in_financial_advisory_services": {
+            "id": "IS_REVENUE_FROM_INVESTMENT_ADVISORY_SERVICES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "revenue_in_securities_custody_services": {
+            "id": "IS_REVENUE_FROM_SECURITIES_CUSTODY_SERVICES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "revenue_in_stock_investment_advisory_services": {
+            "id": "IS_REVENUE_FROM_SECURITIES_INVESTMENT_ADVISORY_SERVICES",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "unrealized_profit": {
+            "id": "IS_UNREALISED_PROFIT",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          }
+        },
+        "CF": {
+          "adjustment": {
+            "id": "CF_ADJUSTMENTS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "cash_and_bank_deposit_at_the_beginning_of_the_period": {
+            "id": "CF_SECURITIES_BANK_BALANCES_BEGIN",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "cash_and_bank_deposit_during_the_period": {
+            "id": "CF_SECURITIES_BANK_BALANCES_END",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "cash_and_cash_equivalents_at_the_beginning_of_period": {
+            "id": "CF_CASH_AND_CASH_EQUIVALENTS_AT_BEGINNING_OF_PERIOD",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "cash_and_cash_equivalents_at_the_end_of_period": {
+            "id": "CF_CASH_AND_CASH_EQUIVALENTS_AT_END_OF_PERIOD",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "cash_equivalents__cac_khoan_tuong_uong_tien": {
+            "id": "CF_CASH_EQUIVALENTS_END",
+            "sign": 1,
+            "evidence": "2/3 mã, 10 quý khớp 0 lỗi"
+          },
+          "decrease_in_non_cash_revenue": {
+            "id": "CF_NON_CASH_REVENUE_DECREASE",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "depreciation_and_amortization": {
+            "id": "CF_DEPRECIATION_AND_AMORTISATION",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "dividends_paid": {
+            "id": "CF_DIVIDENDS_PAID",
+            "sign": 1,
+            "evidence": "3/3 mã, 17 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_available_for_sale_financial_assets": {
+            "id": "CF_AFS_CHANGE",
+            "sign": 1,
+            "evidence": "2/3 mã, 14 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_contribution_to_employees_welfare": {
+            "id": "CF_WELFARE_PAYABLES_CHANGE",
+            "sign": 1,
+            "evidence": "3/3 mã, 17 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_fair_value_through_profit_and_loss_financial_assets": {
+            "id": "CF_FVTPL_CHANGE",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_held_to_marturity_investments": {
+            "id": "CF_HTM_CHANGE",
+            "sign": 1,
+            "evidence": "3/3 mã, 15 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_loans_given": {
+            "id": "CF_LOANS_CHANGE",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_other_assets": {
+            "id": "CF_OTHER_ASSETS_CHANGE",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_payable_expenses_excluding_interest_expenses": {
+            "id": "CF_INCREASE_DECREASE_IN_PAYABLES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_payables": {
+            "id": "CF_OTHER_PAYABLES_CHANGE",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_payables_to_employees": {
+            "id": "CF_EMPLOYEE_PAYABLES_CHANGE",
+            "sign": 1,
+            "evidence": "2/3 mã, 16 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_prepaid_expenses": {
+            "id": "CF_INCREASE_DECREASE_IN_PREPAID_EXPENSES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_receivable_before_2016": {
+            "id": "CF_FINANCIAL_ASSET_DISPOSAL_RECEIVABLES_CHANGE",
+            "sign": 1,
+            "evidence": "2/3 mã, 15 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_receivable_from_services_rendered": {
+            "id": "CF_SERVICES_RECEIVABLES_CHANGE",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_receivables": {
+            "id": "CF_OTHER_RECEIVABLES_CHANGE",
+            "sign": 1,
+            "evidence": "3/3 mã, 17 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_trade_payables": {
+            "id": "CF_TRADE_PAYABLES_CHANGE",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "increase_in_non_cash_expense": {
+            "id": "CF_NON_CASH_EXPENSES_INCREASE",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "interest_expense": {
+            "id": "CF_INTEREST_EXPENSE",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "interest_income_and_dividend": {
+            "id": "CF_ACCRUED_INTEREST_AND_DIVIDENDS",
+            "sign": 1,
+            "evidence": "3/3 mã, 23 quý khớp 0 lỗi"
+          },
+          "interest_paid": {
+            "id": "CF_INTEREST_PAID",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "investments_in_other_entities": {
+            "id": "CF_PAYMENTS_FOR_INVESTMENTS_IN_OTHER_ENTITIES",
+            "sign": 1,
+            "evidence": "2/3 mã, 4 quý khớp 0 lỗi"
+          },
+          "loss_on_valuation_of_fair_value_through_profit_loss_financial_assets": {
+            "id": "CF_FVTPL_LOSSES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "net_cash_inflows_outflows": {
+            "id": "CF_NET_CASH_FLOWS_DURING_THE_PERIOD",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "net_cash_inflows_outflows_from_financing_activities": {
+            "id": "CF_NET_CASH_FLOWS_FROM_FINANCING_ACTIVITIES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "net_cash_inflows_outflows_from_investing_activities": {
+            "id": "CF_NET_CASH_FLOWS_FROM_INVESTING_ACTIVITIES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "net_cash_inflows_outflows_from_operating_activities": {
+            "id": "CF_NET_CASH_FLOWS_FROM_OPERATING_ACTIVITIES",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "net_profit_loss_before_tax": {
+            "id": "CF_PROFIT_BEFORE_TAX",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "other_expenses": {
+            "id": "CF_OTHER_PAYMENTS_FOR_OPERATING_ACTIVITIES",
+            "sign": 1,
+            "evidence": "3/3 mã, 20 quý khớp 0 lỗi"
+          },
+          "other_loans_principal_repaid": {
+            "id": "CF_OTHER_BORROWINGS_REPAYMENT",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "other_loans_received": {
+            "id": "CF_OTHER_BORROWINGS_PROCEEDS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "other_payments_on_operating_activitie": {
+            "id": "CF_OTHER_PAYMENTS_FOR_OPERATING_ACTIVITIES",
+            "sign": 1,
+            "evidence": "3/3 mã, 20 quý khớp 0 lỗi"
+          },
+          "other_receipts_from_operating_activities": {
+            "id": "CF_OTHER_RECEIPTS_FROM_OPERATING_ACTIVITIES",
+            "sign": 1,
+            "evidence": "2/3 mã, 14 quý khớp 0 lỗi"
+          },
+          "proceeds_from_borrowings": {
+            "id": "CF_PROCEEDS_FROM_BORROWINGS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "proceeds_from_disposal_of_fixed_assets": {
+            "id": "CF_PROCEEDS_FROM_DISPOSAL_OF_FIXED_ASSETS",
+            "sign": 1,
+            "evidence": "3/3 mã, 6 quý khớp 0 lỗi"
+          },
+          "proceeds_from_issue_of_shares": {
+            "id": "CF_PROCEEDS_FROM_ISSUANCE_OF_SHARES",
+            "sign": 1,
+            "evidence": "2/3 mã, 6 quý khớp 0 lỗi"
+          },
+          "profit_from_revaluation_of_fair_value_through_profit_and_loss_financial_assets": {
+            "id": "CF_FVTPL_GAINS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "profit_loss_from_investing_activities": {
+            "id": "CF_LOSS_GAIN_FROM_INVESTMENT",
+            "sign": 1,
+            "evidence": "3/3 mã, 11 quý khớp 0 lỗi"
+          },
+          "provisions": {
+            "id": "CF_PROVISIONS",
+            "sign": 1,
+            "evidence": "2/3 mã, 6 quý khớp 0 lỗi"
+          },
+          "purchases_of_fixed_assets_and_other_long_term_assets": {
+            "id": "CF_PAYMENTS_FOR_FIXED_ASSETS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          },
+          "repayment_of_borrowings": {
+            "id": "CF_REPAYMENT_OF_BORROWINGS",
+            "sign": 1,
+            "evidence": "3/3 mã, 24 quý khớp 0 lỗi"
+          }
+        }
+      },
+      "DNPNT": {
+        "BS": {
+          "accounts_receivable": {
+            "id": "BS_SHORT_TERM_RECEIVABLES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "accrued_expenses": {
+            "id": "BS_ACCRUED_EXPENSES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "accumulated_depreciation": {
+            "id": "BS_TANGIBLE_FIXED_ASSETS_ACCUMULATED_DEPRECIATION",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "accumulated_depreciation__source_variant_3": {
+            "id": "BS_INTANGIBLE_FIXED_ASSETS_ACCUMULATED_DEPRECIATION",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "accumulated_depreciation__source_variant_4": {
+            "id": "BS_INVESTMENT_PROPERTIES_ACCUMULATED_DEPRECIATION",
+            "sign": 1,
+            "evidence": "1/1 mã, 5 quý khớp 0 lỗi"
+          },
+          "advances_from_customers": {
+            "id": "BS_ADVANCES_FROM_CUSTOMERS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "beginning_accumulated_undistributed_earnings": {
+            "id": "BS_ACCUMULATED_RETAINED_EARNING_AT_THE_END_OF_THE_PREVIOUS_PERIOD",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "cash": {
+            "id": "BS_CASH",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "common_shares": {
+            "id": "BS_CAPITAL_FROM_OWNERS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "construction_in_progress": {
+            "id": "BS_CONSTRUCTION_IN_PROGRESS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "cost": {
+            "id": "BS_TANGIBLE_FIXED_ASSETS_COST",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "cost__source_variant_3": {
+            "id": "BS_INTANGIBLE_FIXED_ASSETS_COST",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "cost__source_variant_4": {
+            "id": "BS_INVESTMENT_PROPERTIES_COST",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "current_assets": {
+            "id": "BS_SHORT_TERM_ASSETS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "current_period_undistributed_earnings": {
+            "id": "BS_PROFIT_THIS_PERIOD",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "deferred_income_tax": {
+            "id": "BS_DEFERRED_TAX_ASSETS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "deferred_income_tax_payable": {
+            "id": "BS_DEFERRED_TAX_LIABILITIES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "fixed_assets": {
+            "id": "BS_FIXED_ASSETS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "foreign_exchange_revaluation": {
+            "id": "BS_FOREIGN_EXCHANGE_DIFFERENCES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "government_bonds_purchased_for_resale__trai_phieu_chinh_phu_mua_e_ban_lai": {
+            "id": "BS_PAYABLES_GOVERNMENT_BONDS_TRADING",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "held_to_maturity_investment__au_tu_nam_giu_en_ngay_ao_han": {
+            "id": "BS_HELD_TO_MATURITY_INVESTMENTS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "intangible_fixed_assets": {
+            "id": "BS_INTANGIBLE_FIXED_ASSETS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "inventories": {
+            "id": "BS_INVENTORIES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "investment_properties": {
+            "id": "BS_INVESTMENT_PROPERTIES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "investments_in_joint_ventures_and_associates": {
+            "id": "BS_INVESTMENTS_IN_JOINT_VENTURES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "liabilities": {
+            "id": "BS_TOTAL_LIABILITIES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "liabilities_and_shareholders_equities": {
+            "id": "BS_TOTAL_LIABILITIES_AND_EQUITY",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "long_term_assets": {
+            "id": "BS_LONG_TERM_ASSETS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "long_term_incomplete_assets": {
+            "id": "BS_CAPITAL_CONSTRUCTION_IN_PROGRESS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "long_term_investments": {
+            "id": "BS_LONG_TERM_INVESTMENTS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "long_term_loans": {
+            "id": "BS_LONG_TERM_BORROWINGS",
+            "sign": 1,
+            "evidence": "1/1 mã, 6 quý khớp 0 lỗi"
+          },
+          "long_term_prepayments": {
+            "id": "BS_LONG_TERM_PREPAYMENTS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "long_term_trade_receivables": {
+            "id": "BS_LONG_TERM_RECEIVABLES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "minority_interests": {
+            "id": "BS_MINORITY_INTEREST",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "other_current_assets": {
+            "id": "BS_OTHER_SHORT_TERM_ASSETS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "other_funds": {
+            "id": "BS_OTHER_RESERVES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "other_long_term_assets": {
+            "id": "BS_OTHER_LONG_TERM_ASSETS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "other_long_term_assets__tai_san_dai_han_khac": {
+            "id": "BS_OTHER_LONG_TERM_ASSETS_DETAIL",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "other_long_term_investments": {
+            "id": "BS_OTHER_LONG_TERM_INVESTMENTS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "other_long_term_payables": {
+            "id": "BS_INSURANCE_RESERVES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "other_long_term_receivables": {
+            "id": "BS_OTHER_LONG_TERM_RECEIVABLES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "other_payables": {
+            "id": "BS_OTHER_PAYABLES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "other_receivable_from_customers": {
+            "id": "BS_OTHER_RECEIVABLES_OF_CUSTOMERS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "other_short_term_prepayments": {
+            "id": "BS_OTHER_SHORT_TERM_PREPAYMENTS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "others": {
+            "id": "BS_OTHER_SHORT_TERM_ASSETS_DETAIL",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "owners_equity": {
+            "id": "BS_OWNERS_EQUITY",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "paid_in_capital": {
+            "id": "BS_CHARTER_CAPITAL",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "payables_from_insurance_contract": {
+            "id": "BS_INSURANCE_CONTRACT_PAYABLE",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "payables_to_employees": {
+            "id": "BS_PAYABLE_TO_EMPLOYEES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "payables_to_suppliers": {
+            "id": "BS_OTHER_TRADE_PAYABLES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "prepayments_to_suppliers": {
+            "id": "BS_PREPAYMENTS_TO_SUPPLIERS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "provision_for_claim_from_outward_reinsurance": {
+            "id": "BS_REINSURANCE_ASSETS_FROM_CLAIM_RESERVES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "provision_for_doubtful_debts": {
+            "id": "BS_PROVISION_DOUBTFUL_DEBTS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "provision_for_long_term_investments": {
+            "id": "BS_PROVISION_LONG_TERM_INVESTMENTS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "provision_for_premium_outward_reinsurance": {
+            "id": "BS_REINSURANCE_ASSETS_FROM_UNEARNED_PREMIUM_RESERVES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "receivable_from_insurance_contract": {
+            "id": "BS_INSURANCE_CONTRACT_RECEIVABLES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "receivables_from_state": {
+            "id": "BS_TAXES_AND_OTHER_RECEIVABLES_FROM_STATE_AUTHORITIES",
+            "sign": 1,
+            "evidence": "1/1 mã, 7 quý khớp 0 lỗi"
+          },
+          "reinsurance_assets": {
+            "id": "BS_REINSURANCE_ASSETS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "reserves_for_investment_and_development": {
+            "id": "BS_INVESTMENT_AND_DEVELOPMENT_FUND",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "retained_earnings": {
+            "id": "BS_RETAINED_EARNINGS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "share_premium": {
+            "id": "BS_SHARE_PREMIUM",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "short_term_investments": {
+            "id": "BS_SHORT_TERM_INVESTMENTS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "short_term_investments__au_tu_ngan_han": {
+            "id": "BS_TRADING_SECURITIES_GROSS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "short_term_loans": {
+            "id": "BS_SHORT_TERM_BORROWINGS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "short_term_prepaid_expense": {
+            "id": "BS_SHORT_TERM_PREPAYMENTS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "short_term_unrealized_revenue": {
+            "id": "BS_SHORT_TERM_UNEARNED_REVENUE",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "statutory_reserve": {
+            "id": "BS_COMPULSORY_RESERVES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "tangible_fixed_assets": {
+            "id": "BS_TANGIBLE_FIXED_ASSETS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "taxes_and_other_payable_to_state_budget": {
+            "id": "BS_TAXES_AND_OTHER_PAYABLES_TO_STATE_AUTHORITIES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "total_assets": {
+            "id": "BS_TOTAL_ASSETS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "trade_accounts_payable": {
+            "id": "BS_TRADE_ACCOUNTS_PAYABLE",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "trade_accounts_receivable": {
+            "id": "BS_TRADE_RECEIVABLES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "undistributed_commission_expenses": {
+            "id": "BS_UNALLOCATED_COMMISSIONS_EXPENSES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "unearned_commission_income": {
+            "id": "BS_UNEARNED_COMMISSION_REVENUES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          }
+        },
+        "IS": {
+          "claim_and_maturity_payment_expenses": {
+            "id": "IS_DIRECT_INSURANCE_AND_MATURITY_CLAIMS_EXPENSES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "claim_expenses_for_reinsurance_assumed": {
+            "id": "IS_ASSUMED_REINSURANCE_CLAIMS_EXPENSES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "claim_recoveries_from_outward_reinsurance": {
+            "id": "IS_RECOVERIES_FROM_REINSURANCE_CEDED",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "commission_income_from_outward_reinsurance_and_other_income_from_insurance_activities": {
+            "id": "IS_COMMISSION_ON_REINSURANCE_CEDED_AND_OTHER_INSURANCE_INCOME",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "commission_on_reinsurance_ceded": {
+            "id": "IS_COMMISSIONS_ON_REINSURANCE_CEDED",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "commissions": {
+            "id": "IS_DIRECT_INSURANCE_COMMISSION_EXPENSES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "corporate_income_tax_current": {
+            "id": "IS_CURRENT_CORPORATE_INCOME_TAX_EXPENSES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "corporate_income_tax_deferred": {
+            "id": "IS_DEFERRED_INCOME_TAX_EXPENSES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "corporate_income_tax_for_the_year": {
+            "id": "IS_CORPORATE_INCOME_TAX_EXPENSES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "deductions__cac_khoan_giam_tru_chi_phi": {
+            "id": "IS_DEDUCTIONS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "expenses_from_other_activities": {
+            "id": "IS_OTHER_ACTIVITY_EXPENSES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "financial_expenses": {
+            "id": "IS_FINANCIAL_EXPENSES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "general_and_administrative_expenses": {
+            "id": "IS_GENERAL_AND_ADMINISTRATIVE_EXPENSES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "general_and_administrative_expenses_of_insurance_operation": {
+            "id": "IS_GENERAL_AND_ADMINISTRATIVE_EXPENSES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "gross_insurance_operating_profit": {
+            "id": "IS_GROSS_INSURANCE_OPERATING_PROFIT",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "gross_written_premium": {
+            "id": "IS_GROSS_WRITTEN_PREMIUM",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "income_from_financial_activities": {
+            "id": "IS_FINANCIAL_INCOME",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_claim_reserve_for_direct_insurance_and_inward_insurance": {
+            "id": "IS_INCREASE_DECREASE_IN_DIRECT_AND_ASSUMED_REINSURANCE_CLAIM_RESERVES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_claim_reserve_for_outward_insurance": {
+            "id": "IS_INCREASE_DECREASE_IN_CLAIM_RESERVES_RELATED_TO_REINSURANCE_CEDED",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_mathematic_reserves": {
+            "id": "IS_INCREASE_DECREASE_IN_TECHNICAL_RESERVES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_unearned_premium_reserve": {
+            "id": "IS_INCREASE_DECREASE_IN_UNEARNED_PREMIUM_RESERVE",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "minority_interest": {
+            "id": "IS_MINORITY_INTEREST",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "net_profit_attributable_to_shareholders_of_the_group": {
+            "id": "IS_PROFIT_AFTER_TAX_FOR_SHAREHOLDERS_OF_PARENT_COMPANY",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "net_revenue_of_insurance_premium": {
+            "id": "IS_NET_INSURANCE_PREMIUM",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "net_sales_from_insurance_business": {
+            "id": "IS_TOTAL_NET_REVENUE_FROM_INSURANCE_BUSINESS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "other_insurance_operating_expenses": {
+            "id": "IS_OTHER_DIRECT_INSURANCE_EXPENSES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "other_underwriting_expenses": {
+            "id": "IS_OTHER_DIRECT_INSURANCE_EXPENSES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "others": {
+            "id": "IS_OTHER_INSURANCE_OPERATING_EXPENSES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "premium_deductions": {
+            "id": "IS_INCREASE_DECREASE_IN_CEDED_UNEARNED_PREMIUM_RESERVE",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "profit_after_tax": {
+            "id": "IS_NET_PROFIT_AFTER_TAX",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "profit_before_tax": {
+            "id": "IS_PROFIT_BEFORE_TAX",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "profit_from_financial_activities": {
+            "id": "IS_PROFIT_FORM_FINANCIAL_ACTIVITIES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "provision_for_catastrophe_reserve": {
+            "id": "IS_PROVISION_FOR_CATASTROPHE_RESERVE",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "reinsurance_premium_assumed": {
+            "id": "IS_REINSURANCE_PREMIUM_ASSUMED",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "reinsurance_premium_ceded": {
+            "id": "IS_REINSURANCE_CEDED_PREMIUMS_TOTAL",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "revenue_from_insurance_premium": {
+            "id": "IS_INSURANCE_PREMIUM",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "salvages": {
+            "id": "IS_SALVAGES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "subrogation_recoveries": {
+            "id": "IS_SUBROGATION_RECOVERIES",
+            "sign": 1,
+            "evidence": "1/1 mã, 5 quý khớp 0 lỗi"
+          },
+          "total_direct_insurance_operating_expenses": {
+            "id": "IS_TOTAL_DIRECT_INSURANCE_OPERATING_EXPENSES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "total_insurance_claim_settlement_expenses": {
+            "id": "IS_TOTAL_INSURANCE_CLAIMS_EXPENSES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          }
+        },
+        "CF": {
+          "cash_and_cash_equivalents_at_the_beginning_of_period": {
+            "id": "CF_CASH_AND_CASH_EQUIVALENTS_AT_BEGINNING_OF_PERIOD",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "collection_of_loans_proceeds_from_sales_of_debts_instruments": {
+            "id": "CF_COLLECTION_OF_LOANS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "corporate_income_tax_paid": {
+            "id": "CF_CORPORATE_INCOME_TAX_PAID",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "depreciation_and_amortization": {
+            "id": "CF_DEPRECIATION_AND_AMORTISATION",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "dividends_and_interest_received": {
+            "id": "CF_DIVIDENDS_AND_INTEREST_RECEIVED",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "effect_of_foreign_exchange_differences": {
+            "id": "CF_EFFECT_OF_FOREIGN_EXCHANGE_DIFFERENCES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_inventories": {
+            "id": "CF_INCREASE_DECREASE_IN_INVENTORY",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_prepaid_expenses": {
+            "id": "CF_INCREASE_DECREASE_IN_PREPAID_EXPENSES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_receivables": {
+            "id": "CF_INCREASE_DECREASE_IN_RECEIVABLES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "increase_decrease_in_trading_securities": {
+            "id": "CF_INCREASE_DECREASE_IN_TRADING_SECURITIES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "interest_expense": {
+            "id": "CF_INTEREST_EXPENSE",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "interest_paid": {
+            "id": "CF_INTEREST_PAID",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "investments_in_other_entities": {
+            "id": "CF_PAYMENTS_FOR_INVESTMENTS_IN_OTHER_ENTITIES",
+            "sign": 1,
+            "evidence": "1/1 mã, 4 quý khớp 0 lỗi"
+          },
+          "loans_granted_purchases_of_debt_instruments": {
+            "id": "CF_LOANS_TO_OTHER_ENTITIES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "net_cash_inflows_outflows_from_financing_activities": {
+            "id": "CF_NET_CASH_FLOWS_FROM_FINANCING_ACTIVITIES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "net_cash_inflows_outflows_from_operating_activities": {
+            "id": "CF_NET_CASH_FLOWS_FROM_OPERATING_ACTIVITIES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "net_profit_loss_before_tax": {
+            "id": "CF_PROFIT_BEFORE_TAX",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "operating_profit_loss_before_changes_in_working_capital": {
+            "id": "CF_OPERATING_PROFIT_BEFORE_CHANGES_IN_WORKING_CAPITAL",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "other_receivables_from_insurance_activities": {
+            "id": "CF_INCREASE_DECREASE_IN_RECEIVABLES",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "proceeds_from_disposal_of_fixed_assets": {
+            "id": "CF_PROCEEDS_FROM_DISPOSAL_OF_FIXED_ASSETS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "proceeds_from_loans": {
+            "id": "CF_PROCEEDS_FROM_BORROWINGS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "profit_loss_from_investing_activities": {
+            "id": "CF_LOSS_GAIN_FROM_INVESTMENT",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "provisions": {
+            "id": "CF_PROVISIONS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "purchases_of_fixed_assets_and_other_long_term_assets": {
+            "id": "CF_PAYMENTS_FOR_FIXED_ASSETS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "repayment_of_loans": {
+            "id": "CF_REPAYMENT_OF_BORROWINGS",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          },
+          "unrealized_foreign_exchange_gain_loss": {
+            "id": "CF_FOREIGN_EXCHANGE_LOSS_GAIN",
+            "sign": 1,
+            "evidence": "1/1 mã, 8 quý khớp 0 lỗi"
+          }
+        }
       }
     },
     "required": {
@@ -611,6 +2127,32 @@
         ],
         "CF": [
           "net_cash_from_operating_activities"
+        ]
+      },
+      "CTCK": {
+        "BS": [
+          "total_assets",
+          "owners_equity"
+        ],
+        "IS": [
+          "net_sales",
+          "net_profit_loss_after_tax"
+        ],
+        "CF": [
+          "net_cash_inflows_outflows_from_operating_activities"
+        ]
+      },
+      "DNPNT": {
+        "BS": [
+          "total_assets",
+          "owners_equity"
+        ],
+        "IS": [
+          "net_sales_from_insurance_business",
+          "profit_after_tax"
+        ],
+        "CF": [
+          "net_cash_inflows_outflows_from_operating_activities"
         ]
       }
     }

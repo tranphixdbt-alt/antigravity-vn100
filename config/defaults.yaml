@@ -863,7 +863,7 @@ web:
     hub_stale_seconds: 15
     hub_min_coverage: 0.8         # hub có giá mới cho ít nhất ngần này phần mã VN100 thì cổ phiếu lấy từ hub
     ssi_cache_seconds: 1          # bản SSI dựng nhiều nhất 1 lần mỗi giây, dùng chung cho mọi người được xem
-    ssi_base_seconds: 60          # bảng giá Vietcap làm nền (tham chiếu, trần, sàn, khối ngoại) cho bản SSI
+    ssi_base_seconds: 300         # D140: đã có market.*/room.* từ SSI, giảm gọi nền Vietcap còn 5 phút/lần
     ssi_skip_windows: [["09:00", "09:15"], ["14:30", "14:45"]]   # D136: ATO/ATC dùng Vietcap (giá dự kiến), SSI chỉ có lệnh khớp thật
     ssi_roles: ["*"]              # D134: mọi tài khoản đã duyệt xem giá SSI (Chủ 30/11/2026); ["ADMIN"] = chỉ Chủ/đội như D133
     sse_tick_seconds: 1           # luồng sự kiện (SSE) /api/truc-tiep/luong: kiểm số mới mỗi giây, chỉ gửi khi đổi

@@ -265,3 +265,80 @@ def hoi_ai(body: ChatBody, user: ApprovedUser, udb: UserDb) -> dict:
         return web_chat.ask(udb, user, body.cau_hoi)
     except web_chat.ChatError as exc:
         raise HTTPException(status_code=exc.status, detail=exc.detail) from exc
+
+
+# ---------- Sức khoẻ hệ thống (chỉ Quản trị, chỉ đọc — D140) ----------
+@router.get("/api/quan-tri/suc-khoe")
+def quan_tri_suc_khoe(admin: AdminUser, db: ReadDb) -> dict:
+    """Trạng thái tổng hợp cho Quản trị: trạm SSI market-hub, dịch vụ chứng quyền/ETF, lịch job VN100 và vĩ mô."""
+    import json
+    from pathlib import Path
+    from sqlalchemy import text
+    from valuation.services import web_cw, web_live, web_market
+
+    try:
+        st = web_live._hub("/trang-thai")
+        dem = st.get("dem_khung") or {}
+        ssi = {
+            "ok": bool(st.get("dung_duoc")),
+            "nguon": st.get("nguon"),
+            "trong_gio": bool(st.get("trong_gio")),
+            "so_ma": st.get("so_ma") or 0,
+            "so_ma_60s": st.get("so_ma_60s") or 0,
+            "giay_tu_tin_cuoi": st.get("giay_tu_tin_cuoi"),
+            "ty_le_song": st.get("ty_le_song_trong_gio"),
+            "so_lan_noi_lai": st.get("so_lan_noi_lai") or 0,
+            "khung_trade": dem.get("trade", 0),
+            "khung_market": dem.get("market", 0),
+            "khung_room": dem.get("room", 0),
+            "chu_de_loi": st.get("chu_de_loi") or {},
+        }
+    except Exception as exc:  # noqa: BLE001
+        ssi = {"ok": False, "loi": str(exc)[:120]}
+
+    try:
+        cq = web_cw.fetch("/api/chung-quyen")
+        etf = web_cw.fetch("/api/etf")
+        cw_svc = {
+            "ok": True,
+            "cw_so_ma": len(cq.get("cw") or []),
+            "cw_lan_quet": cq.get("lan_quet"),
+            "etf_so_quy": len((etf.get("quy") or {}).get("dong") or []),
+            "etf_luc": etf.get("luc"),
+        }
+    except Exception as exc:  # noqa: BLE001
+        cw_svc = {"ok": False, "loi": str(exc)[:120]}
+
+    try:
+        gia_moi = db.execute(text("SELECT MAX(trade_date), COUNT(DISTINCT ticker) FROM prices_daily WHERE trade_date=(SELECT MAX(trade_date) FROM prices_daily)")).fetchone()
+        act_moi = db.execute(text("SELECT MAX(trade_date) FROM active_flow_daily")).fetchone()
+        p_state = Path("/data/scheduler_state.json")
+        lich = json.loads(p_state.read_text(encoding="utf-8")) if p_state.is_file() else {}
+        p_rank = Path("/app/.vn100_ranking/status.json")
+        rk = json.loads(p_rank.read_text(encoding="utf-8")) if p_rank.is_file() else {}
+        vn100_db = {
+            "ok": True,
+            "gia_den": gia_moi[0] if gia_moi else None,
+            "so_ma_gia": gia_moi[1] if gia_moi else 0,
+            "chu_dong_den": act_moi[0] if act_moi else None,
+            "xep_hang_luc": rk.get("updated_at"),
+            "lich_job": lich,
+        }
+    except Exception as exc:  # noqa: BLE001
+        vn100_db = {"ok": False, "loi": str(exc)[:120]}
+
+    try:
+        vm = web_market.macro(db)
+        ds = vm.get("chi_so") or []
+        cu = [x["ten"] for x in ds if x.get("cu")]
+        vi_mo = {
+            "ok": len(cu) == 0,
+            "tong": len(ds),
+            "so_cu": len(cu),
+            "chi_so_cu": cu,
+            "ban_tin_gio": round(vm.get("ban_tin_tuoi_gio") or 0, 1),
+        }
+    except Exception as exc:  # noqa: BLE001
+        vi_mo = {"ok": False, "loi": str(exc)[:120]}
+
+    return {"ssi": ssi, "chung_quyen": cw_svc, "vn100": vn100_db, "vi_mo": vi_mo}

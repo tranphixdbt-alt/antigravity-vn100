@@ -438,21 +438,48 @@ def _vnd(x: Any) -> float | None:
     return v * 1000 if v < 1000 else v
 
 
-def overlay_hub(rows: list[dict], hub: dict[str, dict], day: dt.date, tz: ZoneInfo) -> tuple[list[dict], int]:
-    """Đè giá khớp (và mở/cao/thấp, khối lượng nếu hub có) của hub lên các dòng bảng giá Vietcap làm nền.
+def _hub_room_day(o: dict, tz: ZoneInfo) -> dt.date | None:
+    ts = o.get("room_nhan")
+    try:
+        return dt.datetime.fromtimestamp(float(ts), tz).date() if ts else None
+    except (TypeError, ValueError, OverflowError):
+        return None
 
-    Chỉ đè mã hub có lần khớp trong `day`. Tham chiếu, trần, sàn, giá trị, khối ngoại giữ của nền. Trả (dòng mới, số mã đè).
+
+def overlay_hub(rows: list[dict], hub: dict[str, dict], day: dt.date, tz: ZoneInfo) -> tuple[list[dict], int]:
+    """Đè giá khớp, mở/cao/thấp, khối lượng, tham chiếu/trần/sàn (market.*) và khối ngoại (room.*) từ SSI market-hub (D140).
+
+    Chỉ đè giá khớp của mã hub có lần khớp trong `day`. Trả (dòng mới, số mã đè).
     """
     out, n = [], 0
     for r in rows:
         info, m = r.get("listingInfo") or {}, r.get("matchPrice") or {}
         ma = m.get("symbol") or info.get("symbol")
         o = hub.get(ma or "")
-        gia = _vnd((o or {}).get("gia"))
-        if not o or gia is None or _hub_day(o, tz) != day:
+        if not o:
             out.append(r)
             continue
-        m2 = dict(m, symbol=ma, matchPrice=gia)
+        info2 = dict(info)
+        for k, ten in (("tham_chieu", "refPrice"), ("tran", "ceiling"), ("san", "floor")):
+            v = _vnd(o.get(k))
+            if v is not None:
+                info2[ten] = v
+        gia = _vnd(o.get("gia"))
+        m2 = dict(m)
+        if _hub_room_day(o, tz) == day:
+            for k, ten in (
+                ("nn_mua", "foreignBuyValue"),
+                ("nn_ban", "foreignSellValue"),
+                ("nn_mua_kl", "foreignBuyVolume"),
+                ("nn_ban_kl", "foreignSellVolume"),
+            ):
+                v = _money(o.get(k))
+                if v is not None:
+                    m2[ten] = v
+        if gia is None or _hub_day(o, tz) != day:
+            out.append({**r, "listingInfo": info2, "matchPrice": m2})
+            continue
+        m2.update(symbol=ma, matchPrice=gia)
         m2["time"] = dt.datetime.fromtimestamp(float(o.get("ts") or o["nhan"]), tz).isoformat()
         for k, ten in (("mo", "openPrice"), ("cao", "highest"), ("thap", "lowest")):
             v = _vnd(o.get(k))
@@ -465,9 +492,26 @@ def overlay_hub(rows: list[dict], hub: dict[str, dict], day: dt.date, tz: ZoneIn
         kl = _money(o.get("kl"))
         if kl is not None:
             m2["accumulatedVolume"] = kl
-        out.append({**r, "matchPrice": m2})
+        out.append({**r, "listingInfo": info2, "matchPrice": m2})
         n += 1
     return out, n
+
+
+def _rows_from_hub(syms: list[str], hub: dict[str, dict], day: dt.date, tz: ZoneInfo) -> list[dict]:
+    """Dựng bảng giá VN100 trực tiếp từ SSI market-hub (market.* + trade.* + room.*) khi nền Vietcap lỗi/chậm (D140)."""
+    rows = []
+    for ma in syms:
+        o = hub.get(ma) or {}
+        tc = _vnd(o.get("tham_chieu"))
+        if tc is None:
+            continue
+        info = {"symbol": ma, "refPrice": tc}
+        for k, ten in (("tran", "ceiling"), ("san", "floor")):
+            v = _vnd(o.get(k))
+            if v is not None:
+                info[ten] = v
+        rows.append({"listingInfo": info, "matchPrice": {"symbol": ma}})
+    return overlay_hub(rows, hub, day, tz)[0]
 
 
 def _base_rows(now: dt.datetime) -> tuple[list[dict], str | None]:
@@ -530,10 +574,14 @@ def _build_ssi(now: dt.datetime) -> dict:
     top_n = int(cfg["top_n"])
     if syms and fresh / len(syms) >= float(cfg["hub_min_coverage"]):
         rows, err = _base_rows(now)
-        if err:
-            errors.append(err)
         if rows:
             rows, _ = overlay_hub(rows, hub, day, tz)
+        else:
+            # D140: nền Vietcap lỗi nhưng hub đã có đủ market.* + trade.* + room.* -> dựng thẳng từ SSI
+            rows = _rows_from_hub(syms, hub, day, tz)
+            if not rows and err:
+                errors.append(err)
+        if rows:
             top = movers(rows, top_n)
             bars = session_bars(rows, tz)
             top["khoi_ngoai"] = foreign_summary(bars, top_n)

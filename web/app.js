@@ -62,7 +62,7 @@ const TEN_PHIEU = [["foreign", "Khối ngoại"], ["pv", "Giá và khối lượ
 const gp = (v) => (v === 1 ? `<i class="pg re">▲</i>` : v === -1 ? `<i class="pg dat">▼</i>` : v === 0 ? `<i class="pg tt">–</i>` : `<i class="pg mo">○</i>`);
 const docPhieu = (v) => (v === 1 ? "gom" : v === -1 ? "xả" : v === 0 ? "trung tính" : "chưa đủ dữ liệu");
 // Trạng thái của trang: chế độ loại/gồm thỏa thuận, tổng quan, danh sách mã, bộ lọc, mã đang mở, lựa chọn biểu đồ
-const S = { cheDo: "loai", tq: null, ds: [], loc: { nhan: "tat", nganh: null }, ma: null, bd: null, xem: "dt", xh: null, tt: null, vm: null,
+const S = { cheDo: "loai", tq: null, ds: [], loc: { nhan: "tat", nganh: null, up: "tat", nn: "tat", xep: "mac_dinh" }, ss: [], ma: null, bd: null, xem: "dt", xh: null, tt: null, vm: null,
   loai: null, cq: null, cqLoc: "NÊN XEM XÉT", cqTim: "", cqXep: null, etf: null, etfXem: "ck", ps: null, trangCu: null,
   dm: null, cb: null, tin: null, tinLoi: null, ai: null, aiDangViet: null, dtHN: null,
   chat: { tt: null, tin: [], dang: false, mo: false } };
@@ -108,7 +108,7 @@ const MO_LAI = {
   cp: (ma) => { if (S.tq && S.tq.ma.some((r) => r.ma === ma)) moMa(ma, null); },
   cw: (ma) => { if (S.cq && S.cq.co && S.cq.cw.some((c) => c.ma === ma)) moCW(ma, null); },
   etf: (ma) => moETF(ma, null), ps: (ma) => moPS(ma, null),
-  tk: () => moTaiKhoan(""), dm: () => moDanhMuc(), cb: () => moCanhBao(),
+  tk: () => moTaiKhoan(""), sk: () => moSucKhoe(), ss: () => moSoSanh(), dm: () => moDanhMuc(), cb: () => moCanhBao(),
 };
 // Đưa giao diện về đúng bước vừa tới. b = null: bước không do web ghi (người dùng tự sửa địa chỉ, hoặc gõ lại đúng
 // địa chỉ đang mở), khi đó lấy tab theo #tab và giữ tờ đang mở nếu ?ma= trên địa chỉ vẫn là mã của tờ; tên tab lạ thì
@@ -148,10 +148,21 @@ trang.addEventListener("scroll", () => {
 rong.addEventListener("change", () => { datVach(dangXem); if (!rong.matches) trang.scrollTo({ left: dangXem * trang.clientWidth }); });
 
 /* ---------- Tab cổ phiếu: tóm tắt, bản đồ ngành, danh sách mã ---------- */
+function ngoaiVal(r) {
+  const c = r.cot || {}, kN = Object.keys(c).find((k) => k.startsWith("Ngoại"));
+  return kN && !thieu(c[kN]) ? Number(c[kN]) : null;
+}
 function dongDT(r) {
   const c = r.cot || {}, kN = Object.keys(c).find((k) => k.startsWith("Ngoại")), up = c["Upside (%)"];
   const so3 = [[kN ? kN.replace(" (tỷ)", "") : "Ngoại", kN && !thieu(c[kN]) ? `${dau(c[kN], 1)} tỷ` : "—"], ["CMF20", thieu(c.CMF20) ? "—" : dau(c.CMF20, 2)], ["Giữ nhãn từ", c["Giữ nhãn từ"] || "—"]];
-  return `<li><button class="dong le" type="button" data-ma="${esc(r.ma)}"><span class="dong-ma">${esc(r.ma)}</span><span class="phieu-3" role="img" aria-label="Ba phiếu: khối ngoại ${docPhieu(r.phieu[0])}, giá và khối lượng ${docPhieu(r.phieu[1])}, tự doanh ${docPhieu(r.phieu[2])}">${r.phieu.map(gp).join("")}</span><span class="dong-kl ${LOP_NHAN[r.nhan] || "tt"}">${esc(S.tq.ten_nhan[r.nhan] || r.nhan)}</span><span class="dong-phu">${esc(r.nganh)} · ${esc(r.boi_canh)}</span><span class="dong-nho">${thieu(up) ? "" : `Upside ${dau(up, 1)}%`}</span><span class="dong-so">${so3.map(([a, b]) => `<span>${esc(a)}<b>${esc(b)}</b></span>`).join("")}<span data-dt-hn="${esc(r.ma)}" hidden></span></span></button></li>`;
+  const chon = S.ss.includes(r.ma);
+  return `<li class="dong-boc"><button class="dong le" type="button" data-ma="${esc(r.ma)}"><span class="dong-ma">${esc(r.ma)}</span><span class="phieu-3" role="img" aria-label="Ba phiếu: khối ngoại ${docPhieu(r.phieu[0])}, giá và khối lượng ${docPhieu(r.phieu[1])}, tự doanh ${docPhieu(r.phieu[2])}">${r.phieu.map(gp).join("")}</span><span class="dong-kl ${LOP_NHAN[r.nhan] || "tt"}">${esc(S.tq.ten_nhan[r.nhan] || r.nhan)}</span><span class="dong-phu">${esc(r.nganh)} · ${esc(r.boi_canh)}</span><span class="dong-nho">${thieu(up) ? "" : `Upside ${dau(up, 1)}%`}</span><span class="dong-so">${so3.map(([a, b]) => `<span>${esc(a)}<b>${esc(b)}</b></span>`).join("")}<span data-dt-hn="${esc(r.ma)}" hidden></span></span></button><button type="button" class="nut-ss${chon ? " da-chon" : ""}" data-ss-chon="${esc(r.ma)}" aria-pressed="${chon}" title="Chọn so sánh (tối đa 3 mã)">${chon ? "✓ So sánh" : "+ So sánh"}</button></li>`;
+}
+function veThanhSS() {
+  const el = $("#thanh-ss"); if (!el) return;
+  el.hidden = S.ss.length === 0;
+  if (!S.ss.length) return;
+  el.innerHTML = `<span class="ss-nhan">Đang chọn (${S.ss.length}/3): <b>${S.ss.map(esc).join(", ")}</b></span><span class="ss-nut"><button type="button" class="nut-chinh nut-ss-mo" id="mo-so-sanh"${S.ss.length < 2 ? " disabled" : ""}>So sánh (${S.ss.length})</button><button type="button" class="nut-nho" id="bo-so-sanh">Bỏ chọn</button></span>`;
 }
 function veDs() {
   // số trên nút lọc tính theo ngành đang chọn ở Bản đồ ngành (lỗi 26/11/2026: chọn Ngân hàng, nút vẫn ghi "Dấu hiệu gom 9"
@@ -159,12 +170,59 @@ function veDs() {
   const theoNganh = S.tq.ma.filter((r) => !S.loc.nganh || r.nganh === S.loc.nganh);
   $$("[data-loc]").forEach((b) => { const k = b.dataset.loc, o = $("b", b); if (o) o.textContent = so(k === "tat" ? theoNganh.length : theoNganh.filter((r) => r.nhan === k).length); });
   const boNganh = $("#bo-nganh"); if (boNganh) { boNganh.hidden = !S.loc.nganh; boNganh.textContent = S.loc.nganh ? `Bỏ lọc ngành ${S.loc.nganh}` : ""; }
-  const ds = theoNganh.filter((r) => S.loc.nhan === "tat" || r.nhan === S.loc.nhan)
-    .sort((a, b) => (THU_TU[a.nhan] ?? 9) - (THU_TU[b.nhan] ?? 9) || a.ma.localeCompare(b.ma));
+  const khopUp = (r) => {
+    const up = (r.cot || {})["Upside (%)"];
+    if (S.loc.up === "tat") return true;
+    if (thieu(up)) return false;
+    if (S.loc.up === "up10") return up >= 10;
+    if (S.loc.up === "up20") return up >= 20;
+    return up < 0;
+  };
+  const khopNN = (r) => {
+    const v = ngoaiVal(r);
+    if (S.loc.nn === "tat") return true;
+    if (v === null) return false;
+    return S.loc.nn === "mua" ? v > 0 : v < 0;
+  };
+  const soSanhXep = (a, b) => {
+    if (S.loc.xep === "up_giam") return ((b.cot || {})["Upside (%)"] ?? -1e9) - ((a.cot || {})["Upside (%)"] ?? -1e9);
+    if (S.loc.xep === "nn_mua") return (ngoaiVal(b) ?? -1e9) - (ngoaiVal(a) ?? -1e9);
+    if (S.loc.xep === "nn_ban") return (ngoaiVal(a) ?? 1e9) - (ngoaiVal(b) ?? 1e9);
+    return (THU_TU[a.nhan] ?? 9) - (THU_TU[b.nhan] ?? 9) || a.ma.localeCompare(b.ma);
+  };
+  const ds = theoNganh.filter((r) => (S.loc.nhan === "tat" || r.nhan === S.loc.nhan) && khopUp(r) && khopNN(r)).sort(soSanhXep);
   $("#ds-cp").innerHTML = ds.map(dongDT).join(""); veDau($("#ds-cp"));
   const trong = $("#cp-trong"); trong.hidden = ds.length > 0;
   $("#dem-ds").textContent = `${ds.length} mã${S.loc.nganh ? `, ngành ${S.loc.nganh}` : ""}`;
+  veThanhSS();
   veDongTienHN();
+}
+async function moSoSanh() {
+  if (S.ss.length < 2) return;
+  const dsMa = S.ss.slice(0, 3);
+  S.ma = null; S.loai = "ss";
+  moTo(`${dauTo("So sánh cổ phiếu", dsMa.join(" · "), "")}<div class="to-than"><div class="dang-ve">Đang nạp định giá ${esc(dsMa.join(", "))}…</div></div>`, null);
+  try {
+    const kq = await Promise.all(dsMa.map((m) => api(`/api/co-phieu/${encodeURIComponent(m)}/dinh-gia`)));
+    if (S.loai !== "ss") return;
+    const tqMap = Object.fromEntries((S.tq ? S.tq.ma : []).map((r) => [r.ma, r]));
+    const hang = (ten, lay) => `<tr><th class="trai">${ten}</th>${kq.map((d) => `<td>${lay(d, tqMap[d.ma] || {})}</td>`).join("")}</tr>`;
+    const bangSS = `<div class="cuon doc"><table><thead><tr><th class="trai">Chỉ tiêu</th>${kq.map((d) => `<th><button type="button" class="o-ma" data-ma="${esc(d.ma)}">${esc(d.ma)}</button></th>`).join("")}</tr></thead><tbody>
+      ${hang("Ngành", (d, t) => esc(t.nganh || "—"))}
+      ${hang("Giá hiện tại", (d) => thieu(d.gia) ? "—" : `${so(d.gia)} đ`)}
+      ${hang("Giá trị hợp lý", (d) => thieu(d.fv) ? "—" : `<b>${so(d.fv)} đ</b>`)}
+      ${hang("Upside", (d) => thieu(d.upside) ? "—" : `<b class="${d.upside >= 0 ? "re" : "dat"}">${dau(d.upside, 1)}%</b>`)}
+      ${hang("Khuyến nghị", (d) => esc(d.khuyen_nghi || (d.chua_xep_hang ? "Chưa xếp hạng" : "—")))}
+      ${hang("Phương pháp", (d) => esc(d.phuong_phap_chu || d.phuong_phap || "—"))}
+      ${hang("Nhãn dòng tiền", (d, t) => t.nhan ? `<span class="${LOP_NHAN[t.nhan] || "tt"}">${esc((S.tq && S.tq.ten_nhan[t.nhan]) || t.nhan)}</span>` : "—")}
+      ${hang("Ngoại ròng", (d, t) => { const v = ngoaiVal(t); return v === null ? "—" : `<span class="${lopDau(v)}">${dau(v, 1)} tỷ</span>`; })}
+      ${hang("CMF20", (d, t) => thieu((t.cot || {}).CMF20) ? "—" : dau(t.cot.CMF20, 2))}
+      ${hang("Bối cảnh", (d, t) => esc(t.boi_canh || "—"))}
+    </tbody></table></div>`;
+    $(".to-trong", to).innerHTML = dauTo("So sánh cổ phiếu", dsMa.join(" · "), "") + `<div class="to-than"><section class="khoi"><div class="le">${bangSS}</div></section><p class="chan le">Bấm vào mã ở tiêu đề cột để mở trang chi tiết. Định giá theo chế độ TTM hiện tại trong DB.</p></div>`;
+  } catch (e) {
+    if (S.loai === "ss") $(".to-than", to).innerHTML = `<p class="loi le">Không nạp được dữ liệu so sánh. ${esc(e.message)}</p>`;
+  }
 }
 const chonXem = () => `<div class="dk le"><div class="chon-2" role="group" aria-label="Chọn cách xem cổ phiếu"><button type="button" data-xem="dt" aria-pressed="${S.xem === "dt"}">Dòng tiền</button><button type="button" data-xem="xh" aria-pressed="${S.xem === "xh"}">Xếp hạng VN100</button></div></div>`;
 function veCoPhieu() {
@@ -181,6 +239,12 @@ function veCoPhieu() {
     ${khung("Bản đồ ngành", `<ul class="ds-ng" id="ds-ng">${nganh}</ul>`)}
     <div class="phu-de le">Danh sách mã<small id="dem-ds"></small><small>ba phiếu: khối ngoại, giá và khối lượng, tự doanh</small></div>
     <div class="loc le" role="group" aria-label="Lọc theo nhãn dòng tiền"><button type="button" id="bo-nganh" class="bo-nganh" hidden></button>${loc.map(([k, ten, n]) => `<button type="button" data-loc="${esc(k)}" aria-pressed="${S.loc.nhan === k}">${esc(ten)}<b>${so(n)}</b></button>`).join("")}</div>
+    <div class="loc-nhanh le" role="group" aria-label="Lọc nhanh và sắp xếp">
+      <select id="loc-up" aria-label="Lọc upside"><option value="tat"${S.loc.up === "tat" ? " selected" : ""}>Upside: Tất cả</option><option value="up10"${S.loc.up === "up10" ? " selected" : ""}>Upside ≥ 10%</option><option value="up20"${S.loc.up === "up20" ? " selected" : ""}>Upside ≥ 20%</option><option value="am"${S.loc.up === "am" ? " selected" : ""}>Định giá đắt (&lt; 0%)</option></select>
+      <select id="loc-nn" aria-label="Lọc khối ngoại"><option value="tat"${S.loc.nn === "tat" ? " selected" : ""}>Khối ngoại: Tất cả</option><option value="mua"${S.loc.nn === "mua" ? " selected" : ""}>Ngoại mua ròng</option><option value="ban"${S.loc.nn === "ban" ? " selected" : ""}>Ngoại bán ròng</option></select>
+      <select id="loc-xep" aria-label="Sắp xếp"><option value="mac_dinh"${S.loc.xep === "mac_dinh" ? " selected" : ""}>Xếp: Nhãn dòng tiền</option><option value="up_giam"${S.loc.xep === "up_giam" ? " selected" : ""}>Xếp: Upside cao → thấp</option><option value="nn_mua"${S.loc.xep === "nn_mua" ? " selected" : ""}>Xếp: Ngoại mua nhiều nhất</option><option value="nn_ban"${S.loc.xep === "nn_ban" ? " selected" : ""}>Xếp: Ngoại bán nhiều nhất</option></select>
+    </div>
+    <div id="thanh-ss" class="thanh-ss le" hidden></div>
     ${khung("Danh sách mã cổ phiếu", `<ul class="ds" id="ds-cp"></ul>`)}<p class="trong le" id="cp-trong" hidden>Không có mã nào khớp bộ lọc này.</p>
     <p class="chan le">${esc(q.trang_thai)}. ${esc(q.meta.disclaimer || "")}</p></div>`;
   veDs();
@@ -996,7 +1060,7 @@ async function vaoCong() {
 function moThucDonTK(n) {
   if (nutNoi === n) { dongNoi(); return; }
   dongNoi(); nutNoi = n; n.setAttribute("aria-expanded", "true"); noi.classList.add("thuc-don");
-  noi.innerHTML = `<div class="tk-ai"><b>${esc(TK.ten)}</b><span>${esc([TK.email || TK.username, TK.ten_vai, TK.che_do === "dev" ? "chế độ thử tại máy" : ""].filter(Boolean).join(" · "))}</span></div>${TK.vai === "quan_tri" ? `<button type="button" data-tk="ds">Tài khoản của đội</button>` : ""}${TK.lien_he ? `<button type="button" data-tk="lh">Liên hệ BT Invest</button>` : ""}<button type="button" data-tk="ra">Đăng xuất</button>`;
+  noi.innerHTML = `<div class="tk-ai"><b>${esc(TK.ten)}</b><span>${esc([TK.email || TK.username, TK.ten_vai, TK.che_do === "dev" ? "chế độ thử tại máy" : ""].filter(Boolean).join(" · "))}</span></div>${TK.vai === "quan_tri" ? `<button type="button" data-tk="ds">Tài khoản của đội</button><button type="button" data-tk="sk">Sức khoẻ hệ thống</button>` : ""}${TK.lien_he ? `<button type="button" data-tk="lh">Liên hệ BT Invest</button>` : ""}<button type="button" data-tk="ra">Đăng xuất</button>`;
   const a = app.getBoundingClientRect(), r = n.getBoundingClientRect();
   noi.style.left = `${Math.max(Math.min(r.right - a.left - noi.offsetWidth, a.width - noi.offsetWidth - 12), 12)}px`; noi.style.top = `${r.bottom - a.top + 8}px`; noi.classList.add("mo");
 }
@@ -1039,6 +1103,43 @@ async function lamViecTK(n) {
   try { await api(`/api/tai-khoan/${encodeURIComponent(id)}/${viec}`, viec === "vai" ? { vai } : {}); }
   catch (e) { loi = e.message; }
   await moTaiKhoan(loi);
+}
+function veSucKhoe(d) {
+  const the = (ok, tieu, dong) => `<section class="khoi"><h3 class="le">${ok ? "🟢" : "🔴"} ${tieu}</h3><div class="so-3 le">${dong.map(([a, b]) => `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("")}</div></section>`;
+  const ssi = d.ssi || {}, cq = d.chung_quyen || {}, vn = d.vn100 || {}, vm = d.vi_mo || {};
+  const lich = Object.entries(vn.lich_job || {}).map(([k, v]) => `<tr><td class="trai">${esc(k)}</td><td>${esc(v)}</td></tr>`).join("");
+  return dauTo("Sức khoẻ hệ thống", "Chỉ Quản trị xem · chỉ đọc", `<button type="button" class="nut-nho" id="sk-tai">Làm mới</button>`) + `<div class="to-than">
+    ${the(ssi.ok, "Luồng thời gian thực SSI (market-hub)", ssi.loi ? [["Lỗi", ssi.loi]] : [
+      ["Trạng thái", ssi.ok ? (ssi.trong_gio ? "Đang trực tiếp" : "Ngoài giờ (sẵn sàng)") : "Mất kết nối"],
+      ["Mã trên hub / 60s", `${so(ssi.so_ma)} / ${so(ssi.so_ma_60s)}`],
+      ["Tỷ lệ sống phiên", thieu(ssi.ty_le_song) ? "—" : `${so(ssi.ty_le_song * 100, 2)}%`],
+      ["Khung khớp (trade)", so(ssi.khung_trade)],
+      ["Tham chiếu (market)", so(ssi.khung_market)],
+      ["Khối ngoại (room)", so(ssi.khung_room)],
+    ])}
+    ${the(cq.ok, "Chứng quyền & Quỹ ETF", cq.loi ? [["Lỗi", cq.loi]] : [
+      ["Chứng quyền", `${so(cq.cw_so_ma)} mã`],
+      ["Quét CW gần nhất", cq.cw_lan_quet || "—"],
+      ["Quỹ ETF", `${so(cq.etf_so_quy)} quỹ (${cq.etf_luc || "—"})`],
+    ])}
+    ${the(vn.ok, "Cơ sở dữ liệu VN100", vn.loi ? [["Lỗi", vn.loi]] : [
+      ["Giá đóng cửa đến", `${vn.gia_den || "—"} (${so(vn.so_ma_gia)} mã)`],
+      ["Mua/bán chủ động", vn.chu_dong_den || "—"],
+      ["Xếp hạng mới nhất", vn.xep_hang_luc ? lucVN(vn.xep_hang_luc) : "—"],
+    ])}
+    ${the(vm.ok, "Chỉ số vĩ mô", vm.loi ? [["Lỗi", vm.loi]] : [
+      ["Chỉ số tươi", `${so((vm.tong || 0) - (vm.so_cu || 0))}/${so(vm.tong)}`],
+      ["Chỉ số cũ", vm.so_cu ? (vm.chi_so_cu || []).join(", ") : "Không có"],
+      ["Bản tin vĩ mô AI", `cách đây ${so(vm.ban_tin_gio, 1)} giờ`],
+    ])}
+    ${lich ? `<section class="khoi"><h3 class="le">Lịch job tự động VN100</h3><div class="le"><div class="cuon"><table><thead><tr><th class="trai">Job</th><th>Ngày chạy cuối</th></tr></thead><tbody>${lich}</tbody></table></div></div></section>` : ""}
+    <p class="chan le">Số liệu đọc trực tiếp từ market-hub, dịch vụ chứng quyền và DB VN100 tại thời điểm mở.</p></div>`;
+}
+async function moSucKhoe() {
+  S.ma = null; S.loai = "sk";
+  if (toDong()) moTo(`${dauTo("Sức khoẻ hệ thống", "Chỉ Quản trị xem", "")}<div class="to-than"><div class="dang-ve">Đang kiểm tra các nguồn dữ liệu…</div></div>`, null); else ghiDiaChi(false);
+  try { const d = await api("/api/quan-tri/suc-khoe"); if (S.loai === "sk") $(".to-trong", to).innerHTML = veSucKhoe(d); }
+  catch (e) { if (S.loai === "sk") $(".to-than", to).innerHTML = `<p class="loi le">Không đọc được sức khoẻ hệ thống. ${esc(e.message)}</p>`; }
 }
 
 /* ---------- Danh mục 4 loại của từng người (lát 5b) ---------- */
@@ -1508,7 +1609,7 @@ app.addEventListener("click", (e) => {
   const cm = e.target.closest("[data-chat-ma]"); if (cm) { const ma = cm.dataset.chatMa; dongChat(() => moMa(ma, null)); return; }
   const nTK = e.target.closest("#nut-tk"); if (nTK) { moThucDonTK(nTK); return; }
   const nLH = e.target.closest("#nut-lh"); if (nLH) { moThucDonLH(nLH); return; }
-  const mTK = e.target.closest("[data-tk]"); if (mTK) { dongNoi(); if (mTK.dataset.tk === "ds") moTaiKhoan(""); else if (mTK.dataset.tk === "lh") moThucDonLH($("#nut-tk")); else location.href = TK.dang_xuat; return; }
+  const mTK = e.target.closest("[data-tk]"); if (mTK) { dongNoi(); if (mTK.dataset.tk === "ds") moTaiKhoan(""); else if (mTK.dataset.tk === "sk") moSucKhoe(); else if (mTK.dataset.tk === "lh") moThucDonLH($("#nut-tk")); else location.href = TK.dang_xuat; return; }
   const vTK = e.target.closest("[data-tk-viec]"); if (vTK) { lamViecTK(vTK); return; }
   if (e.target.closest("#cong-thu")) { vaoCong(); return; }
   if (e.target.closest("#nut-dm")) { dongNoi(); moDanhMuc(); return; }
@@ -1545,11 +1646,24 @@ app.addEventListener("click", (e) => {
   const cd = e.target.closest("[data-chedo]"); if (cd) { if (cd.dataset.chedo !== S.cheDo) { S.cheDo = cd.dataset.chedo; napTongQuan(); } return; }
   if (e.target.closest("#bo-nganh")) { S.loc.nganh = null; $$("[data-nganh]").forEach((x) => x.setAttribute("aria-pressed", "false")); veDs(); return; }
   const ng = e.target.closest("[data-nganh]"); if (ng) { const dang = ng.getAttribute("aria-pressed") === "true"; $$("[data-nganh]").forEach((x) => x.setAttribute("aria-pressed", "false")); S.loc.nganh = dang ? null : ng.dataset.nganh; if (!dang) ng.setAttribute("aria-pressed", "true"); veDs(); return; }
+  if (e.target.closest("#sk-tai")) { moSucKhoe(); return; }
+  const ssChon = e.target.closest("[data-ss-chon]"); if (ssChon) {
+    const ma = ssChon.dataset.ssChon, i = S.ss.indexOf(ma);
+    if (i >= 0) S.ss.splice(i, 1); else if (S.ss.length < 3) S.ss.push(ma);
+    veDs(); return;
+  }
+  if (e.target.closest("#mo-so-sanh")) { moSoSanh(); return; }
+  if (e.target.closest("#bo-so-sanh")) { S.ss = []; veDs(); return; }
   const loc = e.target.closest("[data-loc]"); if (loc) { $$("[data-loc]").forEach((x) => x.setAttribute("aria-pressed", x === loc)); S.loc.nhan = loc.dataset.loc; veDs(); return; }
   const m = e.target.closest(".mr-nut"); if (m) { const hop = m.parentElement, mo = hop.classList.toggle("mo"); m.setAttribute("aria-expanded", mo); if (mo && hop.dataset.nap && !hop.dataset.xong) { hop.dataset.xong = "1"; napMuc(hop, hop.dataset.nap); } return; }
   const kh = e.target.closest("[data-khung]"); if (kh) { S.bd.khung = kh.dataset.khung; $$("[data-khung]", to).forEach((x) => x.setAttribute("aria-pressed", x === kh)); veBieuDo(); return; }
   const tg = e.target.closest("[data-tang]"); if (tg) { const i = +tg.dataset.tang; if (S.bd.tang.has(i)) S.bd.tang.delete(i); else S.bd.tang.add(i); tg.setAttribute("aria-pressed", S.bd.tang.has(i)); veBieuDo(); return; }
   const hs = e.target.closest("[data-hoso]"); if (hs) { S.bd.hoSo = !S.bd.hoSo; hs.setAttribute("aria-pressed", S.bd.hoSo); veBieuDo(); }
+});
+document.addEventListener("change", (e) => {
+  if (e.target.id === "loc-up") { S.loc.up = e.target.value; veDs(); }
+  else if (e.target.id === "loc-nn") { S.loc.nn = e.target.value; veDs(); }
+  else if (e.target.id === "loc-xep") { S.loc.xep = e.target.value; veDs(); }
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (!goiY.hidden) dongGoiY(); else if (S.chat.mo) dongChat(); else if (!to.hidden) dongTo(false); } });
 $("#nut-nen").addEventListener("click", (e) => { const toi = !dangToi(); document.documentElement.dataset.theme = toi ? "dark" : "light"; e.currentTarget.setAttribute("aria-pressed", toi); if (S.ma) { if (S.loai === "cp") veBieuDo(); else veTrangCu(); } });

@@ -533,7 +533,7 @@ wrap.addEventListener('mouseup', () => setTimeout(place, 30));
 </script></body></html>"""
 
 
-def render_html(payload: dict[str, Any], dark: bool) -> str:
+def render_html(payload: dict[str, Any], dark: bool, script_src: str | None = None) -> str:
     """HTML tự chứa (thư viện + dữ liệu). JSON đã chặn '</' để dữ liệu không đóng thẻ <script>."""
     theme = (
         {
@@ -565,6 +565,8 @@ def render_html(payload: dict[str, Any], dark: bool) -> str:
         .replace("__UP__", _UP)
         .replace("__DOWN__", _DOWN)
     )
+    if script_src:
+        return html.replace("<script>__LIB__</script>", f'<script src="{script_src}"></script>', 1)
     return html.replace(
         "__LIB__", _LIB.read_text(encoding="utf-8")
     )  # cuối cùng: không thay nhầm trong thư viện

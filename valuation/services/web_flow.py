@@ -468,5 +468,5 @@ def chart(
     return out | (
         {"du_lieu": clean(payload)}
         if data_only
-        else {"html": lw_chart.render_html(payload, dark)}
+        else {"html": lw_chart.render_html(payload, dark, script_src="/vendor/lightweight-charts-5.2.1.js")}
     )

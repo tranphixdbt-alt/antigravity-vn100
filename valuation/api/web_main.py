@@ -292,7 +292,12 @@ class WebAssets(StaticFiles):
 
     def file_response(self, *args: Any, **kwargs: Any) -> Response:
         response = super().file_response(*args, **kwargs)
-        response.headers["Cache-Control"] = "no-cache"
+        # D140: tệp thư viện có phiên bản trong /vendor/ đệm vĩnh viễn trên trình duyệt; app.js/css vẫn no-cache
+        full_path = str(args[0]) if args else ""
+        if "/vendor/" in full_path:
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        else:
+            response.headers["Cache-Control"] = "no-cache"
         return response
 
 

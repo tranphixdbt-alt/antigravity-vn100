@@ -9,7 +9,10 @@ chỉ đọc bản đã lưu.
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import json
+import os
+from pathlib import Path
 from typing import Any
 
 from valuation.config import load_defaults
@@ -116,11 +119,60 @@ def _bundle(db: Any, ma: str) -> dict:
     return _cached(f"valuation:{ma}", make)
 
 
+_DISK_CACHE_DIR = Path(os.environ.get("WEB_VAL_CACHE_DIR", "/tmp/bt_val_cache"))
+
+
+def _db_stamp(db: Any) -> str | None:
+    """Dấu vân tay của tệp DB hiện tại (mtime + size): đổi ngay khi job cập nhật DB; test in-memory trả None."""
+    try:
+        url = str(db.get_bind().url)
+        if not url.startswith("sqlite:///"):
+            return None
+        db_path = Path(url.replace("sqlite:///", "", 1))
+        if not db_path.is_file():
+            return None
+        st = db_path.stat()
+        raw = f"{db_path.resolve()}:{st.st_mtime_ns}:{st.st_size}"
+        return hashlib.sha1(raw.encode()).hexdigest()[:12]
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _disk_cache_get(stamp: str | None, kind: str, ma: str) -> dict | None:
+    if not stamp:
+        return None
+    f = _DISK_CACHE_DIR / stamp / f"{kind}_{ma}.json"
+    try:
+        if f.is_file():
+            return json.loads(f.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return None
+    return None
+
+
+def _disk_cache_put(stamp: str | None, kind: str, ma: str, payload: dict) -> None:
+    if not stamp:
+        return
+    try:
+        d = _DISK_CACHE_DIR / stamp
+        d.mkdir(parents=True, exist_ok=True)
+        tmp = d / f".{kind}_{ma}.{os.getpid()}.tmp"
+        tmp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(d / f"{kind}_{ma}.json")
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def valuation(db: Any, ma: str) -> dict:
-    """Kết quả định giá, cờ cảnh báo, giả định, WACC, kịch bản, độ nhạy và dự phóng 5 năm."""
+    """Kết quả định giá, cờ cảnh báo, giả định, WACC, kịch bản, độ nhạy và dự phóng 5 năm.
+    D140: đệm JSON theo phiên DB để mở mã lớn (như VCB ~4,7s) trả tức thì (~0,01s) và tự làm mới khi DB đổi."""
+    stamp = _db_stamp(db)
+    hit = _disk_cache_get(stamp, "val", ma)
+    if hit is not None:
+        return hit
     b = _bundle(db, ma)
     company, r = b["company"], b["result"]
-    return clean(
+    out = clean(
         {
             "ma": ma,
             "ten": getattr(company, "name", None),
@@ -147,6 +199,8 @@ def valuation(db: Any, ma: str) -> dict:
             "du_phong": r.get("projections"),
         }
     )
+    _disk_cache_put(stamp, "val", ma, out)
+    return out
 
 
 def financials(db: Any, ma: str) -> dict:

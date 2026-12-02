@@ -639,3 +639,14 @@ td.re { color: var(--tang); } td.dat { color: var(--giam); }
 .don-vi { font-size: 12px; font-weight: 400; color: var(--muc-3); }
 .tom-hn { grid-column: 1 / -1; font-size: 13.5px; color: var(--muc-2); }
 .tom-hn b, .ma-hn b { font-weight: 700; }
+
+/* D140: lọc nhanh + chọn so sánh 2-3 cổ phiếu trên tab Cổ phiếu */
+.loc-nhanh{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}
+.loc-nhanh select{font:inherit;font-size:13px;padding:6px 10px;border-radius:9px;border:1px solid var(--vien);background:var(--nen2);color:var(--chu)}
+.thanh-ss{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 12px;margin:0 0 10px;border-radius:10px;border:1px solid var(--vien);background:var(--nen2);font-size:13px}
+.thanh-ss .ss-nut{display:flex;gap:8px;align-items:center}
+.thanh-ss .nut-ss-mo{padding:6px 12px;font-size:13px;width:auto}
+.dong-boc{position:relative}
+.nut-ss{position:absolute;top:10px;right:12px;font:inherit;font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--vien);background:var(--nen);color:var(--mo);cursor:pointer;z-index:2}
+.nut-ss:hover{border-color:var(--chu);color:var(--chu)}
+.nut-ss.da-chon{background:var(--re);border-color:var(--re);color:#fff;font-weight:600}

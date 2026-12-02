@@ -1705,3 +1705,20 @@ Routine `trig_01R7tohvvnWM5t1jiGx7odZo` đổi nguồn sang `vn100_knowledge` (c
   - `valuation/ingest/macro_fetcher.py`: thêm `"^TNX": "UST_10Y"` vào `YF_SYMBOL_TO_CODE` và quy đổi `% → decimal_rate` (`YF_PERCENT_CODES`), chạy tự động mỗi sáng 07:50 cùng `USDVND/HRC/CRUDE_OIL`.
   - Chạy cập nhật ngay `UST_10Y` (đến 01/12/2026) và ghi điểm xác nhận `POLICY_RATE` (`2026-11-30 = 0.045`, nguồn `SBV/tradingeconomics`) qua `upsert_macro_series`.
 - **Quay lại:** `cd /srv/apps/vn100 && docker tag vn100:truoc-d139-20261202 vn100:local && docker compose up -d --no-deps vn100-worker btinvest-web`.
+
+## D140 — Gói nâng cấp tổng duyệt #1, #2, #3, #5, #8 cho btinvest.vn (02/12/2026)
+- **Lý do:** Chủ duyệt 6 hạng mục nâng cấp sau kiểm duyệt sáng 02/12 (#1 cache định giá, #2 nối `market.*`/`room.*` SSI, #3 tách JS biểu đồ ra file tĩnh, #5 lọc nhanh & so sánh cổ phiếu, #8 bảng sức khoẻ hệ thống Admin; #7 làm ở D141).
+- **Làm:**
+  - **#1 (`web_valuation.py`):** thêm cache đĩa JSON `/tmp/bt_val_cache/<db_stamp>/val_<ma>.json` theo dấu vân tay `vn100_full.db` (mtime + size) → mở mã lớn như `VCB` từ ~4,7s xuống ~0,01s và tự vô hiệu khi DB đổi.
+  - **#2 (`web_live.py`, `defaults.yaml`):** `overlay_hub` đè thêm `refPrice/ceiling/floor` từ `market.*` và `foreignBuyValue/foreignSellValue/Volume` từ `room.*` của `market-hub`; thêm `_rows_from_hub` dựng bảng VN100 thuần từ SSI khi Vietcap lỗi; tăng `ssi_base_seconds` 60s → 300s (giảm 80% lượt gọi Vietcap).
+  - **#3 (`lw_chart.py`, `web_flow.py`, `web_main.py`, `web/vendor/lightweight-charts-5.2.1.js`):** tách thư viện Lightweight Charts (~194 KB) ra file tĩnh `/vendor/lightweight-charts-5.2.1.js` với `Cache-Control: public, max-age=31536000, immutable` → giảm ~90% kích thước `/api/co-phieu/{ma}/bieu-do`.
+  - **#5 (`web/app.js`, `web/app.css`):** thêm lọc nhanh theo Upside, Khối ngoại, Sắp xếp và chức năng chọn So sánh 2–3 cổ phiếu song song trên tab Cổ phiếu.
+  - **#8 (`web_user_routes.py`, `web/app.js`):** thêm `GET /api/quan-tri/suc-khoe` (chỉ Admin, chỉ đọc) và nút "Sức khoẻ hệ thống" trong menu Tài khoản của Admin (hiện trạng thái SSI `market-hub`, CW/ETF, DB VN100 + lịch job, 7 chỉ số vĩ mô).
+- **Quay lại:** `cd /srv/apps/vn100 && docker tag vn100:truoc-d140-20261202 vn100:local && docker compose up -d --no-deps btinvest-web`.
+
+## D141 — Bổ sung ánh xạ BCTC FHSC cho mẫu CTCK và Bảo hiểm (DNPNT — 13 mã VN100) (02/12/2026)
+- **Lý do:** Mục #7 kế hoạch hoàn thiện (trước mùa BCTC Q4/2026): trước D141 chỉ có mẫu `DN` và `TCTD`, còn 12 mã CTCK (`BSI, CTS, DSE, FTS, HCM, SSI, TCX, VCI, VCK, VIX, VND, VPX`) và 1 mã Bảo hiểm (`BVH`) phải quay về VCI.
+- **Đối chiếu thật:** Tải 12 bảng BCTC quý (`fin_BS/IS/CF`) từ FHSC cho 4 mã đại diện (`SSI, VCI, HCM` mẫu `CTCK`; `BVH` mẫu `DNPNT`), đối chiếu tự động với DB VCI gốc trên các quý Q1 & Q3 từ 2023–2026 (sai số ≤ 0,2%, 0 lỗi trên 8–24 quý thật).
+- **Làm:**
+  - `config/financial_taxonomy.json`: thêm `fhsc.templates.CTCK` (BS 71, IS 42, CF 47 chỉ tiêu) và `fhsc.templates.DNPNT` (BS 74, IS 40, CF 26 chỉ tiêu) cùng `fhsc.required` cho cả hai mẫu.
+- **Quay lại:** `cd /srv/apps/vn100 && docker tag vn100:truoc-d141-20261202 vn100:local && docker compose up -d --no-deps vn100-worker btinvest-web`.
