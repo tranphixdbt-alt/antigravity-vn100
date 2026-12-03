@@ -656,3 +656,4 @@ td.re { color: var(--tang); } td.dat { color: var(--giam); }
 .tim input { text-overflow: ellipsis; }
 .luc-quet.truc-tiep { color: var(--re, #13865a); }
 .nho-quet { color: var(--muc-3); font-size: 13px; }
+#cq-luc .nho-quet, .nho-quet.dong { display: block; margin-top: 2px; }

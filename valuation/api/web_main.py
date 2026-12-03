@@ -243,6 +243,14 @@ def chung_quyen() -> dict:
     return _cw("/api/chung-quyen")
 
 
+@data.get("/api/chung-quyen/bay-gio")
+def chung_quyen_truc_tiep() -> dict:
+    """Bảng chứng quyền theo SỐ TRỰC TIẾP cùng một mốc giờ (D144): mọi dòng định giá lại theo 1 lượt bảng giá cả danh sách,
+    số đếm theo nhóm và Lệch 20 phiên tính trên chính các số đó; dịch vụ nhớ chung 15 giây. Số lúc quét chỉ còn trong `quet`.
+    Khai báo trước /{ma}: "bay-gio" không phải mã nên không được rơi vào route theo mã."""
+    return _cw("/api/chung-quyen/bay-gio")
+
+
 @data.get("/api/chung-quyen/{ma}")
 def chung_quyen_mot_ma(ma: CwCode) -> dict:
     """Số lúc quét của một chứng quyền, 4 tiêu chí, các chứng quyền cùng mã cơ sở."""

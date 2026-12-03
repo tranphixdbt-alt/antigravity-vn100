@@ -37,6 +37,8 @@ def service(monkeypatch):
         "/api/etf": (503, {"loi": "Đang quét dữ liệu, thử lại sau ít phút."}),
         "/api/phai-sinh": (500, {"loi": "Không tải được dữ liệu (ConnectionError)"}),
         "/api/chung-quyen/CXXX9999": (404, {"loi": "Không có mã này."}),
+        "/api/chung-quyen/bay-gio": (200, {"co": True, "truc_tiep": True, "luc": "2026-12-03T13:02:34", "cw": [CW_ROW]}),
+        "/api/chung-quyen/CVRE2609/bay-gio": (200, {"truc_tiep": True, "cw": CW_ROW}),
     }
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -212,3 +214,14 @@ def test_dia_chi_dich_vu_doi_duoc_bang_bien_moi_truong(monkeypatch):
         web_cw.fetch("/api/etf")
     assert exc.value.status == 503
     assert "WEB_CW_BASE_URL" in exc.value.detail
+
+
+def test_d144_bang_truc_tiep_va_to_truc_tiep_di_qua(service, client):
+    """D143/D144: bảng và tờ chứng quyền số trực tiếp; "bay-gio" không bị route theo mã nuốt (422)."""
+    r = client.get("/api/chung-quyen/bay-gio")
+    assert r.status_code == 200 and r.json()["truc_tiep"] and r.json()["cw"] == [CW_ROW]
+    assert client.get("/api/chung-quyen/CVRE2609/bay-gio").json()["cw"] == CW_ROW
+    assert service == ["/api/chung-quyen/bay-gio", "/api/chung-quyen/CVRE2609/bay-gio"]
+    for path in ("/api/chung-quyen/bay-gio/x", "/api/chung-quyen/bay-gio/bay-gio", "/api/chung-quyen/BAY-GIO"):
+        with pytest.raises(web_cw.CwServiceError):
+            web_cw.fetch(path)
