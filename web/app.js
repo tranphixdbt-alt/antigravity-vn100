@@ -74,6 +74,9 @@ let dangXem = 1;
 // web đang tự trượt ngang tới tab này (bấm menu, Back, ô tìm): các vị trí đi qua không phải là người dùng vuốt.
 // Người dùng chạm vào vùng nội dung thì từ đó là vuốt tay.
 let dichCuon = null;
+// ô tìm trên điện thoại hẹp: gợi ý dài bị cắt ("Tìm mã hc") → dùng gợi ý ngắn (03/12/2026)
+{ const oTim = $("#o-tim"), hep = matchMedia("(max-width: 599px)"), goiY = () => { if (oTim) oTim.placeholder = hep.matches ? "Tìm mã" : "Tìm mã hoặc tên công ty"; };
+  goiY(); hep.addEventListener("change", goiY); }
 const nut = TAB.map(([, ten, h], i) => { const b = document.createElement("button"); b.className = "tab-nut"; b.type = "button"; b.dataset.tab = i; b.innerHTML = hinh(h) + `<span>${ten}</span>`; tab.appendChild(b); return b; });
 const pane = TAB.map(([id, ten]) => { const s = document.createElement("section"); s.className = "pane"; s.id = `pane-${id}`; s.setAttribute("aria-label", ten); s.innerHTML = `<div class="pane-trong"><div class="dang-ve le">Đang nạp dữ liệu…</div></div>`; trang.appendChild(s); return s; });
 const vach = $("#tab-vach");
@@ -783,10 +786,11 @@ function veCW(d) {
   const c = d.cw, gt = (S.cq && S.cq.giai_thich) || {}, coCP = S.ds.some((r) => r.ma === c.cs && r.co_dong_tien), khac = d.cung_cs.filter((x) => x.ma !== c.ma);
   const o = (ten, giaTri, khoa) => `<div><span>${ten}${ct(gt[khoa])}</span><b>${giaTri}</b></div>`;
   return dauTo(c.ma, `Chứng quyền mua ${c.cs} · ${c.tcph}`, `<span class="muc ${LOP_NHOM[c.nhom] || "bq"}">${esc(tenNhom(c.nhom))}</span>`) + `<div class="to-than">
-    <div class="kl le"><h2>${esc(tenNhom(c.nhom))}${thieu(c.dat_re) ? "" : `: ${esc(c.chu_dat_re.toLowerCase())} so với giá hợp lý`}</h2>
+    <div class="kl le"><h2>${esc(tenNhom(c.nhom))}${thieu(c.dat_re) ? "" : `: ${esc(c.chu_dat_re.toLowerCase())} so với giá hợp lý`} <small class="luc-quet">lúc quét ${esc(d.lan_quet)}</small></h2>
       <div class="kl-thuoc">${thieu(c.dat_re) ? "" : thuoc(c.dat_re, BIEN_THUOC.cw)}<div class="kl-hai"><div>Giá mua${ct(gt["Giá mua"])}<b>${so(c.gia_mua)} đ</b></div><div>Giá hợp lý (Black-Scholes)<b>${so(c.hop_ly)} đ</b></div></div></div>
-      <p class="kl-gio"><b>Số lúc quét ${esc(d.lan_quet)}</b> (phần trên giữ nguyên theo lần quét; định giá lại theo giá trực tiếp nằm ở mục “Số bây giờ” bên dưới). Còn ${so(c.con_ngay)} ngày tới đáo hạn ${ngay(d.ngay_dao_han)}${c.gd_cuoi ? `, bán được đến hết ngày ${ngay(c.gd_cuoi)}` : ""}.</p>
+      <p class="kl-gio"><b>Số lúc quét ${esc(d.lan_quet)}</b> (phần này giữ nguyên theo lần quét; giá và định giá trực tiếp xem ở mục “Số bây giờ” ngay dưới). Còn ${so(c.con_ngay)} ngày tới đáo hạn ${ngay(d.ngay_dao_han)}${c.gd_cuoi ? `, bán được đến hết ngày ${ngay(c.gd_cuoi)}` : ""}.</p>
       ${c.canh_bao ? luuY([`${c.canh_bao}.`]) : ""}</div>
+    ${khoiTrangCu(`định giá lại, nến 1 giờ, 4 giờ, ngày, IV theo thời gian, mức theo kịp ${esc(c.cs)}`)}
     <section class="khoi"><h3 class="le">Bốn tiêu chí lúc quét</h3><ul class="phieu le">${d.tieu_chi.map((t) => `<li>${t.dat ? `<i class="pg re">✓</i>` : `<i class="pg dat">✗</i>`}<div><b>${esc(t.noi_dung)}</b><span>${esc(t.yeu_cau)}</span></div></li>`).join("")}</ul>
       <div class="ghi le"><p>Kết luận của lần quét: ${esc(c.ly_do)}.</p></div></section>
     <section class="khoi"><h3 class="le">Số chính lúc quét</h3>
@@ -795,7 +799,6 @@ function veCW(d) {
       <div class="so-3 le">${o(`Giá ${esc(c.cs)}`, so(c.gia_cs), "")}${o("Giá thực hiện", so(c.gia_th), "")}${o("Tỷ lệ chuyển đổi", `${so(c.ty_le, 4).replace(/,?0+$/, "")} : 1`, "")}</div>
       <div class="so-3 le">${o("KL khớp", so(c.kl), "")}${o("Đang chào bán", so(c.kl_chao_ban), "")}${o("Lệch 20 phiên", c.moc_lech === d.ngay ? "chưa đủ lịch sử" : pt(c.lech_20), "Lệch 20 phiên")}</div>
       ${c.ghi_chu_iv ? `<div class="ghi le"><p>Không giải được IV: ${esc(c.ghi_chu_iv)}.</p></div>` : ""}</section>
-    ${khoiTrangCu(`định giá lại, nến 1 giờ, 4 giờ, ngày, IV theo thời gian, mức theo kịp ${esc(c.cs)}`)}
     <section class="khoi sau"><h3 class="le">Liên quan</h3>${coCP ? `<div class="the-ma le"><button type="button" class="o-ma" data-ma="${esc(c.cs)}">Xem cổ phiếu ${esc(c.cs)}</button></div>` : ""}
       <div class="ghi le"><p>${so(khac.length)} chứng quyền khác của ${esc(c.cs)} nằm trong bảng cuối phần phân tích ở trên; bấm một dòng để mở.</p></div></section>
     <p class="chan le">Sàng lọc theo mô hình Black-Scholes, không phải khuyến nghị đầu tư. Bốn tiêu chí chưa tính phí giao dịch và thuế.</p></div>`;

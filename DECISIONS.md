@@ -1714,7 +1714,7 @@ Routine `trig_01R7tohvvnWM5t1jiGx7odZo` đổi nguồn sang `vn100_knowledge` (c
   - **#3 (`lw_chart.py`, `web_flow.py`, `web_main.py`, `web/vendor/lightweight-charts-5.2.1.js`):** tách thư viện Lightweight Charts (~194 KB) ra file tĩnh `/vendor/lightweight-charts-5.2.1.js` với `Cache-Control: public, max-age=31536000, immutable` → giảm ~90% kích thước `/api/co-phieu/{ma}/bieu-do`.
   - **#5 (`web/app.js`, `web/app.css`):** thêm lọc nhanh theo Upside, Khối ngoại, Sắp xếp và chức năng chọn So sánh 2–3 cổ phiếu song song trên tab Cổ phiếu.
   - **#8 (`web_user_routes.py`, `web/app.js`):** thêm `GET /api/quan-tri/suc-khoe` (chỉ Admin, chỉ đọc) và nút "Sức khoẻ hệ thống" trong menu Tài khoản của Admin (hiện trạng thái SSI `market-hub`, CW/ETF, DB VN100 + lịch job, 7 chỉ số vĩ mô).
-- **Quay lại:** `cd /srv/apps/vn100 && docker tag vn100:truoc-d140-20261202 vn100:local && docker compose up -d --no-deps btinvest-web`.
+- **Quay lại:** `cd /srv/apps/vn100 && docker tag vn100:truoc-d142-20261202 vn100:local && docker compose up -d --no-deps btinvest-web`.
 
 ## D141 — Bổ sung ánh xạ BCTC FHSC cho mẫu CTCK và Bảo hiểm (DNPNT — 13 mã VN100) (02/12/2026)
 - **Lý do:** Mục #7 kế hoạch hoàn thiện (trước mùa BCTC Q4/2026): trước D141 chỉ có mẫu `DN` và `TCTD`, còn 12 mã CTCK (`BSI, CTS, DSE, FTS, HCM, SSI, TCX, VCI, VCK, VIX, VND, VPX`) và 1 mã Bảo hiểm (`BVH`) phải quay về VCI.
@@ -1722,3 +1722,9 @@ Routine `trig_01R7tohvvnWM5t1jiGx7odZo` đổi nguồn sang `vn100_knowledge` (c
 - **Làm:**
   - `config/financial_taxonomy.json`: thêm `fhsc.templates.CTCK` (BS 71, IS 42, CF 47 chỉ tiêu) và `fhsc.templates.DNPNT` (BS 74, IS 40, CF 26 chỉ tiêu) cùng `fhsc.required` cho cả hai mẫu.
 - **Quay lại:** `cd /srv/apps/vn100 && docker tag vn100:truoc-d141-20261202 vn100:local && docker compose up -d --no-deps vn100-worker btinvest-web`.
+
+## D142 — Giao diện: tờ chứng quyền đưa "Số bây giờ" lên đầu, ô tìm gọn trên điện thoại, trang đăng nhập trỏ crypto.btinvest.vn (03/12/2026)
+- **Lý do:** Thư ký làm hướng dẫn sử dụng thấy (Chủ hỏi "đã sửa các lỗi chưa", CLAUDE.md mục 5 cho tự sửa lỗi nhỏ): (1) cảnh báo CVNM2618 ghi "rẻ −43,4%" nhưng mở tờ thì dòng to "Bỏ qua: đắt 66,5%" là số lúc quét 10:32, "Số bây giờ" nằm tận cuối; (2) ô tìm trên điện thoại cắt chữ "Tìm mã hc"; (3) trang /dang-nhap còn ghi coin.btinvest.vn.
+- **Làm:** web/app.js veCW: thêm nhãn "lúc quét <giờ>" dưới dòng kết luận, chuyển khối "Số bây giờ" lên ngay sau phần đầu (trước "Bốn tiêu chí lúc quét"); ô #o-tim dùng gợi ý "Tìm mã" khi rộng < 600px; app.css .luc-quet + text-overflow. deploy/dang-nhap/index.html và bản chạy /srv/web/sites/dang-nhap/index.html: chữ + link sang crypto.btinvest.vn (sao lưu index.html.bak-20261203). Không đổi số liệu/API.
+- **Kiểm:** node --check đạt; web 200; Playwright iPhone 13 trên web thật: link Tạo tài khoản = crypto.btinvest.vn/auth/register, ô tìm "Tìm mã", "Số bây giờ" đứng trước "Bốn tiêu chí lúc quét".
+- **Quay lại:** `cd /srv/apps/vn100 && docker tag vn100:truoc-d142-20261203-0529 vn100:local && docker compose up -d --no-deps btinvest-web` (và `git revert`); trang đăng nhập: chép lại index.html.bak-20261203.
