@@ -275,6 +275,13 @@ def quy_etf() -> dict:
     return _cw("/api/etf")
 
 
+@data.get("/api/etf/bay-gio")
+def quy_etf_truc_tiep() -> dict:
+    """Ba bảng ETF với các cột theo giá lấy từ 1 lượt SSI iBoard lúc này (D145); cột lịch sử, kỹ thuật giữ số lúc lập báo cáo và
+    được liệt kê trong `cot_luc_bao_cao`. Dịch vụ nhớ chung 15 giây, cùng lượt với trang từng quỹ."""
+    return _cw("/api/etf/bay-gio")
+
+
 @data.get("/api/etf/{ma}/trang-cu")
 def quy_etf_trang_cu(ma: FundCode) -> dict:
     """Trang phân tích cũ của một quỹ ETF, HTML để nhúng."""

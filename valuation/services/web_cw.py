@@ -17,7 +17,7 @@ from valuation.config import load_defaults, settings
 
 # chỉ các đường dẫn GET mà cw_scanner/web_api.py có; mã phải đúng mẫu chữ hoa + số
 _ALLOWED = re.compile(
-    r"/api/(?:chung-quyen(?:/bay-gio|/[A-Z0-9]{4,12}(?:/bay-gio)?)?|etf|phai-sinh|canh-bao(?:/tin)?"
+    r"/api/(?:chung-quyen(?:/bay-gio|/[A-Z0-9]{4,12}(?:/bay-gio)?)?|etf(?:/bay-gio)?|phai-sinh|canh-bao(?:/tin)?"
     r"|trang-cu/(?:cw/[A-Z0-9]{4,12}|etf/[A-Z0-9]{3,12}|phai-sinh/VN(?:30|100)F[12][MQ]))"
 )
 # đường POST chỉ tính của cw_scanner/web_api.py

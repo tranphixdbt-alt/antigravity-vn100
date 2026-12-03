@@ -657,3 +657,5 @@ td.re { color: var(--tang); } td.dat { color: var(--giam); }
 .luc-quet.truc-tiep { color: var(--re, #13865a); }
 .nho-quet { color: var(--muc-3); font-size: 13px; }
 #cq-luc .nho-quet, .nho-quet.dong { display: block; margin-top: 2px; }
+.sao-bc { color: var(--muc-3); font-weight: 600; margin-left: 1px; }
+#etf-luc .nho-quet.dong { margin-top: 2px; }

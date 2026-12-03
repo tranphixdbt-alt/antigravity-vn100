@@ -386,7 +386,8 @@ async function napTrucTiep() {
     if (d.trong_gio && S.loai === "cp" && henBD === null) henBieuDo(); // phiên vừa mở cửa khi đang xem một mã
     // D128: job vừa ghi số mới vào DB (15:45 giá và khối ngoại, 17:45 tự doanh, 07:50) thì nạp lại các tab đọc DB
     if (cu && d.phien_db && d.phien_db !== cu) lamMoiDB();
-    if (d.trong_gio && TAB[dangXem][0] === "phai-sinh" && Date.now() - lucPS >= (d.hoi_phai_sinh_giay || 60) * 1000) { choPS = null; napPS(); }
+    // D145: Phái sinh 30 giây/lần trong phiên (dịch vụ nhớ chung 30 giây) khi xem tab Phái sinh, Hôm nay hoặc tờ một hợp đồng
+    if (d.trong_gio && (["phai-sinh", "hom-nay"].includes(TAB[dangXem][0]) || S.loai === "ps") && Date.now() - lucPS >= Math.min(d.hoi_phai_sinh_giay || 60, 30) * 1000) { choPS = null; napPS(); }
   } catch (e) { if (e.daChuyen) return; S.live = null; }
   // Máy chủ báo lúc hỏi lại: trong giờ giao dịch 10 giây; ngoài giờ 5 phút (chỉ xem DB có số mới chưa, không gọi
   // Vietcap) hoặc sớm hơn nếu sắp tới mốc kiểm 4 giờ, 8 giờ sáng, lúc mở cửa. Lỗi mạng: thử lại sau 1 phút. Tab ẩn thì chờ hiện lại.
@@ -884,11 +885,14 @@ const lopCot = (c, v) => (c.so_le !== null && c.co_dau && !thieu(v) ? (v > 0 ? "
 const gtCot = (c) => c.giai_thich.replace("🟢:", "Đạt:");
 // cột tự nói đủ nghĩa: không gắn dấu "!" ở tờ chi tiết (lời giải thích đầy đủ vẫn có trong mục "Giải thích các cột")
 const COT_DE_HIEU = new Set(["Chỉ số", "Giá", "Giá chào bán", "KL chào bán", "1T %", "3T %", "6T %", "1N %", "Phí quản lý %", "GTGD TB20 (tỷ)", "Khối ngoại ròng (tỷ)", "CCQ lưu hành", "Phiên chưa khớp"]);
+// ETF trực tiếp (D145): cột không tính lại được trong phiên (lịch sử, kỹ thuật, bám chỉ số) gắn dấu * = số lúc lập báo cáo
+const cotBC = (k) => !!(S.etf && S.etf.truc_tiep && (S.etf.cot_luc_bao_cao || []).includes(k));
+const sao = (k) => (cotBC(k) ? `<sup class="sao-bc" title="Số lúc lập báo cáo">*</sup>` : "");
 function bangCot(b, laQuy, doc) {
-  return `<div class="cuon${doc ? " doc" : ""}"${doc ? ' role="region" aria-label="Bảng" tabindex="0"' : ""}><table><thead><tr><th class="trai">${laQuy ? "Quỹ" : "Chỉ số"}</th>${b.cot.map((c) => `<th${c.so_le === null ? ' class="trai"' : ""}>${esc(c.tieu_de)}</th>`).join("")}</tr></thead><tbody>${b.dong.map((h) => `<tr><td class="trai">${laQuy ? `<button type="button" class="o-ma" data-etf="${esc(h["Mã"])}">${esc(h["Mã"])}</button>` : esc(h["Mã"])}${dauCanh(h["Cảnh báo"])}</td>${b.cot.map((c) => `<td class="${c.so_le === null ? "trai" : lopCot(c, h[c.khoa])}">${giaTriCot(c, h[c.khoa])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  return `<div class="cuon${doc ? " doc" : ""}"${doc ? ' role="region" aria-label="Bảng" tabindex="0"' : ""}><table><thead><tr><th class="trai">${laQuy ? "Quỹ" : "Chỉ số"}</th>${b.cot.map((c) => `<th${c.so_le === null ? ' class="trai"' : ""}>${esc(c.tieu_de)}${laQuy ? sao(c.khoa) : ""}</th>`).join("")}</tr></thead><tbody>${b.dong.map((h) => `<tr><td class="trai">${laQuy ? `<button type="button" class="o-ma" data-etf="${esc(h["Mã"])}">${esc(h["Mã"])}</button>` : esc(h["Mã"])}${dauCanh(h["Cảnh báo"])}</td>${b.cot.map((c) => `<td class="${c.so_le === null ? "trai" : lopCot(c, h[c.khoa])}">${giaTriCot(c, h[c.khoa])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 const giaiThichCot = (b) => `<dl class="gt">${b.cot.map((c) => `<dt>${esc(c.tieu_de)}</dt><dd>${esc(gtCot(c))}</dd>`).join("")}</dl>`;
-const dlCot = (b, h) => `<dl class="dl">${b.cot.map((c) => `<dt>${esc(c.tieu_de)}${COT_DE_HIEU.has(c.khoa) ? "" : ct(gtCot(c))}</dt><dd class="${lopCot(c, h[c.khoa])}">${giaTriCot(c, h[c.khoa]) || "chưa"}</dd>`).join("")}</dl>`;
+const dlCot = (b, h) => `<dl class="dl">${b.cot.map((c) => `<dt>${esc(c.tieu_de)}${sao(c.khoa)}${COT_DE_HIEU.has(c.khoa) ? "" : ct(gtCot(c))}</dt><dd class="${lopCot(c, h[c.khoa])}">${giaTriCot(c, h[c.khoa]) || "chưa"}</dd>`).join("")}</dl>`;
 const chuNAV = (ck) => (thieu(ck) ? "Chưa có iNAV" : ck < 0 ? `Dưới NAV ${so(-ck, 2)}%` : ck > 0 ? `Trên NAV ${so(ck, 2)}%` : "Bằng NAV");
 const lopNAV = (ck) => (thieu(ck) || ck === 0 ? "tt" : ck < 0 ? "re" : "dat");
 function dongETF(h) {
@@ -906,30 +910,68 @@ function veETF() {
     : `<div class="phu-de le">Xếp theo lãi ròng nếu về NAV<small>cao nhất trước ${ct(gtCot(q.chiet_khau.cot.find((c) => c.khoa === "Lãi ròng nếu về NAV %")))}</small></div>${khung("Danh sách quỹ ETF", `<ul class="ds">${ck.map(dongETF).join("")}</ul>`)}
       
       <div class="khoi">${mr("Bảng đủ các cột chiết khấu", bangCot(q.chiet_khau, true), false)}${mr("Giải thích các cột", giaiThichCot(q.chiet_khau), false)}</div>`;
-  pane.innerHTML = `<div class="pane-trong"><div class="pane-dau le"><h1>ETF</h1><p>Số liệu ${esc(q.luc)}. ${so(q.so_quy)} quỹ; trang từng quỹ lấy giá trực tiếp.</p></div>
+  pane.innerHTML = `<div class="pane-trong"><div class="pane-dau le"><h1>ETF</h1><p class="luc-quet${q.truc_tiep ? " truc-tiep" : ""}" id="etf-luc">${nhanETF(q)}</p></div>
     <div class="le">${luuY([...(q.loi ? [q.loi] : []), ...(tv.quy.length ? [`Mức thường lệch 1 năm có thể đã cũ (lệch trung vị ${so(tv.so_phien)} phiên quá ${so(tv.nguong, 1)} điểm): ${tv.quy.map((x) => `${x.ma} ${x.chu}`).join("; ")}. Rẻ hay đắt hơn mức thường của các quỹ này có thể không còn đúng.`] : []), ...q.canh_bao.map((x) => `${x.ma}: ${x.chu}`)])}</div>
     <div class="tom le"><div class="tom-chinh"><b class="${ck.some((h) => h["Đạt"]) ? "re" : ""}">${so(ck.filter((h) => h["Đạt"]).length)}</b><span>quỹ đang mua được dưới NAV đủ ngưỡng</span></div>
       <div class="tom-3"><div><b>${so(dem((v) => v < 0))}</b><span>quỹ chào bán dưới NAV</span></div><div><b>${so(dem((v) => v > 0))}</b><span>quỹ chào bán trên NAV</span></div><div><b>${so(ck.filter((h) => thieu(h["Chiết khấu mua được %"])).length)}</b><span>quỹ chưa có iNAV hoặc giá chào bán</span></div></div></div>
     <div class="ghi le"><p>Ngưỡng: lãi ròng nếu mua ở giá chào bán rồi bán đúng NAV từ ${so(g.lai_rong)}% và mua được từ ${so(g.mua_duoc / 1e6)} triệu đồng. Chỉ có lời khi giá quay về sát NAV; quỹ ít giao dịch có thể chiết khấu rất lâu, xem mức thường lệch của từng quỹ.</p></div>
     <div class="dk le"><div class="chon-2" role="group" aria-label="Chọn bảng ETF">${xem.map(([k, ten]) => `<button type="button" data-etf-xem="${k}" aria-pressed="${S.etfXem === k}">${ten}</button>`).join("")}</div></div>
     ${than}
-    
+    ${q.truc_tiep ? `<p class="chan le">${S.etfXem === "cs" ? `Bảng chỉ số là số của báo cáo ${esc(boNgoac(q.luc))}: chưa có nguồn điểm trực tiếp cho mọi chỉ số.` : `* số của báo cáo ${esc(boNgoac(q.luc))} (lịch sử, kỹ thuật, bám chỉ số: không tính lại trong phiên). Các cột còn lại theo SSI iBoard lúc ${esc(gioPhutCW(q.luc_truc_tiep))}.`}</p>` : ""}
     <p class="chan le">Thước: chấm là giá chào bán, vạch vàng là iNAV. Sàng lọc theo số liệu, không phải khuyến nghị đầu tư.</p></div>`;
+  for (const [i, m] of moETF_.entries()) { const x = pane.querySelectorAll(".mr")[i]; if (x && m) { x.classList.add("mo"); const n = $(".mr-nut", x); if (n) n.setAttribute("aria-expanded", "true"); } }
+  moETF_ = [];
+}
+// ETF số trực tiếp (D145, Chủ 03/12/2026 "2 số khác nhau làm mất lòng tin"): danh sách, số đếm, ô Hôm nay, đầu tờ quỹ cùng
+// một lượt SSI iBoard (dịch vụ nhớ chung 15 giây, trang phân tích của từng quỹ cũng dùng lượt đó); tự làm mới 15 giây/lần trong
+// giờ giao dịch khi đang xem tab Hôm nay / ETF hoặc tờ một quỹ. Báo cáo 09:40 chỉ còn 1 dòng nhỏ để so.
+let moETF_ = [];
+const nhanETF = (q) => (q.truc_tiep
+  ? `Trực tiếp lúc <b>${esc(gioPhutCW(q.luc_truc_tiep))}</b> · SSI iBoard (giá chào bán, iNAV, giá khớp)${trongPhienCW() ? ", tự cập nhật 15 giây/lần" : ""}. ${so(q.so_quy)} quỹ${(q.quy_luc_bao_cao || []).length ? `; ${esc(q.quy_luc_bao_cao.join(", "))} SSI không có, giữ số lúc lập báo cáo` : ""}.
+    <span class="nho-quet dong">Báo cáo ${esc(boNgoac(q.luc))}: ${so(q.bao_cao.dat)} quỹ mua được dưới NAV đủ ngưỡng (chỉ để so).</span>`
+  : `Số liệu ${esc(q.luc)}${q.loi_truc_tiep ? ` · chưa lấy được giá trực tiếp (${esc(q.loi_truc_tiep)})` : ""}. ${so(q.so_quy)} quỹ.`);
+async function layETF() {
+  try { return await api("/api/etf/bay-gio"); } catch (e) {
+    if (e.daChuyen) throw e;
+    return { ...(await api("/api/etf")), truc_tiep: false, loi_truc_tiep: e.message };
+  }
+}
+let henETF = null;
+async function lamMoiETF() {
+  let d; try { d = await layETF(); } catch (e) { return; }
+  if (!d || !d.co) return;
+  S.etf = d; veBonO();
+  if (TAB[dangXem][0] === "etf") { moETF_ = [...$("#pane-etf").querySelectorAll(".mr")].map((x) => x.classList.contains("mo")); veETF(); }
+  if (S.loai === "etf" && S.ma) {
+    const t = $("#etf-tren", to); if (!t) return;
+    const h = d.chiet_khau.dong.find((x) => x["Mã"] === S.ma), khoa = h ? `${h["Giá chào bán"]}|${h["iNAV"]}` : "";
+    t.innerHTML = veQuyTren(S.ma);
+    // giá chào bán / iNAV đổi: tải lại phần phân tích bên dưới (cùng lượt SSI của dịch vụ) tối đa 1 lần/phút, như tờ chứng quyền
+    if (khoa !== S.etfKhoa && Date.now() - (S.etfNapDuoi || 0) >= 60000) { S.etfKhoa = khoa; S.etfNapDuoi = Date.now(); napTrangCu(); }
+  }
+}
+function veQuyTren(ma) {
+  const q = S.etf, h = q.chiet_khau.dong.find((x) => x["Mã"] === ma); if (!h) return "";
+  const g = q.quy.dong.find((x) => x["Mã"] === ma) || h, ck = h["Chiết khấu mua được %"], tt = q.truc_tiep && !(q.quy_luc_bao_cao || []).includes(ma);
+  const mo = [...document.querySelectorAll("#etf-tren .mr")].map((x) => x.classList.contains("mo")), mo0 = mo.length ? mo[0] : true, mo1 = mo.length ? mo[1] : false;
+  return `<div class="kl le"><h2>${thieu(ck) ? "Chưa có iNAV hoặc giá chào bán" : `Đang chào bán ${chuNAV(ck).toLowerCase().replace("nav", "NAV")}`} <small class="luc-quet${tt ? " truc-tiep" : ""}">${tt ? `trực tiếp · SSI iBoard lúc ${esc(gioPhutCW(q.luc_truc_tiep))}${trongPhienCW() ? ", tự cập nhật 15 giây/lần" : ""}` : `số của báo cáo ${esc(boNgoac(q.luc))}`}</small></h2>
+      <div class="kl-thuoc">${thieu(ck) ? "" : thuoc(ck, BIEN_THUOC.etf)}<div class="kl-hai"><div>Giá chào bán<b>${so(h["Giá chào bán"])} đ</b></div><div>iNAV<b>${so(h["iNAV"])} đ</b></div></div></div>
+      <p class="kl-gio">${tt ? "Mọi số trên phần này cùng một lượt giá, trừ các mục có dấu * (số của báo cáo)." : `Số liệu ${esc(q.luc)}${q.loi_truc_tiep ? ` (chưa lấy được giá trực tiếp: ${esc(q.loi_truc_tiep)})` : ""}.`} Lãi ròng nếu mua ở giá chào bán rồi bán đúng NAV: <b>${pt(h["Lãi ròng nếu về NAV %"], 2)}</b>, ngưỡng từ ${so(q.nguong.lai_rong)}%.</p>
+      ${h["Cảnh báo"] ? luuY([`${h["Cảnh báo"]}.`]) : ""}</div>
+    <section class="khoi"><h3 class="le">${tt ? "Các cột của bảng" : "Số lúc lập báo cáo"}</h3>${mr("Chiết khấu so với NAV", dlCot(q.chiet_khau, h), mo0)}${mr("Giá, xu hướng và thanh khoản", dlCot(q.quy, g), mo1)}${tt ? `<div class="ghi le"><p>* số của báo cáo ${esc(boNgoac(q.luc))}.</p></div>` : ""}</section>`;
 }
 function veQuy(ma) {
   demMr = 0;
-  const q = S.etf, h = q.chiet_khau.dong.find((x) => x["Mã"] === ma), g = q.quy.dong.find((x) => x["Mã"] === ma) || h, ck = h["Chiết khấu mua được %"];
+  const q = S.etf, h = q.chiet_khau.dong.find((x) => x["Mã"] === ma);
   return dauTo(ma, `Quỹ ETF mô phỏng ${h["Chỉ số"]}`, h["Đạt"] ? `<span class="muc xx">Đạt ngưỡng</span>` : "") + `<div class="to-than">
-    <div class="kl le"><h2>${thieu(ck) ? "Chưa có iNAV hoặc giá chào bán" : `Đang chào bán ${chuNAV(ck).toLowerCase().replace("nav", "NAV")}`}</h2>
-      <div class="kl-thuoc">${thieu(ck) ? "" : thuoc(ck, BIEN_THUOC.etf)}<div class="kl-hai"><div>Giá chào bán<b>${so(h["Giá chào bán"])} đ</b></div><div>iNAV<b>${so(h["iNAV"])} đ</b></div></div></div>
-      <p class="kl-gio">Số liệu ${esc(q.luc)}. Lãi ròng nếu mua ở giá chào bán rồi bán đúng NAV: <b>${pt(h["Lãi ròng nếu về NAV %"], 2)}</b>, ngưỡng từ ${so(q.nguong.lai_rong)}%.</p>
-      ${h["Cảnh báo"] ? luuY([`${h["Cảnh báo"]}.`]) : ""}</div>
-    <section class="khoi"><h3 class="le">Số lúc lập báo cáo</h3>${mr("Chiết khấu so với NAV", dlCot(q.chiet_khau, h), true)}${mr("Giá, xu hướng và thanh khoản", dlCot(q.quy, g), false)}</section>
+    <div id="etf-tren">${veQuyTren(ma)}</div>
     ${khoiTrangCu("giá và iNAV trực tiếp, nến, giá so với iNAV trong phiên, mức theo kịp chỉ số")}
     <p class="chan le">Sàng lọc theo số liệu, không phải khuyến nghị đầu tư.</p></div>`;
 }
 function moETF(ma, tu) {
   if (!S.etf || !S.etf.co || !S.etf.chiet_khau.dong.some((x) => x["Mã"] === ma)) return;
+  const h0 = S.etf.chiet_khau.dong.find((x) => x["Mã"] === ma);
+  S.etfKhoa = h0 ? `${h0["Giá chào bán"]}|${h0["iNAV"]}` : ""; S.etfNapDuoi = Date.now();
   S.ma = ma; S.loai = "etf"; S.trangCu = null; moTo(veQuy(ma), tu); to.scrollTop = 0; napTrangCu();
 }
 
@@ -942,7 +984,7 @@ function dongPS(h) {
 }
 function vePS() {
   const q = S.ps;
-  $("#pane-phai-sinh").innerHTML = `<div class="pane-trong"><div class="pane-dau le"><h1>Phái sinh</h1><p>Hợp đồng tương lai chỉ số. Giá là nến ngày Vietcap lấy lúc ${gioPhut(q.luc)}, nhớ tối đa ${so(q.nho_phut)} phút; trong phiên là giá khớp gần nhất.</p></div>
+  $("#pane-phai-sinh").innerHTML = `<div class="pane-trong"><div class="pane-dau le"><h1>Phái sinh</h1><p class="luc-quet${trongPhienCW() ? " truc-tiep" : ""}">Giá lúc <b>${gioPhut(q.luc)}</b> · nến ngày Vietcap (trong phiên là giá khớp gần nhất), hợp đồng và chỉ số cùng một lượt tải${trongPhienCW() ? `, tự cập nhật ${so(q.nho_giay || 30)} giây/lần` : ""}.</p></div>
     <div class="le">${luuY(q.canh_bao)}</div>
     ${q.nhom.map((n) => `<div class="phu-de le">Hợp đồng tương lai ${esc(n.chi_so)}<small>${esc(n.chi_so)} ${so(n.diem, 2)} điểm, giá ngày ${ngay(n.ngay)} · ký quỹ ban đầu ${so(n.ty_le_ky_quy)}% (${esc(q.nguon_ky_quy)})</small></div>${khung(`Hợp đồng tương lai ${n.chi_so}`, `<ul class="ds">${n.hop_dong.map(dongPS).join("") || `<li class="trong le">Biểu đồ Vietcap chưa có giá hợp đồng ${esc(n.chi_so)}.</li>`}</ul>`)}`).join("")}
     <div class="ghi le"><p>Basis = giá hợp đồng − chỉ số cơ sở. Basis năm hóa đặt cạnh lãi suất phi rủi ro r = ${so(q.r, 1)}% mỗi năm (giả định, dùng chung với định giá chứng quyền) để bạn tự so. Chưa có tiêu chí "nên xem xét" cho hợp đồng tương lai nên tab này không xếp nhóm.</p></div>
@@ -955,7 +997,7 @@ function veHD(h, n) {
   return dauTo(h.ma, `Hợp đồng tương lai ${n.chi_so} · ${h.thang}`, "") + `<div class="to-than">
     <div class="kl le"><h2>Basis ${dau(h.basis, 2)} điểm, ${pt(h.basis_pt, 2)} so với ${esc(n.chi_so)}</h2>
       <div class="kl-thuoc">${thuocTT(h.basis_pt, BIEN_THUOC.ps)}<div class="kl-hai"><div>Giá hợp đồng<b>${so(h.gia, 1)}</b></div><div>${esc(n.chi_so)} cùng ngày<b>${so(h.S, 2)}</b></div></div></div>
-      <p class="kl-gio">Giá ngày ${ngay(h.ngay_gia)}, lấy lúc ${gioPhut(S.ps.luc)}. Ngày giao dịch cuối ${ngay(h.gd_cuoi)}, còn ${so(h.con_ngay)} ngày (${so(h.so_phien)} phiên).</p></div>
+      <p class="kl-gio">Giá ngày ${ngay(h.ngay_gia)}, lấy lúc ${gioPhut(S.ps.luc)}${trongPhienCW() ? `, tự cập nhật ${so(S.ps.nho_giay || 30)} giây/lần` : ""}. Ngày giao dịch cuối ${ngay(h.gd_cuoi)}, còn ${so(h.con_ngay)} ngày (${so(h.so_phien)} phiên).</p></div>
     <section class="khoi"><h3 class="le">Số chính</h3>
       <div class="so-3 le">${o("Basis năm hóa", pt(h.nam_hoa, 2))}${o("Lãi suất phi rủi ro (giả định)", `${so(S.ps.r, 1)}%`)}${o("KL phiên", so(h.kl))}</div>
       <div class="so-3 le">${o("Ký quỹ 1 hợp đồng", `${so(h.ky_quy / 1e6, 1)} triệu`)}${o("Tỷ lệ ký quỹ ban đầu", `${so(n.ty_le_ky_quy)}%`)}${o("1 điểm", `${so(S.ps.he_so_nhan)} đ`)}</div>
@@ -965,7 +1007,18 @@ function veHD(h, n) {
 }
 function moPS(ma, tu) {
   const kq = timHD(ma); if (!kq) return;
-  S.ma = ma; S.loai = "ps"; S.trangCu = null; moTo(veHD(kq[0], kq[1]), tu); to.scrollTop = 0; napTrangCu();
+  S.ma = ma; S.loai = "ps"; S.trangCu = null; S.psLucTo = S.ps.luc; S.psNapDuoi = Date.now(); moTo(veHD(kq[0], kq[1]), tu); to.scrollTop = 0; napTrangCu();
+}
+// tờ hợp đồng đang mở: lượt giá mới thì vẽ lại phần trên; phần phân tích bên dưới (cùng lượt của dịch vụ) tải lại tối đa 1 lần/phút
+// như tờ chứng quyền (D143), để hai phần không lệch nhau lâu
+function lamMoiHD() {
+  if (S.loai !== "ps" || !S.ma || S.psLucTo === S.ps.luc) return;
+  const kq = timHD(S.ma), tren = $(".to-than .kl", to); if (!kq || !tren) return;
+  S.psLucTo = S.ps.luc;
+  const moi = document.createElement("div"); moi.innerHTML = veHD(kq[0], kq[1]);
+  const a = $(".to-than .kl", moi), b = $(".to-than .khoi", moi), b0 = $(".to-than .khoi", to);
+  if (a) tren.replaceWith(a); if (b && b0) b0.replaceWith(b);
+  if (Date.now() - (S.psNapDuoi || 0) >= 60000) { S.psNapDuoi = Date.now(); napTrangCu(); }
 }
 
 /* Trang phân tích cũ của từng mã, đặt trong khung: số và biểu đồ do trang cũ tự tính theo giá lúc mở */
@@ -1032,7 +1085,7 @@ function veBonO() {
   const e = S.etf;
   if (e && e.co) {
     const dat = e.chiet_khau.dong.filter((h) => h["Đạt"]);
-    o.push(oTom(3, `<b class="${dat.length ? "re" : ""}">${so(dat.length)}</b> mua được dưới NAV`, `trên ${so(e.so_quy)} quỹ${cuHonDB(e.ngay) ? `, số ${esc(boNgoac(e.luc))}` : ""}`,
+    o.push(oTom(3, `<b class="${dat.length ? "re" : ""}">${so(dat.length)}</b> mua được dưới NAV`, `trên ${so(e.so_quy)} quỹ${e.truc_tiep ? `, trực tiếp ${esc(gioPhutCW(e.luc_truc_tiep))}` : cuHonDB(e.ngay) ? `, số ${esc(boNgoac(e.luc))}` : ""}`,
       dat.slice(0, SO_THE_O).map((h) => `<button type="button" class="o-ma" data-etf="${esc(h["Mã"])}">${esc(h["Mã"])}</button>`).join("")));
   } else o.push(oCho(3, e ? "Chưa có kết quả ETF" : "Đang nạp ETF…"));
   const hd = S.ps && S.ps.nhom.length ? (S.ps.nhom[0].hop_dong || []).find((x) => !x.thieu_dao_han) : null;
@@ -1070,11 +1123,20 @@ function veCBCQ() {
     ${n ? "" : `<p class="trong le">Hôm nay chưa có chứng quyền nào qua đủ điều kiện.</p>`}
     <div class="le">${luuY(c.loi)}</div>`;
 }
-async function napETF() { try { S.etf = await api("/api/etf"); veETF(); veBonO(); } catch (e) { loiPane("etf", "ETF", e); } }
+async function napETF() {
+  try { S.etf = await layETF(); veETF(); veBonO(); } catch (e) { loiPane("etf", "ETF", e); return; }
+  clearInterval(henETF);
+  henETF = setInterval(() => {
+    if (document.visibilityState === "visible" && trongPhienCW() && (["hom-nay", "etf"].includes(TAB[dangXem][0]) || S.loai === "etf")) lamMoiETF();
+  }, 15000);
+}
 // hợp đồng tương lai lấy giá trực tiếp từ Vietcap; dịch vụ chứng quyền nhớ kết quả 5 phút nên nạp ngay lúc vào trang
 // cũng chỉ gọi Vietcap tối đa mỗi 5 phút một lần, dùng cho ô Phái sinh ở trang chủ (D118)
 let choPS = null;
-function napPS() { if (!choPS) choPS = api("/api/phai-sinh").then((d) => { S.ps = d; S.psLoi = null; lucPS = Date.now(); vePS(); veBonO(); }).catch((e) => { choPS = null; S.psLoi = e.message; veBonO(); loiPane("phai-sinh", "Phái sinh", e); }); return choPS; }
+// D145: hẹn giờ riêng 30 giây (vòng /api/truc-tiep thưa 60 giây khi luồng SSE mở), chỉ khi đang xem Phái sinh, Hôm nay hoặc tờ hợp đồng
+let henPS = null;
+const henLamMoiPS = () => { if (!henPS) henPS = setInterval(() => { if (document.visibilityState === "visible" && trongPhienCW() && (["phai-sinh", "hom-nay"].includes(TAB[dangXem][0]) || S.loai === "ps") && Date.now() - lucPS >= 29000) { choPS = null; napPS(); } }, 30000); };
+function napPS() { if (!choPS) choPS = api("/api/phai-sinh").then((d) => { S.ps = d; S.psLoi = null; lucPS = Date.now(); vePS(); veBonO(); lamMoiHD(); henLamMoiPS(); }).catch((e) => { choPS = null; S.psLoi = e.message; veBonO(); loiPane("phai-sinh", "Phái sinh", e); }); return choPS; }
 
 /* Dấu "!" giải thích: máy tính rê chuột vào thì hiện, rê ra thì mất; điện thoại bấm để hiện, bấm chỗ khác để tắt */
 const noi = document.createElement("div"); noi.id = "noi"; noi.setAttribute("role", "tooltip"); app.appendChild(noi);

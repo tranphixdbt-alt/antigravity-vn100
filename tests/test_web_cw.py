@@ -39,6 +39,7 @@ def service(monkeypatch):
         "/api/chung-quyen/CXXX9999": (404, {"loi": "Không có mã này."}),
         "/api/chung-quyen/bay-gio": (200, {"co": True, "truc_tiep": True, "luc": "2026-12-03T13:02:34", "cw": [CW_ROW]}),
         "/api/chung-quyen/CVRE2609/bay-gio": (200, {"truc_tiep": True, "cw": CW_ROW}),
+        "/api/etf/bay-gio": (200, {"co": True, "truc_tiep": True, "luc_truc_tiep": "2026-12-03T13:15:21"}),
     }
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -223,5 +224,13 @@ def test_d144_bang_truc_tiep_va_to_truc_tiep_di_qua(service, client):
     assert client.get("/api/chung-quyen/CVRE2609/bay-gio").json()["cw"] == CW_ROW
     assert service == ["/api/chung-quyen/bay-gio", "/api/chung-quyen/CVRE2609/bay-gio"]
     for path in ("/api/chung-quyen/bay-gio/x", "/api/chung-quyen/bay-gio/bay-gio", "/api/chung-quyen/BAY-GIO"):
+        with pytest.raises(web_cw.CwServiceError):
+            web_cw.fetch(path)
+
+
+def test_d145_etf_truc_tiep_di_qua(service, client):
+    r = client.get("/api/etf/bay-gio")
+    assert r.status_code == 200 and r.json()["truc_tiep"] and service == ["/api/etf/bay-gio"]
+    for path in ("/api/etf/bay-gio/x", "/api/etf/BAY-GIO"):
         with pytest.raises(web_cw.CwServiceError):
             web_cw.fetch(path)
