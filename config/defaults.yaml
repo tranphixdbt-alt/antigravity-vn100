@@ -878,7 +878,7 @@ web:
       Origin: "https://trading.vietcap.com.vn"
       User-Agent: "Mozilla/5.0"
   alerts:                         # cảnh báo trong web (lát 5c); mọi con số do dịch vụ chứng quyền tính
-    cache_seconds: 45             # nhớ phần cảnh báo chung cho mọi người: dịch vụ chứng quyền 1 luồng, mỗi lượt tải cả bảng giá
+    cache_seconds: 10             # nhớ phần cảnh báo chung cho mọi người (D146: 45 -> 10; dịch vụ chứng quyền đa luồng từ D138 và tự nhớ 15 giây theo lượt giá của bảng, nên cảnh báo đi cùng bảng chứng quyền trực tiếp)
     error_cache_seconds: 10       # dịch vụ đó lỗi thì nhớ lỗi ngần này giây, không để mọi người cùng chờ hết hạn
     poll_seconds: 60              # trình duyệt hỏi tin mới mỗi phút, như GIAY_HOI_CANH_BAO của web chứng quyền
     max_levels: 50                # số mức giá mỗi người được đặt, như SO_MUC_TOI_DA của web chứng quyền

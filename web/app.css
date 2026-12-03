@@ -659,3 +659,5 @@ td.re { color: var(--tang); } td.dat { color: var(--giam); }
 #cq-luc .nho-quet, .nho-quet.dong { display: block; margin-top: 2px; }
 .sao-bc { color: var(--muc-3); font-weight: 600; margin-left: 1px; }
 #etf-luc .nho-quet.dong { margin-top: 2px; }
+#cq-hom-nay .nut-phu { background: none; border: 0; padding: 0; color: var(--nhan, var(--s1)); font: inherit; font-weight: 600; cursor: pointer; }
+#cq-hom-nay .dong-ma .nho-the { font-size: 11px; }
