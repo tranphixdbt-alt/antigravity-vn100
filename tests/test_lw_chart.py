@@ -104,12 +104,18 @@ def test_deal_kind_markers_and_tips_on_volume() -> None:
     v = chart_slice(h, 3)
     p = lw_chart.build_payload(v, ["Khối lượng"], "loai", titles=_LAYER_TITLE, helps={}, order=LAYERS)
     deal = p["panes"][0]["series"][0]
-    assert deal["options"]["title"] == "KL thỏa thuận"
+    assert deal["options"]["title"] == "KL thỏa thuận" and deal["legend"] is False
     assert [(d["time"], d["value"]) for d in deal["data"]] == [("2026-10-29", 5_044_367.0)]
-    assert [(m["time"], m["text"], m["position"], m["prio"]) for m in deal["labels"]] == [
-        ("2026-10-29", "TN", "aboveBar", 3_114_000.0)
-    ]
-    assert deal["tips"] == {
+    assert "labels" not in deal and "tips" not in deal
+    # D148: nhãn và chú thích nằm trên nến, có cả khi tắt tầng Khối lượng
+    for layers in (["Khối lượng"], []):
+        q = lw_chart.build_payload(v, layers, "loai", titles=_LAYER_TITLE, helps={}, order=LAYERS)
+        price = next(s for s in q["panes"][0]["series"] if s["type"] == "Candlestick")
+        assert [(m["time"], m["text"], m["position"], m["prio"]) for m in price["labels"]] == [
+            ("2026-10-29", "TN", "aboveBar", 3_114_000.0)
+        ]
+    price = next(s for s in p["panes"][0]["series"] if s["type"] == "Candlestick")
+    assert price["tips"] == {
         "2026-10-29": "KL thỏa thuận: 3.114.000 cp · TN 98%, NN↔NN 2% · giá bq 72.184 (+4,5% so giá khớp bq)"
     }
 

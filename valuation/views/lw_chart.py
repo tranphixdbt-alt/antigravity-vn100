@@ -215,6 +215,37 @@ def build_payload(
         title="Giá",
     )
     price["markers"] = markers
+    # D148 (người dùng 03/12: ký hiệu "trực tiếp trên biểu đồ", không ở cột KL): nhãn loại thỏa thuận nằm trên
+    # nến, có cả khi tắt tầng Khối lượng. JS (fitLabels) chỉ đặt nhãn còn đủ chỗ theo độ phóng, ưu tiên phiên
+    # KL thỏa thuận lớn (`prio`), ghép cùng mốc GDKHQ. Chú thích khi rê vào nằm ở dòng giá (`tips`).
+    deal = (
+        v["vol_deal"].where(v["vol_deal"] > 0)
+        if "vol_deal" in v
+        else pd.Series(np.nan, index=v.index)
+    )
+    kinds = (
+        v["deal_kind"]
+        if "deal_kind" in v
+        else pd.Series(None, index=v.index, dtype=object)
+    )
+    parts = tuple(c[3:] for c in v.columns if c.startswith("dk:"))
+    price["labels"] = [
+        {
+            "time": t[i],
+            "position": "aboveBar",
+            "shape": "square",
+            "color": _DEAL,
+            "size": 0,
+            "text": str(k),
+            "prio": float(deal.iloc[i]),
+        }
+        for i, k in enumerate(kinds)
+        if isinstance(k, str) and k and pd.notna(deal.iloc[i]) and ohlc.iloc[i]
+    ]
+    price["tipColor"] = _DEAL
+    price["tips"] = {
+        t[i]: deal_tip(v.iloc[i], parts) for i in range(len(v)) if pd.notna(deal.iloc[i])
+    }
     if profile:
         price["vp"] = profile
     panes: list[dict[str, Any]] = [
@@ -273,11 +304,8 @@ def build_payload(
                 )
             ]
             # D147: thỏa thuận LUÔN hiện (cả chế độ Loại), chồng lên trên cột khớp: cột tím = khớp + thỏa
-            # thuận vẽ phía sau, phần lộ ra là thỏa thuận. Ký hiệu loại trên đầu cột, chú thích khi rê vào.
-            deal = v["vol_deal"].where(v["vol_deal"] > 0)
+            # thuận vẽ phía sau, phần lộ ra là thỏa thuận. Ký hiệu loại nằm trên nến (D148).
             stacked = (v["vol_match"].fillna(0) + deal).where(deal.notna())
-            parts = tuple(c[3:] for c in v.columns if c.startswith("dk:"))
-            kinds = v["deal_kind"] if "deal_kind" in v else pd.Series(None, index=v.index)
             deal_series = _series(
                 "Histogram",
                 _points(t, stacked),
@@ -288,27 +316,8 @@ def build_payload(
                 lastValueVisible=False,
                 priceLineVisible=False,
             )
-            # Ký hiệu không vẽ hết một lúc: JS (fitLabels) chỉ đặt nhãn còn đủ chỗ theo độ phóng, ưu tiên
-            # phiên KL thỏa thuận lớn (`prio`), để khung 1 năm không thành một đám chữ chồng nhau.
-            deal_series["labels"] = [
-                {
-                    "time": t[i],
-                    "position": "aboveBar",
-                    "shape": "square",
-                    "color": _DEAL,
-                    "size": 0,
-                    "text": str(k),
-                    "prio": float(deal.iloc[i]),
-                }
-                for i, k in enumerate(kinds)
-                if isinstance(k, str) and k and pd.notna(deal.iloc[i])
-            ]
-            deal_series["tipColor"] = _DEAL
-            deal_series["tips"] = {
-                t[i]: deal_tip(v.iloc[i], parts)
-                for i in range(len(v))
-                if pd.notna(deal.iloc[i])
-            }
+            # chú thích dòng giá đã ghi KL thỏa thuận thật; giá trị cột tím (khớp + thỏa thuận) dễ hiểu nhầm
+            deal_series["legend"] = False
             vol.insert(0, deal_series)
             for item in vol:
                 item["margins"] = {"top": 0.78, "bottom": 0}
@@ -533,28 +542,27 @@ function draw(param) {
       lg.vals.appendChild(d);
     }
     // Nến (OHLC) luôn đứng đầu chú thích dù cột KL được thêm trước để vẽ phía sau.
+    let tip = null;
     [...lg.made].sort((a, b) => (b.s.type === 'Candlestick') - (a.s.type === 'Candlestick')).forEach(({api, s}) => {
+      if (s.legend === false) return;
       const data = param && param.time ? param.seriesData.get(api) : api.data()[api.data().length - 1];
       if (!data) return;
+      // D147/D148: KL thỏa thuận thật, loại, giá bình quân — chỉ khi rê vào phiên có thỏa thuận
+      if (s.tips && param && param.time && s.tips[timeKey(data.time)]) tip = {text: s.tips[timeKey(data.time)], color: s.tipColor};
       const span = document.createElement('span'); span.className = 'v';
       if (data.open !== undefined) {
         span.textContent = `O ${fmt(api, data.open)}  H ${fmt(api, data.high)}  L ${fmt(api, data.low)}  C ${fmt(api, data.close)}`;
         span.style.color = data.close >= data.open ? '__UP__' : '__DOWN__';
-      } else if (s.tips) {
-        // D147: cột tím vẽ khớp + thỏa thuận; chú thích ghi KL thỏa thuận thật, loại và giá bình quân.
-        // Chỉ khi rê vào phiên đó: lúc đứng yên, điểm cuối của chuỗi tím có thể là phiên đã lâu.
-        if (!(param && param.time)) return;
-        const tip = s.tips[timeKey(data.time)];
-        if (!tip) return;
-        span.textContent = tip;
-        span.style.color = s.tipColor || s.options.color;
-        span.style.display = 'block';  // dòng riêng: chú thích dài, không bị cắt cùng dòng giá
       } else if (data.value !== undefined) {
         span.textContent = `${s.options.title}: ${fmt(api, data.value)}`;
         span.style.color = data.color || s.options.color || s.options.topLineColor || D.text;
       }
       lg.vals.appendChild(span);
     });
+    if (tip) {  // dòng riêng: chú thích dài, không bị cắt cùng dòng giá
+      const t = document.createElement('span'); t.className = 'v'; t.textContent = tip.text;
+      t.style.color = tip.color || D.text; t.style.display = 'block'; lg.vals.appendChild(t);
+    }
   });
 }
 function place() {
@@ -578,8 +586,10 @@ function fitLabels() {
       const w = m.text.length * 6.5 + 6;
       if (placed.every(p => Math.abs(p.x - x) >= (p.w + w) / 2)) { placed.push({x, w}); keep.push(m); }
     });
-    keep.sort((a, b) => (a.time < b.time ? -1 : 1));
-    mk.setMarkers(keep.map(({prio, ...m}) => m));
+    // ghép cùng mốc sẵn có của chuỗi (▲ GDKHQ trên nến), sắp theo ngày
+    const all = [...(s.markers || []), ...keep.map(({prio, ...m}) => m)];
+    all.sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0));
+    mk.setMarkers(all);
   }));
 }
 chart.timeScale().subscribeVisibleLogicalRangeChange(() => requestAnimationFrame(fitLabels));
@@ -593,8 +603,8 @@ window.addEventListener('message', e => {
   N.panes.forEach((p, i) => p.series.forEach((s, k) => {
     const m = legends[i].made[k];
     m.api.setData(s.data); m.s.data = s.data; if (s.tips) m.s.tips = s.tips;
-    if (s.labels) m.s.labels = s.labels;
-    else if (m.mk) m.mk.setMarkers(s.markers || []);
+    m.s.markers = s.markers; if (s.labels) m.s.labels = s.labels;
+    if (m.mk) m.mk.setMarkers(s.markers || []);  // fitLabels bên dưới ghép lại nhãn thỏa thuận
     if (m.vp && s.vp) m.vp.d = s.vp;
   }));
   draw(null); fitLabels();

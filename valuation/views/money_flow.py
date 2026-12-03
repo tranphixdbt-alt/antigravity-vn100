@@ -772,8 +772,8 @@ def _filters_and_list(res: dict, mode: str, cfg: dict) -> None:
 LAYERS = ("Khối lượng", "Khối ngoại", "Tự doanh", "Ai gom/xả", "MACD")
 _PHONE_LAYERS = ("Khối ngoại", "Ai gom/xả")
 _LAYER_TITLE = {
-    "Giá": "Giá (điều chỉnh) · MA20/MA50 · ▲ GDKHQ",
-    "Khối lượng": "Khối lượng khớp lệnh (xanh/đỏ) · thỏa thuận (tím, kèm ký hiệu loại)",
+    "Giá": "Giá (điều chỉnh) · MA20/MA50 · chữ tím: loại thỏa thuận · ▲ GDKHQ",
+    "Khối lượng": "Khối lượng khớp lệnh (xanh/đỏ) · thỏa thuận (tím)",
     "Khối ngoại": "Khối ngoại ròng/ngày (tỷ) · đường: lũy kế · chế độ Gồm: + thỏa thuận (tím)",
     "Tự doanh": "Tự doanh ròng/ngày (tỷ) · đường: lũy kế · chế độ Gồm: + thỏa thuận (tím)",
     "Ai gom/xả": "Ai đang gom, ai đang xả · đường: lũy kế (tỷ, trục phải) · nền: CMF20 (trục trái)",
