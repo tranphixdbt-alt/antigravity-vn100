@@ -900,7 +900,18 @@ web:
     daily_limit: 20               # câu hỏi được trả lời mỗi tài khoản mỗi ngày (giờ VN), như bot Discord; lỗi và câu không hỗ trợ không tính
     max_chars: 300                # độ dài câu hỏi tối đa (ký tự)
     max_links: 6                  # số mã tối đa gắn nút mở dưới câu trả lời
+    # D150 "trợ lý dữ liệu" (Chủ chốt 03/12/2026): ghi đè các khóa cùng tên của mục assistant cho riêng web
+    max_calls: 4                  # công cụ tối đa mỗi câu (phân tích một mã cần định giá + dòng tiền + kỹ thuật + tin)
+    plan_max_tokens: 700          # lượt 1: phân loại, nhắc ý, hỏi lại khi mơ hồ, chọn công cụ
+    answer_max_tokens: 1500       # lượt 2: khung 6 phần dạng JSON
+    data_chars: 16000             # ký tự dữ liệu gửi AI, chia đều cho các công cụ của câu
+    ai_timeout_seconds: 45        # chờ DeepSeek tối đa mỗi lượt
+    khach_max_rows: 20            # bảng ngắn hiện trong chat (mọi vai); khách không xuất tệp
+    export_max_rows: 2000         # bảng xuất tệp (Quản trị, Nhân viên)
+    export_ttl_seconds: 1800      # link tải bảng dùng được trong 30 phút, chỉ người đã hỏi
+    log_dir_name: hoi_ech         # nhật ký MỌI câu hỏi, tệp theo tháng cạnh web_user.db (Chủ 03/12/2026)
     goi_y:                        # câu hỏi gợi ý sẵn ở đầu khung chat
+      - "Hôm nay tự doanh làm gì?"
       - "Thị trường hôm nay thế nào?"
       - "Mã nào kéo rổ VN100 lên, xuống trong 20 phiên qua?"
       - "Độ rộng thị trường 10 phiên gần đây ra sao?"

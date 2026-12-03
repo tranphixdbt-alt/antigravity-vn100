@@ -154,7 +154,7 @@ def test_nguoi_moi_cho_duyet_va_khong_xem_duoc_so_lieu(env, monkeypatch):
     monkeypatch.setattr(web_cw, "fetch", lambda path: {"co": True})
     an = client("t-an")
     toi = an.get("/api/toi").json()
-    assert toi["trang_thai"] == "cho_duyet" and toi["vai"] == "nhan_vien"
+    assert toi["trang_thai"] == "cho_duyet" and toi["vai"] == "khach"  # D150: tài khoản mới là Khách
     assert toi["ten"] == "An Lê" and toi["email"] == "an@example.com"
     r = an.get("/api/chung-quyen")
     assert (
@@ -249,7 +249,7 @@ def test_duyet_khoa_doi_vai_co_nhat_ky_va_khong_nhan_doi(env, monkeypatch):
     ]
     with env["db"]() as db:
         chi_tiet = db.query(wu.WebAudit).filter_by(viec="doi_vai").one().chi_tiet
-        assert json.loads(chi_tiet) == {"truoc": "nhan_vien", "sau": "quan_tri"}
+        assert json.loads(chi_tiet) == {"truoc": "khach", "sau": "quan_tri"}
         assert db.get(wu.WebUser, 2).duyet_boi == 1
 
 

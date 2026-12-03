@@ -1274,13 +1274,13 @@ function dongTK(u, toi) {
   const laToi = u.id === toi, n = (viec, chu, vai) => `<button type="button" class="nut-nho" data-tk-viec="${viec}" data-id="${u.id}"${vai ? ` data-vai="${vai}"` : ""}>${chu}</button>`;
   const nut = u.trang_thai === "cho_duyet" ? n("duyet", "Duyệt") + n("khoa", "Từ chối")
     : u.trang_thai === "khoa" ? n("duyet", "Mở khóa")
-    : (u.vai === "quan_tri" ? n("vai", "Đổi thành Nhân viên", "nhan_vien") : n("vai", "Đổi thành Quản trị", "quan_tri")) + n("khoa", "Khóa");
+    : [["quan_tri", "Quản trị"], ["nhan_vien", "Nhân viên"], ["khach", "Khách"]].filter(([k]) => k !== u.vai).map(([k, ten]) => n("vai", `Đổi thành ${ten}`, k)).join("") + n("khoa", "Khóa");
   return `<li class="tk-dong le"><div><b>${esc(u.ten)}${laToi ? " (bạn)" : ""}</b><span>${esc([u.email || u.username, u.ten_vai].filter(Boolean).join(" · "))}</span><span>Mở web lần cuối ${lucVN(u.thay_luc)}${u.duyet_luc ? ` · duyệt ${lucVN(u.duyet_luc)}` : ""}</span></div><div class="tk-nut">${nut}</div></li>`;
 }
 function veTaiKhoan(d, loi) {
   const nhom = [["cho_duyet", "Chờ duyệt"], ["da_duyet", "Đã duyệt"], ["khoa", "Đã khóa"]].map(([k, ten]) => { const ds = d.tai_khoan.filter((u) => u.trang_thai === k); return ds.length || k === "cho_duyet" ? `<section class="khoi"><h3 class="le">${ten} (${so(ds.length)})</h3>${ds.length ? `<ul class="ds-tk">${ds.map((u) => dongTK(u, d.toi)).join("")}</ul>` : `<p class="trong le">Không có ai đang chờ.</p>`}</section>` : ""; }).join("");
   return dauTo("Tài khoản", "Duyệt người vào web và đặt vai", "") + `<div class="to-than">${loi ? `<p class="loi le" role="alert">${esc(loi)}</p>` : ""}${nhom}
-    <p class="chan le">Ai đăng nhập bằng tài khoản coin lần đầu sẽ hiện ở mục Chờ duyệt. Nhân viên xem được mọi số liệu; chỉ Quản trị duyệt, khóa và đổi vai. Mỗi lần duyệt, khóa, đổi vai đều được ghi nhật ký.</p></div>`;
+    <p class="chan le">Ai đăng nhập bằng tài khoản coin lần đầu sẽ hiện ở mục Chờ duyệt; duyệt xong là Khách. Khách xem mọi số liệu và hỏi Ếch; Nhân viên thêm quyền xuất bảng ra tệp; chỉ Quản trị duyệt, khóa và đổi vai. Mỗi lần duyệt, khóa, đổi vai đều được ghi nhật ký.</p></div>`;
 }
 async function moTaiKhoan(loi) {
   S.ma = null; S.loai = "tk";
@@ -1679,18 +1679,50 @@ function goiYChat() {
   if (S.loai === "cp" && S.ma) g.unshift(`Tín hiệu kỹ thuật của ${S.ma} thế nào?`, `So sánh ${S.ma} với các mã cùng ngành`);
   return [...new Set(g)].slice(0, 6);
 }
-function veTinChat(m) {
+// D150 việc E (Chủ 03/12/2026: "cho nhân viên vô huấn luyện và đề xuất"): 👍/👎 và góp ý dưới mỗi câu trả lời; máy chủ lưu
+// tệp góp ý riêng, đội tổng hợp, Chủ duyệt rồi mới đổi cách Ếch trả lời (không tự đưa vào lời dặn của Ếch)
+function veGopY(d, i, g) {
+  if (!d.id) return "";
+  const ghi = g.dgXong ? `<span class="chat-gy-ok">Đã ghi: ${g.dg === "len" ? "đúng" : "chưa đúng"}</span>` : "";
+  const nut = g.xong ? `<span class="chat-gy-ok">Đã ghi góp ý, cảm ơn bạn.</span>`
+    : `<button type="button" class="nut-gy${g.dg === "len" ? " chon" : ""}" data-gy="len" aria-label="Trả lời đúng" aria-pressed="${g.dg === "len"}">👍</button><button type="button" class="nut-gy${g.dg === "xuong" ? " chon" : ""}" data-gy="xuong" aria-label="Trả lời chưa đúng" aria-pressed="${g.dg === "xuong"}">👎</button><button type="button" class="nut-gy chu" data-gy="mo" aria-expanded="${!!g.mo}">Góp ý</button>${ghi}`;
+  const form = g.mo && !g.xong ? `<form class="chat-gy-form"><label class="an-doc" for="gy-${i}">Góp ý hoặc câu trả lời đúng phải là</label><textarea id="gy-${i}" maxlength="500" rows="2" placeholder="Góp ý / câu đúng phải là…">${esc(g.chu || "")}</textarea><button type="submit" class="nut-nho"${g.dang ? " disabled" : ""}>Gửi</button></form>` : "";
+  return `<div class="chat-gy" data-tin="${i}">${nut}${form}${g.loi ? `<p class="loi">${esc(g.loi)}</p>` : ""}</div>`;
+}
+async function guiGopY(i, than) {
+  const m = S.chat.tin[i]; if (!m || !m.d || !m.d.id) return;
+  const g = (m.gy = m.gy || {}); g.dang = true; g.loi = null;
+  try { await api("/api/hoi-ai/gop-y", { id: m.d.id, ...than }); if (than.gop_y) g.xong = true; else g.dgXong = true; }
+  catch (e) { g.loi = `Chưa gửi được góp ý. ${e.message}`; }
+  g.dang = false; const y = chatThan.scrollTop; veChat(); chatThan.scrollTop = y;
+}
+function bamGopY(n) {
+  const i = +n.closest(".chat-gy").dataset.tin, m = S.chat.tin[i]; if (!m) return;
+  const g = (m.gy = m.gy || {}), v = n.dataset.gy, y = chatThan.scrollTop;
+  if (v === "mo") { g.mo = !g.mo; veChat(); chatThan.scrollTop = y; if (g.mo) { const o = $(`#gy-${i}`, chat); if (o) o.focus({ preventScroll: true }); } return; }
+  g.dg = v; if (v === "xuong") g.mo = true; // chưa đúng: mở luôn ô "câu đúng phải là…"
+  guiGopY(i, { danh_gia: v });
+}
+function veTinChat(m, i) {
   if (!m.ai) return `<div class="tin toi"><p>${esc(m.chu)}</p></div>`;
   if (m.cho) return `<div class="tin ech dang" aria-busy="true"><p>Ếch đang tra số liệu…</p></div>`;
   if (m.loi) return `<div class="tin ech"><p class="loi">${esc(m.loi)}</p></div>`;
-  const d = m.d;
-  return `<div class="tin ech"><div class="vb">${mdNho(d.tra_loi)}</div>`
+  const d = m.d, h = d.hoi_lai, b = d.bang;
+  // D150: câu mơ hồ → Ếch hỏi lại 1 câu, bấm một lựa chọn là gửi luôn câu hỏi đầy đủ (không tính lượt)
+  const chon = h && h.lua_chon && h.lua_chon.length ? `<div class="chat-goi" role="group" aria-label="Chọn ý bạn muốn hỏi">${h.lua_chon.map((g) => `<button type="button" data-hoi="${esc(g)}">${esc(g)}</button>`).join("")}</div>` : "";
+  const giaTri = (v) => (typeof v === "number" ? (Number.isInteger(v) ? so(v) : Number(v).toLocaleString("vi-VN", { maximumFractionDigits: 2 }).replace("-", "−")) : esc(v ?? "—"));
+  const bang = b && b.cot && b.cot.length ? `<div class="chat-bang"><p class="chat-bang-dau">${esc(b.ten)}${b.luc ? ` · số lúc ${esc(b.luc)}` : ""} · ${so(Math.min(b.dong.length, b.tong))}/${so(b.tong)} dòng</p><div class="cuon"><table><thead><tr>${b.cot.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${b.dong.map((r) => `<tr>${r.map((v) => `<td>${giaTri(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>` : "";
+  const tai = d.xuat ? `<div class="chat-tai"><a class="nut-nho" href="${esc(d.xuat.xlsx)}" download>Tải Excel (${so(d.xuat.so_dong)} dòng)</a><a class="nut-nho" href="${esc(d.xuat.csv)}" download>Tải CSV</a></div>`
+    : d.xuat_chan ? `<p class="chat-chan">${esc(d.xuat_chan)}</p>` : "";
+  const tiep = !h && d.goi_y && d.goi_y.length ? `<div class="chat-goi chat-tiep" role="group" aria-label="Hỏi tiếp">${d.goi_y.map((g) => `<button type="button" data-hoi="${esc(g)}">${esc(g)}</button>`).join("")}</div>` : "";
+  return `<div class="tin ech"><div class="vb">${mdNho(d.tra_loi)}</div>${chon}${bang}${tai}`
     + (d.ma && d.ma.length ? `<div class="the-ma">${d.ma.map((x) => `<button type="button" class="o-ma" data-chat-ma="${esc(x)}">Mở ${esc(x)}</button>`).join("")}</div>` : "")
-    + (d.nguon ? `<details class="chat-nguon"><summary>Số liệu gốc</summary><div class="vb">${mdNho(d.nguon)}</div></details>` : "") + "</div>";
+    + (d.nguon ? `<details class="chat-nguon"><summary>Số liệu gốc</summary><div class="vb">${mdNho(d.nguon)}</div></details>` : "") + tiep + veGopY(d, i, m.gy || {}) + "</div>";
 }
 function veChat() {
   const c = S.chat, tt = c.tt, het = !!tt && tt.con_lai <= 0, cuoi = c.tin[c.tin.length - 1];
-  const chao = `<div class="tin ech"><p>Chào bạn. Ếch trả lời về thị trường và cổ phiếu VN100 bằng số liệu của web. Mỗi câu được trả lời riêng, nên nhắc rõ tên mã trong câu hỏi.</p></div>`;
+  const chao = `<div class="tin ech"><p>Chào bạn. Ếch trả lời bằng số liệu của web: thị trường, cổ phiếu VN100, dòng tiền, tự doanh, khối ngoại, chứng quyền, ETF, phái sinh, vĩ mô, tin tức, và danh mục của chính bạn. Mỗi câu được trả lời riêng, nên nhắc rõ tên mã trong câu hỏi.</p></div>`;
+  $(".chat-chu", chat).hidden = !!(TK && TK.vai === "quan_tri"); // D150: Chủ không muốn câu miễn trừ
   const coGoiY = tt && !het && !c.dang && (!c.tin.length || (cuoi && cuoi.d && cuoi.d.ngoai_pham_vi));
   const goiY = coGoiY ? `<div class="chat-goi" role="group" aria-label="Câu hỏi gợi ý">${goiYChat().map((g) => `<button type="button" data-hoi="${esc(g)}">${esc(g)}</button>`).join("")}</div>` : "";
   chatThan.innerHTML = chao + c.tin.map(veTinChat).join("") + goiY;
@@ -1752,7 +1784,13 @@ function coO() { oHoi.style.height = "auto"; oHoi.style.height = `${Math.min(oHo
 oHoi.addEventListener("input", coO);
 // Enter gửi, Shift+Enter xuống dòng; đang gõ dấu tiếng Việt (bộ gõ đang ghép chữ) thì Enter không gửi
 oHoi.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); hoiEch(oHoi.value); } });
-chat.addEventListener("submit", (e) => { e.preventDefault(); hoiEch(oHoi.value); });
+chat.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.target.closest(".chat-gy-form");
+  if (f) { const i = +f.closest(".chat-gy").dataset.tin, m = S.chat.tin[i], chu = $("textarea", f).value.trim(); if (m && chu) { m.gy = { ...(m.gy || {}), chu }; guiGopY(i, { danh_gia: m.gy.dg || null, gop_y: chu }); } return; }
+  hoiEch(oHoi.value);
+});
+chatThan.addEventListener("input", (e) => { const o = e.target.closest(".chat-gy-form textarea"); if (!o) return; const m = S.chat.tin[+o.closest(".chat-gy").dataset.tin]; if (m) m.gy = { ...(m.gy || {}), chu: o.value }; });
 
 /* ---------- Tờ chi tiết: nở ra từ dòng được bấm, vuốt xuống để đóng ---------- */
 let dongGoc = null;
@@ -1796,6 +1834,7 @@ app.addEventListener("click", (e) => {
   const ly = e.target.closest(".ly-nut"); if (ly) { const t = document.getElementById(ly.getAttribute("aria-controls")), mo = ly.getAttribute("aria-expanded") !== "true"; ly.setAttribute("aria-expanded", mo); if (t) t.hidden = !mo; return; }
   if (e.target.closest("#nut-ech")) { moChat(); return; }
   if (e.target.closest("#chat-dong")) { dongChat(); return; }
+  const gyb = e.target.closest("[data-gy]"); if (gyb) { bamGopY(gyb); return; }
   const hoi = e.target.closest("[data-hoi]"); if (hoi) { hoiEch(hoi.dataset.hoi); return; }
   const cm = e.target.closest("[data-chat-ma]"); if (cm) { const ma = cm.dataset.chatMa; dongChat(() => moMa(ma, null)); return; }
   const nTK = e.target.closest("#nut-tk"); if (nTK) { moThucDonTK(nTK); return; }

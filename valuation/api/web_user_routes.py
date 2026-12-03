@@ -12,6 +12,7 @@ from __future__ import annotations
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -84,7 +85,7 @@ def khoa(user_id: UserId, admin: AdminUser, udb: UserDb) -> dict:
 
 @router.post("/api/tai-khoan/{user_id}/vai", dependencies=[Depends(same_origin)])
 def doi_vai(user_id: UserId, body: RoleBody, admin: AdminUser, udb: UserDb) -> dict:
-    """Đổi vai giữa Quản trị và Nhân viên."""
+    """Đổi vai giữa Quản trị, Nhân viên và Khách (D150)."""
     return _act(web_users.set_role, udb, admin, user_id, body.vai)
 
 
@@ -265,6 +266,43 @@ def hoi_ai(body: ChatBody, user: ApprovedUser, udb: UserDb) -> dict:
         return web_chat.ask(udb, user, body.cau_hoi)
     except web_chat.ChatError as exc:
         raise HTTPException(status_code=exc.status, detail=exc.detail) from exc
+
+
+class FeedbackBody(BaseModel):
+    id: str = Field(max_length=40)
+    danh_gia: str | None = Field(default=None, max_length=8)  # "len" (đúng) / "xuong" (chưa đúng)
+    gop_y: str | None = Field(default=None, max_length=2000)  # độ dài thật (500) kiểm ở web_chat.gop_y
+
+
+@router.post("/api/hoi-ai/gop-y", dependencies=[Depends(same_origin)])
+def hoi_ai_gop_y(body: FeedbackBody, user: ApprovedUser) -> dict:
+    """D150 việc E: 👍/👎 và góp ý cho một câu trả lời của chính mình; lưu tệp góp ý, không đổi lời dặn của Ếch."""
+    try:
+        return web_chat.gop_y(user, body.id, body.danh_gia, body.gop_y)
+    except web_chat.ChatError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.detail) from exc
+
+
+ExportToken = Annotated[str, Path(pattern="^[A-Za-z0-9_-]{8,40}$")]
+
+
+@router.get("/api/hoi-ai/xuat/{ma}")
+def hoi_ai_xuat(
+    ma: ExportToken,
+    user: ApprovedUser,
+    dinh_dang: Annotated[str, Query(pattern="^(csv|xlsx)$")] = "csv",
+) -> Response:
+    """D150: tải bảng đầy đủ Ếch vừa trả (CSV hoặc Excel, có giờ chốt số). Chỉ Quản trị và Nhân viên; mã tải chỉ
+    dùng được bởi chính người đã hỏi, hết hạn sau `web.chat.export_ttl_seconds`."""
+    try:
+        body, kind, name = web_chat.xuat_tep(user, ma, dinh_dang)
+    except web_chat.ChatError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.detail) from exc
+    return Response(
+        content=body,
+        media_type=kind,
+        headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"},
+    )
 
 
 # ---------- Sức khoẻ hệ thống (chỉ Quản trị, chỉ đọc — D140) ----------

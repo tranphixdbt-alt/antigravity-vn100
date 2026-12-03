@@ -1,4 +1,4 @@
-"""Tài khoản được duyệt và hai vai của web hợp nhất (lát 5a, mục 13 của docs/PLAN_WEB_HOP_NHAT.md).
+"""Tài khoản được duyệt và ba vai của web hợp nhất (lát 5a, mục 13 của docs/PLAN_WEB_HOP_NHAT.md).
 
 Mỗi người đăng nhập bằng tài khoản coin có một dòng `web_users`. Lần đầu thấy: `cho_duyet`, trừ khi email
 hoặc tên đăng nhập nằm trong `WEB_ADMIN_EMAILS` (Quản trị đầu tiên). Quản trị duyệt, khóa, đổi vai; mỗi
@@ -20,15 +20,17 @@ from valuation.db.web_user import (
     DA_DUYET,
     KHOA,
     VAI,
+    VAI_KHACH,
     VAI_NHAN_VIEN,
     VAI_QUAN_TRI,
     WebAudit,
+    WebMeta,
     WebUser,
     now_utc,
 )
 from valuation.services.web_auth import Identity
 
-TEN_VAI = {VAI_QUAN_TRI: "Quản trị", VAI_NHAN_VIEN: "Nhân viên"}
+TEN_VAI = {VAI_QUAN_TRI: "Quản trị", VAI_NHAN_VIEN: "Nhân viên", VAI_KHACH: "Khách"}
 TEN_TRANG_THAI = {CHO_DUYET: "Chờ duyệt", DA_DUYET: "Đã duyệt", KHOA: "Đã khóa"}
 _STATUS_ORDER = {CHO_DUYET: 0, DA_DUYET: 1, KHOA: 2}
 
@@ -97,7 +99,7 @@ def _create(db: Session, identity: Identity) -> WebUser:
         email=identity.email,
         username=identity.username,
         ten_hien_thi=identity.name,
-        vai=VAI_QUAN_TRI if first_admin else VAI_NHAN_VIEN,
+        vai=VAI_QUAN_TRI if first_admin else VAI_KHACH,  # D150: tài khoản mới là Khách; Chủ tự chọn ai lên Nhân viên
         trang_thai=DA_DUYET if first_admin else CHO_DUYET,
         tao_luc=now,
         duyet_luc=now if first_admin else None,
@@ -210,3 +212,35 @@ def set_role(db: Session, actor: WebUser, user_id: int, vai: str) -> dict[str, A
         _audit(db, actor.id, "doi_vai", target, truoc=truoc, sau=vai)
         db.commit()
     return to_dict(target)
+
+
+# ---------- D150: chuyển các tài khoản Nhân viên đang có sang Khách (Chủ chốt 03/12/2026, chạy MỘT lần) ----------
+MOC_CHUYEN_KHACH = "d150_chuyen_khach"
+
+
+def _local(value: str | None) -> str:
+    return (value or "").split("@", 1)[0].strip().lower()
+
+
+def move_staff_to_guest(db: Session, keep: set[str]) -> dict[str, int]:
+    """Mọi tài khoản vai Nhân viên → Khách, trừ tên đăng nhập / phần trước @ của email nằm trong `keep` (tài khoản đội
+    cần giữ quyền xuất tệp). Quản trị giữ nguyên. Mỗi tài khoản đổi ghi một dòng `web_audit` ("doi_vai", người làm = hệ
+    thống). Đánh dấu `web_meta` để chạy lại không hạ vai những người Chủ đã nâng lên Nhân viên sau đó.
+
+    Trả số lượng (không trả tên, email): {"da_chuyen", "giu_nhan_vien", "quan_tri", "da_chay_truoc"}.
+    """
+    keep = {k.strip().lower() for k in keep if k and k.strip()}
+    if db.get(WebMeta, MOC_CHUYEN_KHACH) is not None:
+        return {"da_chuyen": 0, "giu_nhan_vien": 0, "quan_tri": 0, "da_chay_truoc": 1}
+    moved = kept = 0
+    for u in db.query(WebUser).filter(WebUser.vai == VAI_NHAN_VIEN).all():
+        if (u.username or "").strip().lower() in keep or _local(u.email) in keep:
+            kept += 1
+            continue
+        u.vai = VAI_KHACH
+        _audit(db, None, "doi_vai", u, truoc=VAI_NHAN_VIEN, sau=VAI_KHACH, ly_do="D150 chuyển Nhân viên sang Khách")
+        moved += 1
+    admins = db.query(WebUser).filter(WebUser.vai == VAI_QUAN_TRI).count()
+    db.add(WebMeta(khoa=MOC_CHUYEN_KHACH, gia_tri=now_utc().isoformat(timespec="seconds")))
+    db.commit()
+    return {"da_chuyen": moved, "giu_nhan_vien": kept, "quan_tri": admins, "da_chay_truoc": 0}

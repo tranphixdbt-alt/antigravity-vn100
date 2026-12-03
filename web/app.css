@@ -559,6 +559,27 @@ td .nut-nho { min-height: 34px; }
 .chat-nguon summary { min-height: 32px; display: flex; align-items: center; font-size: 12.5px; font-weight: 600; color: var(--muc-2); cursor: pointer; }
 .chat-nguon .vb p, .chat-nguon .vb li { font-size: 12.5px; color: var(--muc-2); line-height: 1.5; }
 .chat-goi { display: flex; flex-wrap: wrap; gap: 8px; }
+/* D150: hỏi lại có lựa chọn, bảng ngắn, tải tệp, hỏi tiếp, góp ý */
+.tin.ech .chat-goi { margin-top: 10px; }
+.chat-tiep button { min-height: 36px; font-size: 13px; background: var(--mat); }
+.chat-bang { margin-top: 10px; }
+.chat-bang-dau { font-size: 12.5px; color: var(--muc-2); margin-bottom: 4px; }
+.chat-bang .cuon { overflow-x: auto; max-height: 320px; overflow-y: auto; border: 1px solid var(--ke); border-radius: 6px; background: var(--mat); }
+.chat-bang table { border-collapse: collapse; font-size: 12.5px; white-space: nowrap; }
+.chat-bang th, .chat-bang td { padding: 5px 8px; border-bottom: 1px solid var(--ke); text-align: right; }
+.chat-bang th { position: sticky; top: 0; background: var(--giay); font-weight: 600; color: var(--muc); }
+.chat-bang th:first-child, .chat-bang td:first-child { text-align: left; }
+.chat-tai { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.chat-tai a { display: inline-flex; align-items: center; min-height: 36px; text-decoration: none; }
+.chat-chan { margin-top: 6px; font-size: 12.5px; color: var(--muc-2); }
+.chat-gy { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--ke); }
+.nut-gy { min-width: 36px; min-height: 32px; padding: 2px 8px; border: 1px solid var(--ke); border-radius: 6px; background: var(--mat); font-size: 15px; line-height: 1; }
+.nut-gy.chu { font-size: 12.5px; color: var(--muc-2); }
+.nut-gy.chon { border-color: var(--nhan); background: var(--giay); }
+.chat-gy-ok { font-size: 12.5px; color: var(--muc-2); }
+.chat-gy-form { flex: 1 1 100%; display: flex; gap: 6px; align-items: flex-end; }
+.chat-gy-form textarea { flex: 1 1 auto; min-width: 0; resize: vertical; padding: 6px 8px; border: 1px solid var(--ke); border-radius: 6px; font: inherit; font-size: 16px; background: var(--mat); color: var(--muc); }
+.chat-gy .loi { flex: 1 1 100%; font-size: 12.5px; }
 .chat-goi button { min-height: 40px; padding: 8px 12px; border: 1px solid var(--ke); border-radius: 6px; background: var(--mat); font-size: 13.5px; line-height: 1.35; color: var(--muc); }
 .chat-goi button:hover { background: var(--giay); }
 .chat-o { flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px 6px; border-top: 1px solid var(--ke); }

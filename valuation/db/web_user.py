@@ -33,7 +33,9 @@ SCHEMA_VERSION = "3"  # 1: tài khoản + nhật ký (5a); 2: thêm web_orders (
 
 VAI_QUAN_TRI = "quan_tri"
 VAI_NHAN_VIEN = "nhan_vien"
-VAI = (VAI_QUAN_TRI, VAI_NHAN_VIEN)
+# D150 (Chủ chốt 03/12/2026): khách = xem mọi số liệu và hỏi Ếch như nhân viên, chỉ không xuất tệp; tài khoản mới duyệt là khách
+VAI_KHACH = "khach"
+VAI = (VAI_QUAN_TRI, VAI_NHAN_VIEN, VAI_KHACH)
 
 CHO_DUYET = "cho_duyet"
 DA_DUYET = "da_duyet"
@@ -59,7 +61,7 @@ class WebUser(UserBase):
     email: Mapped[str | None] = mapped_column(String(255))
     username: Mapped[str | None] = mapped_column(String(255))
     ten_hien_thi: Mapped[str | None] = mapped_column(String(255))
-    vai: Mapped[str] = mapped_column(String(16), default=VAI_NHAN_VIEN)
+    vai: Mapped[str] = mapped_column(String(16), default=VAI_KHACH)
     trang_thai: Mapped[str] = mapped_column(String(16), default=CHO_DUYET)
     tao_luc: Mapped[dt.datetime] = mapped_column(DateTime)
     duyet_luc: Mapped[dt.datetime | None] = mapped_column(DateTime)

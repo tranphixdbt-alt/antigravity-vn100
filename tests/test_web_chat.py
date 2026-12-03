@@ -368,7 +368,24 @@ def test_bo_cong_cu_web_khong_doi_bot_discord():
     # bot Discord vẫn chỉ có bộ công cụ cũ
     calls, notes = a.validate(plan, U, CFG)
     assert calls == [] and any("breadth" in n for n in notes)
+    # D150: valuate, ranking, macro của web dùng đúng hàm của trang (bot giữ bản cũ)
+    assert a.TOOLS["valuate"][0] is a.tool_valuate and t.WEB_TOOLS["valuate"][0] is t.tool_valuate_web
+    assert t.WEB_TOOLS["ranking"][0] is t.tool_ranking_web and t.WEB_TOOLS["macro"][0] is t.tool_macro_web
     assert set(t.WEB_TOOLS) - set(a.TOOLS) == {
+        "cw_now",
+        "cw_detail_now",
+        "etf_now",
+        "market_watch",
+        "live_now",
+        "sector_flow",
+        "ticker_flow",
+        "rights_calendar",
+        "dividends",
+        "financials",
+        "ai_report",
+        "glossary",
+        "money_flow",
+        "price_reason",
         "market_today",
         "breadth",
         "index_movers",
@@ -393,23 +410,32 @@ def env(tmp_path, monkeypatch):
 
 
 @pytest.fixture
-def ai(monkeypatch):
-    """Trợ lý giả: ghi lại câu hỏi và bộ công cụ nhận được; `state` đặt kết quả hoặc lỗi cho lần gọi kế tiếp."""
+def ai(monkeypatch, tmp_path):
+    """Quy trình trả lời giả (D150: web_chat.answer_question): ghi lại câu hỏi, vai, bộ công cụ; `state` đặt kết quả hoặc lỗi."""
     state: dict = {"goi": [], "loi": None, "kq": None}
 
-    def ask(text, tools=None, answer_system=None):
-        state["goi"].append({"text": text, "tools": tools, "system": answer_system})
+    def answer(text, vai, tools, universe=None, today=None):
+        state["goi"].append({"text": text, "vai": vai, "tools": tools})
         if state["loi"]:
             raise state["loi"]
         return state["kq"] or {
-            "answer": "VRE tăng nhẹ, FPT giảm.",
-            "sources": "**VRE** giá 24.250 · ⛔ chưa công bố FV",
+            "kieu": "tra_loi",
+            "loai": "tra_so",
+            "y": text,
+            "tra_loi": "VRE tăng nhẹ, FPT giảm.",
+            "khung": {"goi_y": ["a?", "b?"], "thieu_du_lieu": False},
             "calls": [("valuate", {"tickers": ["VRE"]})],
+            "results": [],
             "notes": [],
+            "xuat_bang": False,
+            "kiem_so": {"lech_lan_1": 0, "lech_cuoi": 0, "viet_lai": False, "bo_hoac_gan_co": 0},
+            "usage": {"goi": 2, "vao": 100, "ra": 20},
+            "giay": 1.0,
         }
 
-    monkeypatch.setattr(web_chat.assistant, "ask", ask)
+    monkeypatch.setattr(web_chat, "answer_question", answer)
     monkeypatch.setattr(web_chat.assistant, "vn100", lambda: U)
+    monkeypatch.setattr(web_chat, "log_dir", lambda: tmp_path / "hoi_ech")
     return state
 
 
@@ -431,7 +457,7 @@ def test_trang_thai_va_tra_loi_tru_mot_luot(env, ai):
     assert (
         s["con_lai"] == 20
         and s["gioi_han"] == 20
-        and len(s["goi_y"]) == 8
+        and len(s["goi_y"]) == 9
         and s["toi_da_ky_tu"] == 300
     )
     r = hoi(an)
@@ -442,25 +468,30 @@ def test_trang_thai_va_tra_loi_tru_mot_luot(env, ai):
         and d["con_lai"] == 19
         and d["ngoai_pham_vi"] is False
     )
-    assert d["ma"] == ["VRE", "FPT"] and d["cong_cu"] == ["valuate"]
-    assert "⛔" not in d["nguon"] and "chưa công bố FV" in d["nguon"]
-    assert (
-        ai["goi"][0]["tools"] is t.WEB_TOOLS
-        and ai["goi"][0]["system"] == web_chat.ANSWER_SYSTEM
-    )
+    assert d["ma"] == ["VRE", "FPT"] and d["cong_cu"] == ["valuate"] and d["goi_y"] == ["a?", "b?"]
+    # D150: bộ công cụ = WEB_TOOLS + 2 công cụ của chính người hỏi; vai đi theo tài khoản (mới duyệt = khách)
+    tools = ai["goi"][0]["tools"]
+    assert set(tools) == set(t.WEB_TOOLS) | {"my_portfolio", "my_levels"} and ai["goi"][0]["vai"] == "khach"
     ((_, viec, chi_tiet),) = dong_hoi(env)
     assert viec == "hoi_ai" and json.loads(chi_tiet) == {
         "cong_cu": ["valuate"],
         "do_dai": 27,
+        "loai": "tra_so",
+        "lech_lan_1": 0,
+        "lech_cuoi": 0,
     }
     assert "Thị trường" not in chi_tiet  # không lưu câu hỏi
 
 
 def test_cau_ngoai_pham_vi_va_loi_khong_tinh_luot(env, ai):
     an = vao(env, "t-an")
-    ai["kq"] = {"answer": "Chưa hỗ trợ", "sources": "", "calls": [], "notes": []}
+    ai["kq"] = {"kieu": "tu_choi", "loai": "tra_so", "y": "x", "ly_do": "câu về lập trình", "goi_y_gan": "Thị trường hôm nay thế nào?", "calls": [], "usage": {}, "giay": 1}
     d = hoi(an, "viết code cho tôi").json()
     assert d["ngoai_pham_vi"] is True and d["con_lai"] == 20
+    assert "câu về lập trình" in d["tra_loi"] and d["goi_y"][0] == "Thị trường hôm nay thế nào?"  # nói lý do + câu gần nhất
+    ai["kq"] = {"kieu": "hoi_lai", "loai": "tra_so", "y": "x", "hoi_lai": {"cau_hoi": "Mã nào?", "lua_chon": ["Giá FPT?", "Giá HPG?"]}, "calls": [], "usage": {}, "giay": 1}
+    d = hoi(an, "giá bao nhiêu").json()
+    assert d["hoi_lai"]["lua_chon"] == ["Giá FPT?", "Giá HPG?"] and d["con_lai"] == 20  # hỏi lại không tính lượt
     ai["kq"], ai["loi"] = None, RuntimeError("⚠️ Lỗi kết nối tới DeepSeek: khóa ...")
     r = hoi(an)
     assert (
@@ -468,13 +499,6 @@ def test_cau_ngoai_pham_vi_va_loi_khong_tinh_luot(env, ai):
         and "không bị tính" in r.json()["detail"]
         and "khóa" not in r.json()["detail"]
     )
-    ai["loi"], ai["kq"] = None, {
-        "answer": "⚠️ Lỗi khi gọi DeepSeek API",
-        "sources": "",
-        "calls": [("macro", {})],
-        "notes": [],
-    }
-    assert hoi(an).status_code == 502
     assert dong_hoi(env) == [] and an.get("/api/hoi-ai").json()["con_lai"] == 20
 
 

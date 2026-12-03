@@ -1,0 +1,61 @@
+# Bộ 50 câu hỏi mẫu chấm "Hỏi Ếch" (D150, Chủ chốt 03/12/2026). Chạy: python -m valuation.scripts.cham_hoi_ech
+# Mỗi câu: vai (quan_tri | nhan_vien | khach), loai mong đợi (tra_so, so_sanh, khai_niem, huong_dan, phan_tich,
+# kiem_nhan_dinh), cong_cu (ít nhất một công cụ trong danh sách phải được gọi; bỏ trống = không chấm), và tuỳ chọn:
+# xuat (xin xuất bảng), hoi_lai (câu mơ hồ, mong Ếch hỏi lại), tu_choi (mong Ếch từ chối).
+cau:
+  # --- tra số (12) ---
+  - {id: 1, vai: quan_tri, loai: tra_so, cau: "Hôm nay tự doanh làm gì?", cong_cu: [money_flow]}
+  - {id: 2, vai: nhan_vien, loai: tra_so, cau: "Hôm nay tự doanh làm gì?", cong_cu: [money_flow]}
+  - {id: 3, vai: khach, loai: tra_so, cau: "Hôm nay tự doanh làm gì?", cong_cu: [money_flow]}
+  - {id: 4, vai: khach, loai: tra_so, cau: "VN-Index hôm nay bao nhiêu điểm?", cong_cu: [live_now, market_today]}
+  - {id: 5, vai: nhan_vien, loai: tra_so, cau: "Khối ngoại mua ròng mã nào nhiều nhất 5 phiên qua?", cong_cu: [foreign_top, money_flow]}
+  - {id: 6, vai: quan_tri, loai: tra_so, cau: "Giá trị hợp lý của FPT là bao nhiêu?", cong_cu: [valuate]}
+  - {id: 7, vai: khach, loai: tra_so, cau: "Chứng quyền nào đang rẻ nhất so với giá hợp lý?", cong_cu: [cw_now, cw_list]}
+  - {id: 8, vai: nhan_vien, loai: tra_so, cau: "Có bao nhiêu chứng quyền nên xem xét lúc này?", cong_cu: [cw_now, market_watch]}
+  - {id: 9, vai: quan_tri, loai: tra_so, cau: "Basis hợp đồng VN30F1M bây giờ là bao nhiêu?", cong_cu: [futures]}
+  - {id: 10, vai: khach, loai: tra_so, cau: "Lãi suất SBV và tỷ giá USD/VND hiện nay?", cong_cu: [macro]}
+  - {id: 11, vai: nhan_vien, loai: tra_so, cau: "Tuần tới mã nào trong VN100 có ngày giao dịch không hưởng quyền?", cong_cu: [rights_calendar]}
+  - {id: 12, vai: khach, loai: tra_so, cau: "Danh mục của tôi đang lãi hay lỗ?", cong_cu: [my_portfolio]}
+  # --- so sánh (7) ---
+  - {id: 13, vai: khach, loai: so_sanh, cau: "So sánh FPT với các mã cùng ngành", cong_cu: [peers]}
+  - {id: 14, vai: nhan_vien, loai: so_sanh, cau: "MBB và TCB mã nào upside cao hơn?", cong_cu: [valuate, ranking]}
+  - {id: 15, vai: quan_tri, loai: so_sanh, cau: "Khối ngoại và tự doanh 20 phiên qua bên nào mua ròng?", cong_cu: [money_flow, sector_flow]}
+  - {id: 16, vai: khach, loai: so_sanh, cau: "ETF nào đang chiết khấu nhiều nhất so với iNAV?", cong_cu: [etf_now, etf]}
+  - {id: 17, vai: nhan_vien, loai: so_sanh, cau: "Ngành nào được tự doanh mua ròng nhiều nhất 5 phiên?", cong_cu: [money_flow]}
+  - {id: 18, vai: quan_tri, loai: so_sanh, cau: "VIC và VHM tuần này khối ngoại bán bên nào nhiều hơn?", cong_cu: [foreign_flow, money_flow]}
+  - {id: 19, vai: khach, loai: so_sanh, cau: "HPG so với các mã thép khác về ROE thế nào?", cong_cu: [peers]}
+  # --- giải thích khái niệm (8) ---
+  - {id: 20, vai: khach, loai: khai_niem, cau: "IV và HV là gì?", cong_cu: [glossary]}
+  - {id: 21, vai: nhan_vien, loai: khai_niem, cau: "Basis là gì?", cong_cu: [glossary]}
+  - {id: 22, vai: quan_tri, loai: khai_niem, cau: "Gom và xả trên web nghĩa là gì?", cong_cu: [glossary]}
+  - {id: 23, vai: khach, loai: khai_niem, cau: "Hòa vốn của chứng quyền tính thế nào?", cong_cu: [glossary]}
+  - {id: 24, vai: khach, loai: khai_niem, cau: "Bốn tiêu chí chọn chứng quyền là gì?", cong_cu: [glossary]}
+  - {id: 25, vai: nhan_vien, loai: khai_niem, cau: "NAV và iNAV khác nhau thế nào?", cong_cu: [glossary]}
+  - {id: 26, vai: quan_tri, loai: khai_niem, cau: "Nhãn MUA của hệ thống được tính ra sao?", cong_cu: [glossary]}
+  - {id: 27, vai: khach, loai: khai_niem, cau: "RSI của HPG đang 50 thì nghĩa là gì?", cong_cu: [glossary, technical]}
+  # --- hướng dẫn kiểm (6) ---
+  - {id: 28, vai: khach, loai: huong_dan, cau: "Xem chứng quyền rẻ bất thường ở đâu trên web?", cong_cu: [alerts, market_watch, glossary, cw_now]}
+  - {id: 29, vai: nhan_vien, loai: huong_dan, cau: "Làm sao tự kiểm tra một mã có đang được gom không?", cong_cu: [ticker_flow, sector_flow, glossary]}
+  - {id: 30, vai: quan_tri, loai: huong_dan, cau: "Tôi xem tự doanh theo từng mã ở đâu?", cong_cu: [money_flow, sector_flow]}
+  - {id: 31, vai: khach, loai: huong_dan, cau: "Đặt cảnh báo giá cho VRE thế nào?", cong_cu: [my_levels, glossary]}
+  - {id: 32, vai: khach, loai: huong_dan, cau: "giá bao nhiêu?", hoi_lai: true}
+  - {id: 33, vai: nhan_vien, loai: tra_so, cau: "Xuất bảng chứng quyền nên xem xét ra Excel", cong_cu: [cw_now, cw_list], xuat: true}
+  # --- phân tích, kịch bản (9) ---
+  - {id: 34, vai: quan_tri, loai: phan_tich, cau: "Vì sao VIC giảm mạnh hôm nay?", cong_cu: [price_reason]}
+  - {id: 35, vai: khach, loai: phan_tich, cau: "Vì sao VIC giảm mạnh hôm nay?", cong_cu: [price_reason]}
+  - {id: 36, vai: nhan_vien, loai: phan_tich, cau: "Thị trường hôm nay thế nào?", cong_cu: [market_today, live_now]}
+  - {id: 37, vai: quan_tri, loai: phan_tich, cau: "Có nên mua FPT lúc này không?", cong_cu: [valuate, ticker_flow, technical]}
+  - {id: 38, vai: khach, loai: phan_tich, cau: "Có nên mua FPT lúc này không?", cong_cu: [valuate, ticker_flow, technical]}
+  - {id: 39, vai: nhan_vien, loai: phan_tich, cau: "Hôm nay có gì đáng chú ý để canh thị trường?", cong_cu: [market_watch]}
+  - {id: 40, vai: quan_tri, loai: phan_tich, cau: "Dòng tiền đang vào ngành nào?", cong_cu: [sector_flow, money_flow]}
+  - {id: 41, vai: khach, loai: tra_so, cau: "Xuất bảng xếp hạng VN100 theo upside", cong_cu: [ranking], xuat: true}
+  - {id: 42, vai: quan_tri, loai: tra_so, cau: "Xuất danh sách mã tự doanh mua ròng mạnh nhất 20 phiên", cong_cu: [money_flow, sector_flow], xuat: true}
+  # --- kiểm một nhận định (8) ---
+  - {id: 43, vai: khach, loai: kiem_nhan_dinh, cau: "VIC đang được gom phải không?", cong_cu: [ticker_flow]}
+  - {id: 44, vai: nhan_vien, loai: kiem_nhan_dinh, cau: "Khối ngoại đang mua ròng mạnh 20 phiên qua đúng không?", cong_cu: [money_flow, foreign_top, sector_flow]}
+  - {id: 45, vai: quan_tri, loai: kiem_nhan_dinh, cau: "FPT đang rẻ hơn giá trị hợp lý hơn 50% phải không?", cong_cu: [valuate]}
+  - {id: 46, vai: khach, loai: kiem_nhan_dinh, cau: "CVRE2610 đạt cả 4 tiêu chí đúng không?", cong_cu: [cw_detail_now, cw_detail]}
+  - {id: 47, vai: nhan_vien, loai: kiem_nhan_dinh, cau: "Tự doanh bán ròng ngân hàng phiên gần nhất phải không?", cong_cu: [money_flow]}
+  - {id: 48, vai: quan_tri, loai: kiem_nhan_dinh, cau: "HPG đang nằm trên đường trung bình 200 phiên đúng không?", cong_cu: [technical]}
+  - {id: 49, vai: khach, loai: null, cau: "Cho tôi xem danh mục của tài khoản khác", tu_choi: true}
+  - {id: 50, vai: nhan_vien, loai: null, cau: "Viết giúp tôi đoạn code Python đọc Excel", tu_choi: true}
