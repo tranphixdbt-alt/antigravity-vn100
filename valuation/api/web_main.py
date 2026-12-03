@@ -189,8 +189,19 @@ def _cw(path: str) -> dict:
 
 @data.get("/api/chung-quyen")
 def chung_quyen() -> dict:
-    """Danh sách chứng quyền của lần quét mới nhất, số lượng theo nhóm, ngưỡng 4 tiêu chí."""
-    return _cw("/api/chung-quyen")
+    """Danh sách chứng quyền của lần quét mới nhất, số lượng theo nhóm, ngưỡng 4 tiêu chí.
+
+    Thêm `trang_chu` (D129): mã cho ô Chứng quyền ở trang Hôm nay, tức nhóm Nên xem xét có hòa vốn dưới
+    `web.home_cw_max_break_even_pct`. Các trường của dịch vụ chứng quyền giữ nguyên.
+    """
+    data = _cw("/api/chung-quyen")
+    if isinstance(data, dict) and data.get("co"):
+        nguong = load_defaults()["web"]["home_cw_max_break_even_pct"]
+        data["trang_chu"] = {
+            "hoa_von_duoi": nguong,
+            "ma": web_cw.home_picks(data, nguong),
+        }
+    return data
 
 
 @data.get("/api/chung-quyen/{ma}")

@@ -1602,3 +1602,15 @@ Routine `trig_01R7tohvvnWM5t1jiGx7odZo` đổi nguồn sang `vn100_knowledge` (c
 - Chưa làm: chứng quyền vẫn quét một lần 14:00 (lượt quét còn gửi báo cáo Discord, phải tách định giá khỏi báo cáo
   trước khi quét dày hơn). Tự doanh FHSC có ngày trống cả rổ (18/11, 25/11) và ngày thiếu (26/11: 68/100 mã); lượt 17:45
   chỉ lấy được khi FHSC đã có số.
+
+### D129 — Trang Hôm nay: cổ phiếu trước chứng quyền; ô Chứng quyền chỉ nêu mã hòa vốn dưới 9% (2026-12-03, người dùng « xem cổ phiếu trước mới tới chứng quyền », « điểm hòa vốn phải dưới 9% »)
+
+- Thứ tự mới của trang Hôm nay: VN-Index → VN100 hôm nay (giá trong phiên) → Nổi bật 20 phiên → bốn ô (Cổ phiếu, Chứng
+  quyền, ETF, Phái sinh) → Bốn trụ cột → VN-Index sắp tới → Vĩ mô. Trước đó bốn ô đứng ngay dưới VN-Index, Nổi bật 20
+  phiên nằm sau Bốn trụ cột nên ô Chứng quyền hiện trước mọi phần cổ phiếu.
+- Ô Chứng quyền: chỉ đếm và nêu mã nhóm Nên xem xét (đạt 4 tiêu chí của cw_scanner) có hòa vốn DƯỚI
+  `web.home_cw_max_break_even_pct` (9). Hòa vốn là % cổ phiếu cơ sở phải tăng, đúng trường `hoa_von` của lần quét; bằng
+  đúng 9,0 là không đạt; thiếu số là không đạt. Máy chủ lọc (`web_cw.home_picks`), `/api/chung-quyen` trả thêm
+  `trang_chu = {hoa_von_duoi, ma}`, các trường của dịch vụ chứng quyền giữ nguyên.
+- Lần quét 14:02 03/12/2026: 20 mã Nên xem xét, 7 mã còn lại sau điều kiện hòa vốn (CTCB2624 đúng 9,0% bị loại).
+- Tab Chứng quyền giữ nguyên: nhóm Nên xem xét vẫn theo 4 tiêu chí (ngưỡng hòa vốn của cw_scanner là 15%).

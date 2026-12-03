@@ -3,7 +3,8 @@
 Chứng quyền, ETF và hợp đồng tương lai do repo `cw_scanner` tính (file quét, Black-Scholes, NAV, basis)
 và trả qua `web_api.py` của nó. Ở đây KHÔNG tính gì: chỉ nhận đường dẫn nằm trong danh sách cho phép,
 gọi GET tới dịch vụ chạy trên cùng máy (`web.cw_base_url`) và trả nguyên JSON. Lỗi của dịch vụ được
-báo nguyên văn, không thay bằng số cũ.
+báo nguyên văn, không thay bằng số cũ. Ngoại lệ duy nhất là `home_picks`: chọn mã cho ô Chứng quyền ở
+trang Hôm nay (D129), chỉ lọc danh sách, không đổi số nào.
 """
 
 from __future__ import annotations
@@ -95,6 +96,26 @@ def fetch(path: str) -> Any:
     except httpx.HTTPError as exc:
         raise _unreachable(exc) from exc
     return _reply(response, _PASS_THROUGH)
+
+
+HOME_GROUP = "NÊN XEM XÉT"  # tên nhóm đạt cả 4 tiêu chí, đúng chữ cw_scanner trả về
+
+
+def home_picks(data: Any, max_break_even_pct: float) -> list[str]:
+    """Mã cho ô Chứng quyền ở trang Hôm nay (D129): nhóm Nên xem xét và hòa vốn dưới `max_break_even_pct`.
+
+    Hòa vốn là % cổ phiếu cơ sở phải tăng (trường `hoa_von` của lần quét, đã làm tròn 1 số lẻ như trên bảng).
+    So sánh nghiêm ngặt: đúng bằng ngưỡng là không đạt; thiếu hòa vốn cũng không đạt. Giữ thứ tự của lần quét.
+    """
+    rows = data.get("cw") if isinstance(data, dict) else None
+    return [
+        str(r["ma"])
+        for r in rows or []
+        if r.get("nhom") == HOME_GROUP
+        and isinstance(r.get("hoa_von"), (int, float))
+        and not isinstance(r.get("hoa_von"), bool)
+        and r["hoa_von"] < max_break_even_pct
+    ]
 
 
 def compute(path: str, body: dict[str, Any]) -> Any:

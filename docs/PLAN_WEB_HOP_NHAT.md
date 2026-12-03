@@ -706,6 +706,10 @@ xả, basis âm: đỏ). Trên điện thoại xếp 2×2, ẩn hàng mã để 
 và ETF" cũ của trang chủ bỏ đi vì số của nó nay nằm trong ô (mỗi chỉ số hiện một lần). Phái sinh nay nạp ngay lúc
 vào trang (dịch vụ chứng quyền nhớ giá 5 phút nên tối đa mỗi 5 phút gọi Vietcap một lần).
 
+Đổi ở D129 (03/12/2026): bốn ô nay đứng sau "VN100 hôm nay" và "Nổi bật 20 phiên" (người dùng muốn xem cổ phiếu trước
+chứng quyền). Ô Chứng quyền đếm và nêu mã Nên xem xét có hòa vốn dưới 9% (`web.home_cw_max_break_even_pct`), không còn
+là số đạt cả 4 tiêu chí; tab Chứng quyền giữ nguyên.
+
 ### Việc 5: liên hệ (đã làm) và việc 7: danh sách trong khung cuộn (đã làm)
 
 - **Liên hệ** (người dùng "Đồng ý" đề xuất): nút điện thoại trên thanh đầu mở thực đơn Zalo (nhắn 0942 037 820),

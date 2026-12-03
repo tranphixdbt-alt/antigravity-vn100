@@ -244,7 +244,9 @@ function veHomNay() {
   const viMo = v ? `<section class="khoi sau"><h3 class="le">Vĩ mô</h3><div class="le">${luuY([...vmCu, ...btCu])}</div><div class="vm le">${v.chi_so.map((r) => `<div><span>${esc(r.ten)}</span><b>${esc(r.gia_tri ?? "—")}</b><small>${r.thay_doi ? `${esc(r.thay_doi)} · ` : ""}${r.ngay ? ngay(r.ngay) : "chưa có dữ liệu"}</small></div>`).join("")}</div>${v.nhan_dinh.length ? `<div class="le">${lietKe(v.nhan_dinh)}</div>` : ""}<p class="ghi le">Nhận định suy ra từ số liệu trên theo quy tắc cố định; không phải khuyến nghị đầu tư.</p>
     ${mr(`Bản tin vĩ mô do AI tóm tắt${v.ban_tin_luc ? `, viết lúc ${esc(v.ban_tin_luc)}` : ""}`, `<div class="vb">${mdNho(boBieuTuong(v.ban_tin))}</div>`, false)}
     ${mrNap("Lịch cổ tức và quyền mua VN100 sắp tới", "/api/lich-quyen")}</section>` : "";
-  $("#pane-hom-nay").innerHTML = `${dai}<div class="pane-trong"><section class="bo4 le" id="bon-o" aria-label="Bốn loại tài sản"></section><section class="khoi" id="tt-noi-bat" hidden></section><section class="khoi"><h3 class="le">Bốn trụ cột</h3>${tru}</section>${sapToi}${noiBat}${viMo}
+  // D129 (người dùng 03/12/2026: "xem cổ phiếu trước mới tới chứng quyền"): VN100 hôm nay và Nổi bật 20 phiên đứng
+  // trước bốn ô, để ô Chứng quyền nằm sau phần cổ phiếu
+  $("#pane-hom-nay").innerHTML = `${dai}<div class="pane-trong"><section class="khoi" id="tt-noi-bat" hidden></section>${noiBat}<section class="bo4 le" id="bon-o" aria-label="Bốn loại tài sản"></section><section class="khoi"><h3 class="le">Bốn trụ cột</h3>${tru}</section>${sapToi}${viMo}
     <p class="chan le">Chấm điều kiện hiện tại theo quy tắc cố định; không dự báo giá, không phải khuyến nghị đầu tư. Hợp đồng tương lai xem ở tab Phái sinh.</p>${hangLH()}</div>`;
   veBonO(); veTrucTiep();
 }
@@ -831,10 +833,12 @@ function veBonO() {
       gom.slice(0, SO_THE_O).map((r) => `<button type="button" class="o-ma" data-ma="${esc(r.ma)}">${esc(r.ma)}</button>`).join("")));
   } else o.push(oCho(1, "Đang nạp dòng tiền…"));
   const c = S.cq;
-  if (c && c.co) {
-    const xx = c.cw.filter((x) => x.nhom === "NÊN XEM XÉT");
-    o.push(oTom(2, `<b class="${xx.length ? "re" : ""}">${so(xx.length)}</b> đạt cả 4 tiêu chí`, `trên ${so(c.tong)} mã${c.cu ? `, quét ${esc(boNgoac(c.lan_quet))}` : ""}`,
-      xx.slice(0, SO_THE_O).map((x) => `<button type="button" class="o-ma" data-cw="${esc(x.ma)}">${esc(x.ma)}</button>`).join("")));
+  if (c && c.co && c.trang_chu) {
+    // D129: ô ở trang chủ chỉ nêu mã Nên xem xét có hòa vốn dưới ngưỡng (máy chủ lọc, web.home_cw_max_break_even_pct);
+    // tab Chứng quyền vẫn giữ nhóm Nên xem xét theo 4 tiêu chí như cũ
+    const tc = c.trang_chu, xx = tc.ma;
+    o.push(oTom(2, `<b class="${xx.length ? "re" : ""}">${so(xx.length)}</b> nên xem xét`, `đạt 4 tiêu chí, hòa vốn dưới ${so(tc.hoa_von_duoi)}%, trên ${so(c.tong)} mã${c.cu ? `, quét ${esc(boNgoac(c.lan_quet))}` : ""}`,
+      xx.slice(0, SO_THE_O).map((ma) => `<button type="button" class="o-ma" data-cw="${esc(ma)}">${esc(ma)}</button>`).join("")));
   } else o.push(oCho(2, c ? "Chưa có lần quét nào" : "Đang nạp chứng quyền…"));
   const e = S.etf;
   if (e && e.co) {

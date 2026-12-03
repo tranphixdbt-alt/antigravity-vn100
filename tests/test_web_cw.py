@@ -67,10 +67,55 @@ def test_json_di_qua_nguyen_ven(service, client):
     r = client.get("/api/chung-quyen")
     assert r.status_code == 200
     # ca kiểm tay: 1140 / 1397 − 1 = −18,4% đúng số file quét; cầu nối không được làm tròn hay đổi số
-    assert r.json() == {"co": True, "tong": 1, "cw": [CW_ROW]}
+    body = r.json()
+    trang_chu = body.pop(
+        "trang_chu"
+    )  # phần thêm cho ô trang Hôm nay (D129), xem test riêng bên dưới
+    assert body == {"co": True, "tong": 1, "cw": [CW_ROW]}
+    assert trang_chu["ma"] == []  # CW_ROW không có nhóm nên không lên ô trang chủ
     assert round((1140 / 1397 - 1) * 100, 1) == r.json()["cw"][0]["dat_re"]
     assert client.get("/api/chung-quyen/CVRE2609").json()["cw"] == CW_ROW
     assert service == ["/api/chung-quyen", "/api/chung-quyen/CVRE2609"]
+
+
+# D129: năm dòng đầu chép từ lần quét 14:02 03/12/2026 (btinvest.vn/api/chung-quyen); ba dòng CTEST là dòng giả
+# để kiểm nhóm khác, thiếu hòa vốn và hòa vốn âm
+QUET_0312 = [
+    {"ma": "CVRE2610", "nhom": "NÊN XEM XÉT", "hoa_von": 12.5},
+    {"ma": "CVRE2609", "nhom": "NÊN XEM XÉT", "hoa_von": 5.2},
+    {"ma": "CTCB2624", "nhom": "NÊN XEM XÉT", "hoa_von": 9.0},
+    {"ma": "CMWG2627", "nhom": "NÊN XEM XÉT", "hoa_von": 8.7},
+    {"ma": "CHDB2615", "nhom": "NÊN XEM XÉT", "hoa_von": 4.2},
+    {"ma": "CTEST001", "nhom": "THEO DÕI", "hoa_von": 3.0},
+    {"ma": "CTEST002", "nhom": "NÊN XEM XÉT", "hoa_von": None},
+    {"ma": "CTEST003", "nhom": "NÊN XEM XÉT", "hoa_von": -1.5},
+]
+# tính tay với ngưỡng 9: 12,5 loại; 5,2 lấy; 9,0 bằng ngưỡng nên loại ("dưới 9%"); 8,7 lấy; 4,2 lấy;
+# Theo dõi loại dù hòa vốn 3,0; thiếu hòa vốn loại; −1,5 (cổ phiếu đã cao hơn điểm hòa vốn) lấy; giữ thứ tự quét
+CHON_0312 = ["CVRE2609", "CMWG2627", "CHDB2615", "CTEST003"]
+
+
+def test_o_trang_chu_chi_lay_nen_xem_xet_hoa_von_duoi_nguong():
+    assert web_cw.home_picks({"cw": QUET_0312}, 9) == CHON_0312
+    assert web_cw.home_picks({"co": False}, 9) == []
+    assert web_cw.home_picks(None, 9) == []
+    assert load_defaults()["web"]["home_cw_max_break_even_pct"] == 9
+
+
+def test_api_chung_quyen_kem_o_trang_chu_va_giu_nguyen_so(monkeypatch, client):
+    monkeypatch.setattr(
+        web_cw,
+        "fetch",
+        lambda path: {"co": True, "tong": 8, "cw": [dict(r) for r in QUET_0312]},
+    )
+    body = client.get("/api/chung-quyen").json()
+    assert body["trang_chu"] == {"hoa_von_duoi": 9, "ma": CHON_0312}
+    assert (
+        body["cw"] == QUET_0312 and body["tong"] == 8
+    )  # tab Chứng quyền vẫn nhận đủ danh sách
+    # chưa có lần quét nào: không có gì để lọc
+    monkeypatch.setattr(web_cw, "fetch", lambda path: {"co": False})
+    assert "trang_chu" not in client.get("/api/chung-quyen").json()
 
 
 def test_trang_cu_theo_tung_loai(service, client):
