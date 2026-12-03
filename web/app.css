@@ -654,3 +654,5 @@ td.re { color: var(--tang); } td.dat { color: var(--giam); }
 /* tờ chứng quyền: nhãn "lúc quét" cạnh kết luận (03/12/2026) */
 .luc-quet { display: block; font-size: 13px; font-weight: 500; color: var(--muc-3); margin-top: 2px; }
 .tim input { text-overflow: ellipsis; }
+.luc-quet.truc-tiep { color: var(--re, #13865a); }
+.nho-quet { color: var(--muc-3); font-size: 13px; }

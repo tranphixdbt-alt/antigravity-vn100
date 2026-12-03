@@ -780,36 +780,71 @@ function veCQ() {
     <p class="chan le">Bấm tiêu đề cột để xếp, bấm lần nữa để đảo chiều; bấm một dòng để xem chi tiết. Định giá bằng Black-Scholes, sàng lọc theo mô hình, không phải khuyến nghị đầu tư.</p></div>`;
   veDsCQ(); veCBCQ();
 }
-const khoiTrangCu = (phu) => `<section class="khoi sau"><h3 class="le">Số bây giờ — định giá lại lúc mở<small>${phu}</small></h3><div id="cho-cu" class="dang-ve le">Đang tải giá trực tiếp và biểu đồ…</div></section>`;
-function veCW(d) {
-  demMr = 0;
-  const c = d.cw, gt = (S.cq && S.cq.giai_thich) || {}, coCP = S.ds.some((r) => r.ma === c.cs && r.co_dong_tien), khac = d.cung_cs.filter((x) => x.ma !== c.ma);
+const khoiTrangCu = (phu) => `<section class="khoi sau"><h3 class="le">Phân tích chi tiết<small>${phu}</small></h3><div id="cho-cu" class="dang-ve le">Đang tải giá trực tiếp và biểu đồ…</div></section>`;
+// Tờ chứng quyền (D143, Chủ 03/12/2026: "2 số khác nhau làm mất lòng tin"): phần trên (kết luận, giá mua, giá hợp lý,
+// 4 tiêu chí, số chính) lấy TRỌN từ /bay-gio = định giá lại cả dòng theo bảng giá lúc gọi, tự làm mới 15 giây/lần trong giờ
+// giao dịch khi tờ đang mở. Số lúc quét chỉ còn 1 dòng nhỏ để so. Không lấy được giá trực tiếp thì dùng số lúc quét và ghi rõ.
+const gioVNcw = () => { const t = new Date(Date.now() + 7 * 3600e3); return { thu: t.getUTCDay(), phut: t.getUTCHours() * 60 + t.getUTCMinutes() }; };
+const trongPhienCW = () => { const g = gioVNcw(); return g.thu >= 1 && g.thu <= 5 && g.phut >= 540 && g.phut <= 900; };
+const gioPhutCW = (iso) => (iso ? iso.slice(11, 19) : "");
+function veCWTren(d, L) {
+  const tt = !!(L && L.truc_tiep), c = tt ? L.cw : d.cw, tc = tt ? L.tieu_chi : d.tieu_chi, q = tt ? L.quet : null;
+  const gt = (S.cq && S.cq.giai_thich) || {};
   const o = (ten, giaTri, khoa) => `<div><span>${ten}${ct(gt[khoa])}</span><b>${giaTri}</b></div>`;
-  return dauTo(c.ma, `Chứng quyền mua ${c.cs} · ${c.tcph}`, `<span class="muc ${LOP_NHOM[c.nhom] || "bq"}">${esc(tenNhom(c.nhom))}</span>`) + `<div class="to-than">
-    <div class="kl le"><h2>${esc(tenNhom(c.nhom))}${thieu(c.dat_re) ? "" : `: ${esc(c.chu_dat_re.toLowerCase())} so với giá hợp lý`} <small class="luc-quet">lúc quét ${esc(d.lan_quet)}</small></h2>
+  const nhan = tt ? `trực tiếp · ${esc(L.nguon || "")} lúc ${esc(gioPhutCW(L.luc))}${trongPhienCW() ? ", tự cập nhật 15 giây/lần" : ""}`
+    : `lúc quét ${esc(d.lan_quet)}${L && L.loi ? " · chưa lấy được giá trực tiếp" : ""}`;
+  return `<div class="kl le"><h2>${esc(tenNhom(c.nhom))}${thieu(c.dat_re) ? "" : `: ${esc(c.chu_dat_re.toLowerCase())} so với giá hợp lý`} <small class="luc-quet${tt ? " truc-tiep" : ""}">${nhan}</small></h2>
       <div class="kl-thuoc">${thieu(c.dat_re) ? "" : thuoc(c.dat_re, BIEN_THUOC.cw)}<div class="kl-hai"><div>Giá mua${ct(gt["Giá mua"])}<b>${so(c.gia_mua)} đ</b></div><div>Giá hợp lý (Black-Scholes)<b>${so(c.hop_ly)} đ</b></div></div></div>
-      <p class="kl-gio"><b>Số lúc quét ${esc(d.lan_quet)}</b> (phần này giữ nguyên theo lần quét; giá và định giá trực tiếp xem ở mục “Số bây giờ” ngay dưới). Còn ${so(c.con_ngay)} ngày tới đáo hạn ${ngay(d.ngay_dao_han)}${c.gd_cuoi ? `, bán được đến hết ngày ${ngay(c.gd_cuoi)}` : ""}.</p>
+      <p class="kl-gio">${tt ? `Mọi số trên phần này cùng một mốc giờ. <span class="nho-quet">Lúc quét ${esc(q.lan_quet)}: ${esc(tenNhom(q.nhom))}, giá mua ${so(q.gia_mua)} đ, ${esc(q.chu_dat_re.toLowerCase())} (chỉ để so).</span>`
+        : `<b>Số lúc quét ${esc(d.lan_quet)}</b>${L && L.loi ? ` (chưa lấy được giá trực tiếp: ${esc(L.loi)})` : ""}.`} Còn ${so(c.con_ngay)} ngày tới đáo hạn ${ngay(d.ngay_dao_han)}${c.gd_cuoi ? `, bán được đến hết ngày ${ngay(c.gd_cuoi)}` : ""}.</p>
       ${c.canh_bao ? luuY([`${c.canh_bao}.`]) : ""}</div>
-    ${khoiTrangCu(`định giá lại, nến 1 giờ, 4 giờ, ngày, IV theo thời gian, mức theo kịp ${esc(c.cs)}`)}
-    <section class="khoi"><h3 class="le">Bốn tiêu chí lúc quét</h3><ul class="phieu le">${d.tieu_chi.map((t) => `<li>${t.dat ? `<i class="pg re">✓</i>` : `<i class="pg dat">✗</i>`}<div><b>${esc(t.noi_dung)}</b><span>${esc(t.yeu_cau)}</span></div></li>`).join("")}</ul>
-      <div class="ghi le"><p>Kết luận của lần quét: ${esc(c.ly_do)}.</p></div></section>
-    <section class="khoi"><h3 class="le">Số chính lúc quét</h3>
+    <section class="khoi"><h3 class="le">Bốn tiêu chí${tt ? "" : " lúc quét"}</h3><ul class="phieu le">${tc.map((t) => `<li>${t.dat ? `<i class="pg re">✓</i>` : `<i class="pg dat">✗</i>`}<div><b>${esc(t.noi_dung)}</b><span>${esc(t.yeu_cau)}</span></div></li>`).join("")}</ul>
+      <div class="ghi le"><p>Kết luận${tt ? "" : " của lần quét"}: ${esc(c.ly_do)}.</p></div></section>
+    <section class="khoi"><h3 class="le">Số chính${tt ? "" : " lúc quét"}</h3>
       <div class="so-3 le">${o("Hòa vốn khi cổ phiếu tăng", pt(c.hoa_von), "CS cần tăng để hòa vốn")}${o("Đòn bẩy", `${so(c.don_bay, 1)}x`, "Đòn bẩy")}${o("Delta", so(c.delta, 2), "Delta")}</div>
       <div class="so-3 le">${o("IV", thieu(c.iv) ? "—" : `${so(c.iv, 1)}%`, "IV")}${o("Biến động 1 năm (HV)", `${so(c.hv, 1)}%`, "")}${o("IV − HV", thieu(c.iv_hv) ? "—" : dau(c.iv_hv, 1), "IV − HV")}</div>
       <div class="so-3 le">${o(`Giá ${esc(c.cs)}`, so(c.gia_cs), "")}${o("Giá thực hiện", so(c.gia_th), "")}${o("Tỷ lệ chuyển đổi", `${so(c.ty_le, 4).replace(/,?0+$/, "")} : 1`, "")}</div>
-      <div class="so-3 le">${o("KL khớp", so(c.kl), "")}${o("Đang chào bán", so(c.kl_chao_ban), "")}${o("Lệch 20 phiên", c.moc_lech === d.ngay ? "chưa đủ lịch sử" : pt(c.lech_20), "Lệch 20 phiên")}</div>
-      ${c.ghi_chu_iv ? `<div class="ghi le"><p>Không giải được IV: ${esc(c.ghi_chu_iv)}.</p></div>` : ""}</section>
-    <section class="khoi sau"><h3 class="le">Liên quan</h3>${coCP ? `<div class="the-ma le"><button type="button" class="o-ma" data-ma="${esc(c.cs)}">Xem cổ phiếu ${esc(c.cs)}</button></div>` : ""}
-      <div class="ghi le"><p>${so(khac.length)} chứng quyền khác của ${esc(c.cs)} nằm trong bảng cuối phần phân tích ở trên; bấm một dòng để mở.</p></div></section>
+      <div class="so-3 le">${o("KL khớp", so(c.kl), "")}${o("Đang chào bán", so(c.kl_chao_ban), "")}${o("Lệch 20 phiên", tt ? "xem mục dưới" : c.moc_lech === d.ngay ? "chưa đủ lịch sử" : pt(c.lech_20), "Lệch 20 phiên")}</div>
+      ${c.ghi_chu_iv ? `<div class="ghi le"><p>Không giải được IV: ${esc(c.ghi_chu_iv)}.</p></div>` : ""}</section>`;
+}
+function veCW(d, L) {
+  demMr = 0;
+  const tt = !!(L && L.truc_tiep), c = tt ? L.cw : d.cw, coCP = S.ds.some((r) => r.ma === d.cw.cs && r.co_dong_tien), khac = d.cung_cs.filter((x) => x.ma !== d.cw.ma);
+  return dauTo(d.cw.ma, `Chứng quyền mua ${d.cw.cs} · ${d.cw.tcph}`, `<span class="muc ${LOP_NHOM[c.nhom] || "bq"}" id="cw-huy-hieu">${esc(tenNhom(c.nhom))}</span>`) + `<div class="to-than">
+    <div id="cw-tren">${veCWTren(d, L)}</div>
+    ${khoiTrangCu(`biểu đồ nến 1 giờ, 4 giờ, ngày, IV theo thời gian, mức theo kịp ${esc(d.cw.cs)}, lệch 20 phiên theo giá lúc mở`)}
+    <section class="khoi sau"><h3 class="le">Liên quan</h3>${coCP ? `<div class="the-ma le"><button type="button" class="o-ma" data-ma="${esc(d.cw.cs)}">Xem cổ phiếu ${esc(d.cw.cs)}</button></div>` : ""}
+      <div class="ghi le"><p>${so(khac.length)} chứng quyền khác của ${esc(d.cw.cs)} nằm trong bảng cuối phần phân tích ở trên; bấm một dòng để mở.</p></div></section>
     <p class="chan le">Sàng lọc theo mô hình Black-Scholes, không phải khuyến nghị đầu tư. Bốn tiêu chí chưa tính phí giao dịch và thuế.</p></div>`;
 }
+let henCW = null;
+async function lamMoiCW(ma, d, lanDau) {
+  let L = null;
+  try { L = await api(`/api/chung-quyen/${encodeURIComponent(ma)}/bay-gio`); } catch (e) { L = { truc_tiep: false, loi: e.message }; }
+  if (S.ma !== ma || S.loai !== "cw") return;
+  const tren = $("#cw-tren", to); if (!tren) return;
+  const cu = S.cwTT;
+  tren.innerHTML = veCWTren(d, L);
+  const hh = $("#cw-huy-hieu", to), c = L && L.truc_tiep ? L.cw : d.cw;
+  if (hh) { hh.className = `muc ${LOP_NHOM[c.nhom] || "bq"}`; hh.textContent = tenNhom(c.nhom); }
+  S.cwTT = L;
+  // giá đổi so với lúc phần biểu đồ bên dưới được tính → tính lại phần dưới (tối đa 1 lần/phút) để hai phần không lệch nhau
+  if (!lanDau && L && L.truc_tiep && cu && cu.truc_tiep && (cu.cw.gia_mua !== L.cw.gia_mua || cu.cw.gia_cs !== L.cw.gia_cs)
+      && Date.now() - (S.cwNapDuoi || 0) >= 60000) { S.cwNapDuoi = Date.now(); napTrangCu(); }
+}
 async function moCW(ma, tu) {
-  S.ma = ma; S.loai = "cw"; S.trangCu = null;
+  S.ma = ma; S.loai = "cw"; S.trangCu = null; S.cwTT = null; clearInterval(henCW);
   moTo(`${dauTo(ma, "Chứng quyền", "")}<div class="to-than"><div class="dang-ve">Đang nạp ${esc(ma)}…</div></div>`, tu);
   try {
-    const d = await api(`/api/chung-quyen/${encodeURIComponent(ma)}`);
+    const [d, L] = await Promise.all([api(`/api/chung-quyen/${encodeURIComponent(ma)}`),
+      api(`/api/chung-quyen/${encodeURIComponent(ma)}/bay-gio`).catch((e) => ({ truc_tiep: false, loi: e.message }))]);
     if (S.ma !== ma) return;
-    $(".to-trong", to).innerHTML = veCW(d); to.scrollTop = 0; napTrangCu();
+    S.cwTT = L;
+    $(".to-trong", to).innerHTML = veCW(d, L); to.scrollTop = 0; S.cwNapDuoi = Date.now(); napTrangCu();
+    henCW = setInterval(() => {
+      if (S.ma !== ma || S.loai !== "cw") { clearInterval(henCW); return; }
+      if (document.visibilityState === "visible" && trongPhienCW()) lamMoiCW(ma, d, false);
+    }, 15000);
   } catch (e) { if (S.ma === ma) $(".to-than", to).innerHTML = `<p class="loi le">Không nạp được ${esc(ma)}. ${esc(e.message)}</p>`; }
 }
 

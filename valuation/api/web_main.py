@@ -249,6 +249,12 @@ def chung_quyen_mot_ma(ma: CwCode) -> dict:
     return _cw(f"/api/chung-quyen/{ma}")
 
 
+@data.get("/api/chung-quyen/{ma}/bay-gio")
+def chung_quyen_bay_gio(ma: CwCode) -> dict:
+    """Số TRỰC TIẾP của một chứng quyền (kết luận, giá, 4 tiêu chí cùng một mốc giờ), kèm số lúc quét để so (D143)."""
+    return _cw(f"/api/chung-quyen/{ma}/bay-gio")
+
+
 @data.get("/api/chung-quyen/{ma}/trang-cu")
 def chung_quyen_trang_cu(ma: CwCode) -> dict:
     """Trang phân tích cũ của một chứng quyền (giá trực tiếp, nến, IV), HTML để nhúng."""
