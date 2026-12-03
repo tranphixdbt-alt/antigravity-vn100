@@ -182,3 +182,64 @@ def test_profile_attached_to_price_series_only_when_on() -> None:
         v, [], "gom", titles=_LAYER_TITLE, helps={}, order=LAYERS, profile=vp
     )
     assert on["panes"][0]["series"][0]["vp"]["width"] == 0.3
+
+
+# ---------- D149: chạm vào tầng Khối ngoại/Tự doanh → KL mua, bán và % KL phiên ----------
+def _mwg_flow() -> pd.DataFrame:
+    # MWG (flow_daily, Vietcap, gọi thật 03/12/2026):
+    # 01/12: khớp 2.445.249, thỏa thuận 3.025.700; TD mua khớp 693.200, bán khớp 1.425.200, mua thỏa thuận 1.800.000
+    # 02/12: khớp 1.930.367, thỏa thuận 3.114.000; TD mua khớp 569.200, bán khớp 1.148.300, không thỏa thuận
+    h = _history()
+    h["vol_match"] = [1000.0, 2_445_249.0, 1_930_367.0]
+    h["vol_deal"] = [0.0, 3_025_700.0, 3_114_000.0]
+    h["p_buy_match_vol"] = [np.nan, 693_200.0, 569_200.0]
+    h["p_sell_match_vol"] = [np.nan, 1_425_200.0, 1_148_300.0]
+    h["p_buy_deal_vol"] = [np.nan, 1_800_000.0, 0.0]
+    h["p_sell_deal_vol"] = [np.nan, 0.0, 0.0]
+    return h
+
+
+def test_flow_tip_hand_calculated() -> None:
+    h = _mwg_flow()
+    d1, d2 = h.loc["2026-10-29"], h.loc["2026-10-30"]
+    # 569.200 / 1.930.367 = 29,5% → 29%; 1.148.300 / 1.930.367 = 59,5% → 59%; ròng 569.200 − 1.148.300 = −579.100
+    assert lw_chart.flow_tip(d2, "p", False) == (
+        "Khớp lệnh: mua 569.200 cp (29% KL khớp) · bán 1.148.300 cp (59%) · ròng -579.100 cp"
+    )
+    # 693.200 / 2.445.249 = 28,3%; 1.425.200 / 2.445.249 = 58,3%; thỏa thuận 1.800.000 / 3.025.700 = 59,5%
+    assert lw_chart.flow_tip(d1, "p", False) == (
+        "Khớp lệnh: mua 693.200 cp (28% KL khớp) · bán 1.425.200 cp (58%) · ròng -732.000 cp"
+        " · thỏa thuận: mua 1.800.000 cp (59% KL thỏa thuận)"
+    )
+    # Gồm: mua 693.200 + 1.800.000 = 2.493.200 / (2.445.249 + 3.025.700 = 5.470.949) = 45,6%; bán 26,1%
+    assert lw_chart.flow_tip(d1, "p", True) == (
+        "Cả phiên (khớp + thỏa thuận): mua 2.493.200 cp (46% KL phiên) · bán 1.425.200 cp (26%)"
+        " · ròng +1.068.000 cp"
+    )
+    # phiên không có số tách (đường A) hoặc không có cột khối ngoại → không ghi
+    assert lw_chart.flow_tip(h.loc["2026-10-28"], "p", False) is None
+    assert lw_chart.flow_tip(d1, "f", False) is None
+    # thỏa thuận cả hai phía (NN↔NN): % ghi từng phía, chữ "KL thỏa thuận" một lần ở cuối
+    d1 = d1.copy()
+    d1["p_sell_deal_vol"] = 1_800_000.0
+    assert lw_chart.flow_tip(d1, "p", False).endswith(
+        " · thỏa thuận: mua 1.800.000 cp (59%), bán 1.800.000 cp (59% KL thỏa thuận)"
+    )
+
+
+def test_flow_tips_attached_to_net_series() -> None:
+    v = chart_slice(_mwg_flow(), 3)
+    for mode in ("loai", "gom"):
+        p = lw_chart.build_payload(v, ["Tự doanh"], mode, titles=_LAYER_TITLE, helps={}, order=LAYERS)
+        net = next(s for s in p["panes"][1]["series"] if s["options"]["title"] == "Ròng/ngày")
+        assert sorted(net["tips"]) == ["2026-10-29", "2026-10-30"]
+        assert net["tips"]["2026-10-29"] == lw_chart.flow_tip(v.loc["2026-10-29"], "p", mode == "gom")
+    q = lw_chart.build_payload(v, ["Khối ngoại"], "loai", titles=_LAYER_TITLE, helps={}, order=LAYERS)
+    assert all("tips" not in s for s in q["panes"][1]["series"])
+
+
+def test_html_touch_scrolls_page_and_has_reset_button() -> None:
+    html = lw_chart.render_html(_payload(["Tự doanh"]), dark=True)
+    assert "handleScroll: {vertTouchDrag: false}" in html and "touch-action:pan-y" in html
+    assert "home.textContent = 'Ban đầu'" in html and "fitContent" in html
+    assert "__TIPBG__" not in html and "__GRID__" not in html and "rgba(19,23,34,0.88)" in html

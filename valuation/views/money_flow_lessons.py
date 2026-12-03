@@ -200,9 +200,12 @@ CHART_HELP = {
     "Phần tím chồng lên trên là khối lượng thỏa thuận (không làm đổi giá đóng cửa).",
     "Khối ngoại": "Cột: khối ngoại mua − bán khớp lệnh trong phiên (tỷ đồng), xanh = mua ròng, đỏ = bán ròng. "
     "Đường (trục phải): cộng dồn từ đầu khung — đi lên = ngoại đang gom, đi xuống = đang xả. "
-    "Chế độ Gồm cộng cả thỏa thuận (tím).",
+    "Chế độ Gồm cộng cả thỏa thuận (tím). "
+    "Chạm (rê) vào một phiên: dòng dưới ghi số cổ phiếu ngoại mua, bán khớp lệnh và bằng bao nhiêu % KL khớp phiên đó.",
     "Tự doanh": "Cột: tự doanh CTCK mua − bán trong phiên (tỷ đồng). Đường (trục phải): cộng dồn từ đầu khung. "
-    "Chỉ là phiếu phụ: tự doanh có thể mua/bán để phòng hộ chứng quyền/ETF, không hẳn là quan điểm.",
+    "Chỉ là phiếu phụ: tự doanh có thể mua/bán để phòng hộ chứng quyền/ETF, không hẳn là quan điểm. "
+    "Chạm (rê) vào một phiên: dòng dưới ghi số cổ phiếu tự doanh mua, bán khớp lệnh và bằng bao nhiêu % KL khớp "
+    "phiên đó, kèm phần thỏa thuận nếu có. Chế độ Gồm: cả phiên, % trên KL khớp + thỏa thuận.",
     "Ai gom/xả": "Đường (trục phải): mua ròng cộng dồn từ đầu khung (tỷ) của khối ngoại, tự doanh và trong nước. "
     "Trong nước là số suy ra = −(ngoại + tự doanh), vì mỗi cổ phiếu mua vào có người bán ra. "
     "Đường đi lên = nhóm đó đang gom, đi xuống = đang xả. "

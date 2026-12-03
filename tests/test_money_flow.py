@@ -1017,3 +1017,19 @@ def test_canh_bao_don_1_phien_tinh_tay():
     assert concentration_badge(w.assign(f=[float("nan")] * 4), CFG) is None
     # Số quá nhỏ (phiên lớn nhất 0,04 tỷ → hiển thị 0,0 tỷ) → không cảnh báo dù chiếm 80%.
     assert concentration_badge(w.assign(f=[40e6, 5e6, 3e6, 2e6]), CFG) is None
+
+
+def test_ticker_history_keeps_side_volumes_exact_only():
+    # D149: KL mua/bán từng phía cho chú thích biểu đồ; khung exact thiếu cột → NaN (không thành 0)
+    from valuation.analysis.money_flow import ticker_history
+
+    df, ex = _mch()
+    ex["prop_buy_match_vol"], ex["prop_sell_match_vol"] = 120_000.0, 80_000.0
+    ex["fr_buy_match_vol"], ex["fr_sell_match_vol"] = 300_000.0, 100_000.0
+    h = ticker_history(df, ex, None, CFG, NOW)
+    d = h.iloc[-1]
+    assert (d["p_buy_match_vol"], d["p_sell_match_vol"]) == (120_000.0, 80_000.0)
+    assert (d["f_buy_match_vol"], d["f_sell_match_vol"]) == (300_000.0, 100_000.0)
+    assert d["f_buy_deal_vol"] == 0.0 and math.isnan(d["p_buy_deal_vol"])
+    h0 = ticker_history(df, None, None, CFG, NOW)
+    assert h0["p_buy_match_vol"].isna().all() and h0["f_sell_deal_vol"].isna().all()

@@ -328,7 +328,10 @@ body { margin: 0; }
 #goi-y span { font-size: 13px; color: var(--muc-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #goi-y button:disabled { cursor: default; opacity: .55; }
 .goi-trong { padding: 12px; font-size: 13.5px; color: var(--muc-2); }
-.khung-bd { width: 100%; border: 0; display: block; background: var(--mat); }
+.khung-bd { width: 100%; border: 0; display: block; background: var(--mat); touch-action: pan-y; }
+/* D149: chạm đúp không phóng to trang (điện thoại phóng to xong bị biểu đồ chiếm hết màn hình, không thu lại được).
+   Chụm hai ngón ngoài biểu đồ vẫn phóng to được; trên biểu đồ, chụm là phóng biểu đồ. */
+html { touch-action: manipulation; }
 .dang-ve { min-height: 220px; display: grid; place-items: center; color: var(--muc-3); font-size: 13.5px; }
 .loi { margin-block: 12px; padding: 12px; border: 1px solid var(--giam); border-radius: 6px; color: var(--muc); font-size: 14px; }
 .cho-noi { padding-block: 36px; display: grid; gap: 10px; max-width: 62ch; }

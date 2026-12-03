@@ -40,6 +40,10 @@ EXACT_COLS = [
 # D147: chia loại thỏa thuận trên biểu đồ (analysis/deal_kind) cần thêm tự doanh mua/bán thỏa thuận; khung cũ
 # không có hai cột này thì để NaN (coi như 0 ở deal_kind), không bắt buộc như EXACT_COLS.
 EXACT_OPTIONAL_COLS = ["prop_buy_deal_vol", "prop_sell_deal_vol"]
+# D149: chú thích khi chạm vào tầng Khối ngoại/Tự doanh ghi KL mua, bán khớp lệnh và % KL khớp của phiên.
+EXACT_OPTIONAL_COLS += [
+    "prop_buy_match_vol", "prop_sell_match_vol", "fr_buy_match_vol", "fr_sell_match_vol",
+]  # fmt: skip
 _ADJ = {
     "BONUS_SHARE": "thưởng",
     "STOCK_DIVIDEND": "cổ tức CP",
@@ -1110,6 +1114,11 @@ def ticker_history(
     out["f"], out["p"] = h["f"].mask(excl), h["p"].mask(excl)
     out["f_block"] = h["fr_net_deal_val"].where(ex, h["f_gom"].where(excl))
     out["p_block"] = h["prop_net_deal_val"].where(ex, h["p_gom"].where(excl))
+    # D149: KL mua/bán từng phía (khớp, thỏa thuận), chỉ phiên có flow_daily; đường A không tách được
+    for k, src in (("f", "fr"), ("p", "prop")):
+        for side in ("buy", "sell"):
+            for kind in ("match", "deal"):
+                out[f"{k}_{side}_{kind}_vol"] = h[f"{src}_{side}_{kind}_vol"].where(ex)
     both = out["f"].notna() & out["p"].notna()
     out["dom"] = implied_domestic(out["f"], out["p"]).where(both)
     deal_val = h["deal_val"].where(ex, h["est_val"])

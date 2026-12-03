@@ -92,6 +92,51 @@ def deal_tip(row: pd.Series, parts: tuple[str, ...]) -> str:
     return text
 
 
+def _pct(x: float) -> str:
+    return "0%" if x <= 0 else "<1%" if x < 0.005 else f"{round(x * 100)}%"
+
+
+def flow_tip(row: pd.Series, c: str, gom: bool) -> str | None:
+    """Chú thích khi chạm vào tầng Khối ngoại (c="f") / Tự doanh (c="p") (D149, người dùng 03/12: "khó thấy
+    bao nhiêu và chiếm khối lượng thế nào"). Chế độ Loại: KL mua, bán khớp lệnh và % so với KL khớp của phiên,
+    thêm phần thỏa thuận nếu có (% so với KL thỏa thuận). Chế độ Gồm: cả phiên, % so với KL khớp + thỏa thuận.
+    Thiếu số tách (đường A) → None.
+    """
+
+    def num(k: str) -> float:
+        x = row.get(k)
+        return float(x) if x is not None and pd.notna(x) else math.nan
+
+    bm, sm = num(f"{c}_buy_match_vol"), num(f"{c}_sell_match_vol")
+    if math.isnan(bm) or math.isnan(sm):
+        return None
+    bd, sd = (0.0 if math.isnan(x) else x for x in (num(f"{c}_buy_deal_vol"), num(f"{c}_sell_deal_vol")))
+    vm, vd = (0.0 if math.isnan(x) else x for x in (num("vol_match"), num("vol_deal")))
+    # tên tầng (Khối ngoại / Tự doanh) đã ở tiêu đề ngay trên: bỏ khỏi chú thích cho ngắn trên điện thoại
+    if gom:
+        buy, sell, base, head, of = bm + bd, sm + sd, vm + vd, "Cả phiên (khớp + thỏa thuận)", "KL phiên"
+    else:
+        buy, sell, base, head, of = bm, sm, vm, "Khớp lệnh", "KL khớp"
+
+    def side(name: str, n: float, first: bool) -> str:
+        share = f" ({_pct(n / base)}{f' {of}' if first else ''})" if base > 0 else ""
+        return f"{name} {_vi_int(n)} cp{share}"
+
+    net = buy - sell
+    text = (
+        f"{head}: {side('mua', buy, True)} · {side('bán', sell, False)}"
+        f" · ròng {'+' if net > 0 else '-' if net < 0 else ''}{_vi_int(abs(net))} cp"
+    )
+    if not gom and (bd > 0 or sd > 0):
+        deal = [(name, n) for name, n in (("mua", bd), ("bán", sd)) if n > 0]
+        text += " · thỏa thuận: " + ", ".join(
+            f"{name} {_vi_int(n)} cp"
+            + (f" ({_pct(n / vd)}{' KL thỏa thuận' if k == len(deal) - 1 else ''})" if vd > 0 else "")
+            for k, (name, n) in enumerate(deal)
+        )
+    return text
+
+
 def _series(kind: str, data: list[dict], scale: str = "right", **options: Any) -> dict:
     return {"type": kind, "scale": scale, "data": data, "options": options}
 
@@ -341,17 +386,24 @@ def build_payload(
                         priceLineVisible=False,
                     )
                 )
-            pane["series"].append(
-                _series(
-                    "Histogram",
-                    _points(t, net, _signed_colors(net)),
-                    "left",
-                    priceFormat=_TY,
-                    title="Ròng/ngày",
-                    priceLineVisible=False,
-                    lastValueVisible=False,
-                )
+            net_series = _series(
+                "Histogram",
+                _points(t, net, _signed_colors(net)),
+                "left",
+                priceFormat=_TY,
+                title="Ròng/ngày",
+                priceLineVisible=False,
+                lastValueVisible=False,
             )
+            # D149: chạm vào phiên → dòng riêng: KL mua, bán và % KL phiên (JS draw() lấy theo ngày)
+            tips = {}
+            for i, (_, row) in enumerate(v.iterrows()):
+                tip = flow_tip(row, c, gom)
+                if tip:
+                    tips[t[i]] = tip
+            if tips:
+                net_series["tips"] = tips
+            pane["series"].append(net_series)
             cum = v[f"cum_{c}_gom" if gom else f"cum_{c}"] / 1e9
             pane["series"].append(
                 _series(
@@ -441,14 +493,19 @@ def chart_height(payload: dict[str, Any]) -> int:
 
 _TEMPLATE = """<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{margin:0;padding:0;background:__BG__;font-family:-apple-system,BlinkMacSystemFont,"Trebuchet MS",Roboto,sans-serif}
-#wrap{position:relative;width:100%;height:__H__px}
+#wrap{position:relative;width:100%;height:__H__px;touch-action:pan-y}
 #chart{position:absolute;inset:0}
 .lg{position:absolute;left:8px;z-index:3;pointer-events:none;font-size:12px;line-height:18px;color:__TEXT__;
-  max-width:calc(100% - 90px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  max-width:calc(100% - 72px)}
+.lg .h{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lg b{font-weight:600}.lg .t{color:__MUTED__}.lg .q{pointer-events:auto;cursor:help;color:__MUTED__;margin-left:4px;
   border:1px solid __MUTED__;border-radius:50%;display:inline-block;width:14px;height:14px;line-height:13px;
   text-align:center;font-size:10px}
-.lg .v{margin-right:10px}
+.lg .v{margin-right:10px;white-space:nowrap;display:inline-block}
+.lg .tip{display:block;margin-top:2px;padding:2px 6px;border-radius:4px;background:__TIPBG__;line-height:17px}
+#home{position:absolute;right:0;bottom:0;z-index:4;width:64px;height:24px;padding:0;border:0;
+  border-left:1px solid __GRID__;border-top:1px solid __GRID__;background:__BG__;color:__TEXT__;
+  font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;display:none}
 </style></head><body><div id="wrap"><div id="chart"></div></div>
 <script>__LIB__</script>
 <script>
@@ -463,6 +520,8 @@ const chart = LW.createChart(document.getElementById('chart'), {
   rightPriceScale: {borderColor: D.grid, minimumWidth: 64},
   leftPriceScale: {visible: __LEFT__, borderColor: D.grid, minimumWidth: 52},
   timeScale: {borderColor: D.grid, rightOffset: 4, barSpacing: 6, minBarSpacing: 1},
+  // D149: vuốt dọc trên biểu đồ cuộn trang (điện thoại: trang phóng to vẫn kéo ra ngoài biểu đồ được)
+  handleScroll: {vertTouchDrag: false},
   localization: {locale: 'vi-VN', dateFormat: 'dd/MM/yyyy'},
 });
 const fmt = (s, x) => {
@@ -523,7 +582,7 @@ P.panes.forEach((pane, i) => {
   });
   if (i > 0) chart.panes()[i].setStretchFactor(pane.height / P.panes[0].height);
   const el = document.createElement('div'); el.className = 'lg'; wrap.appendChild(el);
-  const head = document.createElement('div');
+  const head = document.createElement('div'); head.className = 'h';
   const title = document.createElement('span'); title.className = 't'; title.textContent = pane.title;
   head.appendChild(title);
   if (pane.help) { const q = document.createElement('span'); q.className = 'q'; q.textContent = '?'; q.title = pane.help; head.appendChild(q); }
@@ -559,9 +618,9 @@ function draw(param) {
       }
       lg.vals.appendChild(span);
     });
-    if (tip) {  // dòng riêng: chú thích dài, không bị cắt cùng dòng giá
-      const t = document.createElement('span'); t.className = 'v'; t.textContent = tip.text;
-      t.style.color = tip.color || D.text; t.style.display = 'block'; lg.vals.appendChild(t);
+    if (tip) {  // dòng riêng, xuống dòng được (D149: điện thoại không cắt cụt)
+      const t = document.createElement('span'); t.className = 'tip'; t.textContent = tip.text;
+      t.style.color = tip.color || D.text; lg.vals.appendChild(t);
     }
   });
 }
@@ -610,6 +669,21 @@ window.addEventListener('message', e => {
   draw(null); fitLabels();
 });
 chart.timeScale().fitContent();
+// D149 (người dùng 03/12: phóng to trên điện thoại rồi không thu nhỏ lại được): người dùng kéo/phóng biểu đồ
+// thì hiện nút "Ban đầu" ở góc dưới phải; bấm → cả khung như lúc mở, trục giá tự co giãn lại.
+const home = document.createElement('button');
+home.id = 'home'; home.type = 'button'; home.textContent = 'Ban đầu'; home.title = 'Về khung lúc mở biểu đồ';
+wrap.appendChild(home);
+let touched = false;
+const mark = e => { if (e.target !== home) touched = true; };
+// bắt ở pha capture: thư viện chặn lan sự kiện từ canvas
+['pointerdown', 'touchstart', 'wheel'].forEach(k => wrap.addEventListener(k, mark, {passive: true, capture: true}));
+chart.timeScale().subscribeVisibleLogicalRangeChange(() => { if (touched) home.style.display = 'block'; });
+home.addEventListener('click', () => {
+  touched = false; home.style.display = 'none';
+  legends.forEach(lg => lg.made.forEach(({api}) => api.priceScale().applyOptions({autoScale: true})));
+  chart.timeScale().fitContent();
+});
 requestAnimationFrame(() => requestAnimationFrame(() => { place(); fitLabels(); }));
 new ResizeObserver(() => requestAnimationFrame(() => { place(); fitLabels(); })).observe(wrap);
 wrap.addEventListener('mouseup', () => setTimeout(place, 30));
@@ -625,6 +699,7 @@ def render_html(payload: dict[str, Any], dark: bool, script_src: str | None = No
             "muted": "#787B86",
             "grid": "#2A2E39",
             "hover": "rgba(120,123,134,0.3)",
+            "tipbg": "rgba(19,23,34,0.88)",
         }
         if dark
         else {
@@ -633,6 +708,7 @@ def render_html(payload: dict[str, Any], dark: bool, script_src: str | None = No
             "muted": "#787B86",
             "grid": "#F0F3FA",
             "hover": "rgba(120,123,134,0.2)",
+            "tipbg": "rgba(255,255,255,0.9)",
         }
     )
     left = any(s["scale"] == "left" for p in payload["panes"] for s in p["series"])
@@ -643,6 +719,8 @@ def render_html(payload: dict[str, Any], dark: bool, script_src: str | None = No
         .replace("__LEFT__", "true" if left else "false")
         .replace("__H__", str(chart_height(payload)))
         .replace("__BG__", theme["bg"])
+        .replace("__TIPBG__", theme["tipbg"])
+        .replace("__GRID__", theme["grid"])
         .replace("__TEXT__", theme["text"])
         .replace("__MUTED__", theme["muted"])
         .replace("__UP__", _UP)
