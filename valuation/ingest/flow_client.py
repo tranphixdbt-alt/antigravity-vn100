@@ -1,20 +1,23 @@
-"""Client VCI cho flow_daily (B1, D73).
+"""Client VCI cho flow_daily (B1, D73; D147 gọi thẳng API).
 
-Gọi thẳng explorer vnstock_data (Trading.price_history get_all=True, prop_trade),
-không qua tầng chuẩn hóa vì tầng đó bỏ cột khớp/thỏa thuận. Nguồn trả sẵn VND và
-cổ phiếu (đã kiểm MCH 09/10: deal_value 9.641.185.650.000 = 9.641,19 tỷ).
+Gọi thẳng iq.vietcap.com.vn `company/{mã}/price-history` và `proprietary-history` (cùng hai API mà
+vnstock_data từng gọi, D73). D147: gói vnstock_data bị khóa từ 10/11/2026 nên job tắt (D97), flow_daily
+dừng ở phiên 12/11; nay đọc JSON gốc rồi đổi tên trường về đúng cột snake_case cũ (`PRICE_RAW`,
+`PROP_RAW`) để `to_flow_frame` và hợp đồng bảng không đổi. Nguồn trả sẵn VND và cổ phiếu (đã kiểm
+MCH 09/10: deal_value 9.641.185.650.000 = 9.641,19 tỷ).
 """
 
 from __future__ import annotations
 
-import contextlib
 import datetime as dt
-import io
+import json
 import logging
-import os
 import re
 import time
-from collections.abc import Callable, Iterable, Iterator
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections.abc import Callable, Iterable
 from typing import Any
 from urllib.parse import urlparse
 
@@ -92,13 +95,55 @@ PROP_REQUIRED = sorted(
 )
 
 
+# Trường JSON gốc của Vietcap IQ → tên cột snake_case cũ (D147). vd fr_buy_volume_deal ← foreignBuyVolumeDeal,
+# total_deal_buy_trade_volume ← totalDealBuyTradeVolume. Đối chiếu với flow_daily cũ (vnstock_data) khi triển khai.
+_CAMEL_UNIT = {"volume": "Volume", "value": "Value"}
+_CAMEL_FR_KIND = {"matched": "Matched", "deal": "Deal", "total": "Total"}
+PRICE_RAW: dict[str, str] = {
+    "trading_date": "tradingDate",
+    "matched_volume": "totalMatchVolume",
+    "matched_value": "totalMatchValue",
+    "deal_volume": "totalDealVolume",
+    "deal_value": "totalDealValue",
+    "total_volume": "totalVolume",
+    "total_value": "totalValue",
+    **{
+        f"fr_{s}_{u}_{k}": f"foreign{s.capitalize()}{_CAMEL_UNIT[u]}{_CAMEL_FR_KIND[k]}"
+        for s in _SIDES
+        for u in _CAMEL_UNIT
+        for k in _CAMEL_FR_KIND
+    },
+    "fr_total_room": "foreignTotalRoom",
+    "fr_current_room": "foreignCurrentRoom",
+    "fr_owned_percentage": "foreignOwnedPercentage",
+}
+PROP_RAW: dict[str, str] = {
+    "trading_date": "tradingDate",
+    **{
+        f"total_{k}_{s}_trade_{u}": f"total{k.capitalize()}{s.capitalize()}Trade{_CAMEL_UNIT[u]}"
+        for k in ("match", "deal")
+        for s in ("buy", "sell")
+        for u in _CAMEL_UNIT
+    },
+    **{
+        f"total_{k}_trade_net_{u}": f"total{k.capitalize()}TradeNet{_CAMEL_UNIT[u]}"
+        for k in ("match", "deal")
+        for u in _CAMEL_UNIT
+    },
+    **{
+        f"total_{s}_trade_{u}": f"total{s.capitalize()}Trade{_CAMEL_UNIT[u]}"
+        for s in ("buy", "sell")
+        for u in _CAMEL_UNIT
+    },
+    **{f"total_trade_net_{u}": f"totalTradeNet{_CAMEL_UNIT[u]}" for u in _CAMEL_UNIT},
+}
+
 class FlowSchemaError(ValueError):
     """Nguồn đổi schema (thiếu cột / trùng ngày): dừng cả job, không chạy tiếp."""
 
 
 class FlowRateLimited(RuntimeError):
-    """vnai/vnstock gọi sys.exit (thường do vượt hạn mức): dừng cả job; thông điệp gốc bị bỏ vì
-    có tier/tài khoản."""
+    """Nguồn báo vượt hạn mức (HTTP 429/418): job chờ rồi thử lại chính mã đó (D93), hết lượt thì dừng."""
 
 
 class FlowConfigError(RuntimeError):
@@ -204,81 +249,89 @@ def to_flow_frame(
     return out[cols]
 
 
-@contextlib.contextmanager
-def _muted() -> Iterator[None]:
-    """vnai/vnii in/log tên tài khoản, tier, quảng cáo → bỏ hết, chỉ giữ exception.
-
-    SystemExit của thư viện (vnai CleanErrorContext: "Rate limit exceeded … Gói hiện tại: …") đổi
-    thành FlowRateLimited KHÔNG mang chuỗi gốc (`from None`), để không lọt tier ra stderr.
-    """
-    previous = logging.root.manager.disable
-    logging.disable(logging.CRITICAL)  # logger thư viện propagate lên root của job
-    try:
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(
-            io.StringIO()
-        ):
-            yield
-    except SystemExit:
-        raise FlowRateLimited(
-            "thư viện vnstock/vnai dừng tiến trình (thường do vượt hạn mức API)"
-        ) from None
-    finally:
-        logging.disable(previous)
-
-
 class FlowClient:
-    """Gọi VCI có throttle theo flow_ingest.max_calls_per_minute; mỗi mã 2 lượt gọi."""
+    """Gọi thẳng API VCI (D147) có throttle theo flow_ingest.max_calls_per_minute; mỗi mã 2 lượt gọi
+    (thêm lượt khi một khoảng ngày dài hơn một trang)."""
 
     def __init__(
         self,
         cfg: dict[str, Any] | None = None,
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
+        opener: Callable[..., Any] = urllib.request.urlopen,
     ) -> None:
         defaults = load_defaults()
         self.cfg = cfg or defaults["flow_ingest"]
         # cùng quy ước đẳng thức dòng tiền với tab (money_flow.net_identity_rel_tol)
         self.rel_tol = float(defaults["money_flow"]["net_identity_rel_tol"])
         self._gap = 60.0 / float(self.cfg["max_calls_per_minute"])
-        self._sleep, self._clock = sleep, clock
+        self._sleep, self._clock, self._opener = sleep, clock, opener
         self._last: float | None = None
-        self._trading: Any = None
 
-    def _trading_cls(self) -> Any:
-        if self._trading is None:
-            if self.cfg["source"] != "VCI":
-                raise FlowConfigError(
-                    f"flow_ingest.source chưa hỗ trợ: {self.cfg['source']}"
-                )
-            from valuation.config import settings
+    def _url(self, key: str, ticker: str) -> str:
+        if self.cfg["source"] != "VCI":
+            raise FlowConfigError(f"flow_ingest.source chưa hỗ trợ: {self.cfg['source']}")
+        url = str(self.cfg["api"][key]).format(ticker=ticker)
+        host = urlparse(url).hostname
+        if host not in self.cfg["allowed_domains"]:
+            raise FlowConfigError(f"Domain VCI ngoài allowlist flow_ingest: {host}")
+        return url
 
-            if settings.vnstock_api_key:
-                os.environ["VNSTOCK_API_KEY"] = settings.vnstock_api_key
-            with _muted():
-                from vnstock_data.explorer.vci.const import _VCI_COMPANY_URL
-                from vnstock_data.explorer.vci.trading import Trading
-            host = urlparse(_VCI_COMPANY_URL).hostname
-            if host not in self.cfg["allowed_domains"]:
-                raise FlowConfigError(f"Domain VCI ngoài allowlist flow_ingest: {host}")
-            self._trading = Trading
-        return self._trading
-
-    def _call(self, fn: Callable[..., pd.DataFrame], **kwargs: Any) -> pd.DataFrame:
+    def _call(self, fn: Callable[..., Any], **kwargs: Any) -> Any:
         if self._last is not None:
             wait = self._gap - (self._clock() - self._last)
             if wait > 0:
                 self._sleep(wait)
         try:
-            with _muted():
-                return fn(**kwargs)
+            return fn(**kwargs)
         finally:
             self._last = self._clock()
+
+    def _get_json(self, url: str) -> Any:
+        api = self.cfg["api"]
+        req = urllib.request.Request(url, headers=dict(api["headers"]))
+        try:
+            with self._opener(req, timeout=float(api["timeout_sec"])) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as exc:
+            if exc.code in api["rate_limit_status"]:
+                raise FlowRateLimited(f"VCI trả HTTP {exc.code} (vượt hạn mức)") from None
+            raise
+
+    def _history(
+        self, key: str, raw: dict[str, str], ticker: str, start: dt.date, end: dt.date
+    ) -> pd.DataFrame | None:
+        """Mọi trang của một khoảng ngày → khung cột snake_case; không có dòng nào → None."""
+        api, base = self.cfg["api"], self._url(key, ticker)
+        rows: list[dict[str, Any]] = []
+        for page in range(int(api["max_pages"])):
+            q = urllib.parse.urlencode(
+                {
+                    "timeFrame": "ONE_DAY",
+                    "fromDate": f"{start:%Y%m%d}",
+                    "toDate": f"{end:%Y%m%d}",
+                    "page": page,
+                    "size": int(api["page_size"]),
+                }
+            )
+            body = self._call(self._get_json, url=f"{base}?{q}")
+            data = body.get("data") if isinstance(body, dict) else None
+            content = data.get("content") if isinstance(data, dict) else None
+            if not isinstance(content, list):
+                raise FlowSchemaError(f"VCI {key} trả JSON không có data.content")
+            rows += content
+            if not content or data.get("last", True):
+                break
+        else:
+            raise FlowSchemaError(f"VCI {key} {ticker}: quá {api['max_pages']} trang")
+        if not rows:
+            return None
+        frame = pd.DataFrame(rows)
+        return frame.rename(columns={src: dst for dst, src in raw.items()})
 
     def fetch(self, ticker: str, start: dt.date, end: dt.date) -> pd.DataFrame:
         if not TICKER_RE.fullmatch(ticker):
             raise ValueError(f"Mã không hợp lệ: {ticker!r}")
-        trading = self._trading_cls()(ticker)
-        span = {"resolution": "1D", "start": start.isoformat(), "end": end.isoformat()}
-        price = self._call(trading.price_history, get_all=True, **span)
-        prop = self._call(trading.prop_trade, **span)
+        price = self._history("price_url", PRICE_RAW, ticker, start, end)
+        prop = self._history("prop_url", PROP_RAW, ticker, start, end)
         return to_flow_frame(ticker, price, prop, self.rel_tol, self.cfg["source"])

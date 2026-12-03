@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import datetime as dt
-import importlib
 import importlib.util
+import io
+import json
 import logging
 import math
-import sys
+import urllib.error
+import urllib.parse
 from pathlib import Path
 from types import ModuleType
 
@@ -15,9 +17,12 @@ import pandas as pd
 import pytest
 from sqlalchemy import create_engine, func, inspect, select
 
-from valuation.config import settings
 from valuation.db.flow_models import FlowMetaData, flow_daily
 from valuation.ingest.flow_client import (
+    PRICE_RAW,
+    PRICE_REQUIRED,
+    PROP_RAW,
+    PROP_REQUIRED,
     FlowClient,
     FlowConfigError,
     FlowRateLimited,
@@ -309,109 +314,127 @@ def test_tb4_ticker_whitelist() -> None:
             validate_tickers([bad], {"MCH"})
 
 
-# ---------- TB7: log/stdout không lộ key, tên tài khoản, tier ----------
+# ---------- TB7 (D147): gọi thẳng API VCI — đổi tên trường gốc, throttle, allowlist, hạn mức ----------
 
-_SECRET = "FAKE-KEY-ONLY-FOR-TB7"
-_BANNER = "Xin chào Nguyễn Văn Thử · gói Golden"
-
-
-def _fake_vnstock_data(root: Path) -> None:
-    pkg = root / "vnstock_data" / "explorer" / "vci"
-    pkg.mkdir(parents=True)
-    banner = f"print({_BANNER!r}); import sys, os; print(os.environ.get('VNSTOCK_API_KEY'), file=sys.stderr)\n"
-    (root / "vnstock_data" / "__init__.py").write_text(banner, encoding="utf-8")
-    (root / "vnstock_data" / "explorer" / "__init__.py").write_text(
-        "", encoding="utf-8"
-    )
-    (pkg / "__init__.py").write_text("", encoding="utf-8")
-    (pkg / "const.py").write_text(
-        '_VCI_COMPANY_URL = "https://iq.vietcap.com.vn/api/iq-insight-service/v1/company"\n',
-        encoding="utf-8",
-    )
-    _price().to_pickle(root / "price.pkl")
-    _prop().to_pickle(root / "prop.pkl")
-    (pkg / "trading.py").write_text(
-        "import logging, os, sys\n"
-        "import pandas as pd\n"
-        f"ROOT = {str(root)!r}\n"
-        "class Trading:\n"
-        "    def __init__(self, symbol):\n"
-        "        self.symbol = symbol\n"
-        "    def _leak(self):\n"
-        f"        print({_BANNER!r}, os.environ['VNSTOCK_API_KEY'])\n"
-        f"        print({_BANNER!r}, file=sys.stderr)\n"
-        f"        logging.getLogger('vnai').warning({_BANNER!r} + os.environ['VNSTOCK_API_KEY'])\n"
-        "    def price_history(self, **kw):\n"
-        "        self._leak(); return pd.read_pickle(ROOT + '/price.pkl')\n"
-        "    def prop_trade(self, **kw):\n"
-        "        self._leak(); return pd.read_pickle(ROOT + '/prop.pkl')\n",
-        encoding="utf-8",
-    )
+_CFG = {
+    "source": "VCI",
+    "allowed_domains": ["iq.vietcap.com.vn"],
+    "max_calls_per_minute": 20,
+    "api": {
+        "price_url": "https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/{ticker}/price-history",
+        "prop_url": "https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/{ticker}/proprietary-history",
+        "page_size": 1000,
+        "max_pages": 3,
+        "timeout_sec": 5,
+        "rate_limit_status": [418, 429],
+        "headers": {"Referer": "https://trading.vietcap.com.vn/"},
+    },
+}
 
 
-def test_tb7_logs_have_no_key_account_or_tier(
-    tmp_path: Path, monkeypatch, caplog, capsys
-) -> None:
-    saved = {k: v for k, v in sys.modules.items() if k.split(".")[0] == "vnstock_data"}
-    _fake_vnstock_data(tmp_path)
-    monkeypatch.syspath_prepend(str(tmp_path))
-    monkeypatch.setattr(settings, "vnstock_api_key", _SECRET)
-    monkeypatch.delenv("VNSTOCK_API_KEY", raising=False)
-    for name in saved:
-        del sys.modules[name]
-    importlib.invalidate_caches()
-    caplog.set_level(logging.DEBUG)
+def _raw(row: dict, mapping: dict[str, str]) -> dict:
+    """Fixture snake_case → bản ghi JSON gốc của Vietcap (camelCase), ngày dạng chuỗi như API trả."""
+    out = {mapping[k]: v for k, v in row.items() if k != "trading_date"}
+    out["tradingDate"] = f"{row['trading_date']:%Y-%m-%d}T00:00:00"
+    out["ticker"] = "MCH"
+    return out
+
+
+class _Resp(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def _opener(pages: dict[str, list], seen: list):
+    """pages: 'price-history'/'proprietary-history' → danh sách trang (list bản ghi) hoặc HTTPError."""
+
+    def open_(req, timeout):
+        seen.append((req.full_url, dict(req.header_items()), timeout))
+        kind = "proprietary-history" if "proprietary-history" in req.full_url else "price-history"
+        page = int(dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(req.full_url).query))["page"])
+        x = pages[kind]
+        if isinstance(x, BaseException):
+            raise x
+        body = {"data": {"content": x[page], "last": page == len(x) - 1}}
+        return _Resp(json.dumps(body).encode())
+
+    return open_
+
+
+def test_tb7_every_required_column_has_a_raw_field() -> None:
+    assert set(PRICE_REQUIRED) <= set(PRICE_RAW) and set(PROP_REQUIRED) <= set(PROP_RAW)
+    assert PRICE_RAW["fr_buy_volume_deal"] == "foreignBuyVolumeDeal"
+    assert PRICE_RAW["fr_net_value_total"] == "foreignNetValueTotal"
+    assert PROP_RAW["total_deal_buy_trade_volume"] == "totalDealBuyTradeVolume"
+    assert PROP_RAW["total_match_trade_net_value"] == "totalMatchTradeNetValue"
+    assert PROP_RAW["total_trade_net_volume"] == "totalTradeNetVolume"
+
+
+def test_tb7_direct_api_same_frame_as_old_library() -> None:
+    seen: list = []
     sleeps: list[float] = []
-    try:
-        client = FlowClient(
-            {
-                "source": "VCI",
-                "allowed_domains": ["iq.vietcap.com.vn"],
-                "max_calls_per_minute": 20,
-            },
-            sleep=sleeps.append,
-            clock=lambda: 0.0,
-        )
-        frame = client.fetch("MCH", dt.date(2026, 10, 9), dt.date(2026, 10, 9))
-        assert frame.iloc[0].fr_net_deal_val == -9_641_185_650_000
-        assert sleeps == [3.0]  # 20 lượt/phút → cách nhau 3 giây
-    finally:
-        for name in [k for k in sys.modules if k.split(".")[0] == "vnstock_data"]:
-            del sys.modules[name]
-        sys.modules.update(saved)
-    out, err = capsys.readouterr()
-    for text in (out, err, caplog.text):
-        assert _SECRET not in text
-        assert "Nguyễn Văn Thử" not in text and "Golden" not in text
+    pages = {
+        "price-history": [[_raw(MCH_0910_PRICE, PRICE_RAW)]],
+        "proprietary-history": [[_raw(MCH_0910_PROP, PROP_RAW)]],
+    }
+    client = FlowClient(_CFG, sleep=sleeps.append, clock=lambda: 0.0, opener=_opener(pages, seen))
+    frame = client.fetch("MCH", dt.date(2026, 10, 9), dt.date(2026, 10, 9))
+    expected = to_flow_frame("MCH", _price(), _prop(), client.rel_tol)
+    pd.testing.assert_frame_equal(frame, expected)
+    assert frame.iloc[0].fr_net_deal_val == -9_641_185_650_000
+    assert sleeps == [3.0]  # 20 lượt/phút → cách nhau 3 giây
+    url, headers, timeout = seen[0]
+    assert url.startswith(_CFG["api"]["price_url"].format(ticker="MCH") + "?")
+    assert "fromDate=20261009" in url and "toDate=20261009" in url and "timeFrame=ONE_DAY" in url
+    assert headers["Referer"] == "https://trading.vietcap.com.vn/" and timeout == 5.0
 
 
-def test_tb7_domain_outside_allowlist_refused(tmp_path: Path, monkeypatch) -> None:
-    saved = {k: v for k, v in sys.modules.items() if k.split(".")[0] == "vnstock_data"}
-    _fake_vnstock_data(tmp_path)
-    monkeypatch.syspath_prepend(str(tmp_path))
-    for name in saved:
-        del sys.modules[name]
-    importlib.invalidate_caches()
-    try:
-        client = FlowClient(
-            {
-                "source": "VCI",
-                "allowed_domains": ["trading.vietcap.com.vn"],
-                "max_calls_per_minute": 20,
-            }
-        )
-        with pytest.raises(FlowConfigError, match="allowlist"):
-            client.fetch("MCH", dt.date(2026, 10, 9), dt.date(2026, 10, 9))
-        # trong job: lỗi cấu hình dừng ngay ở mã đầu (không lặp 100 mã), mã thoát riêng
-        status = update.run(
-            _flow_engine(tmp_path), client, ["MCH", "FPT"], *_SPAN, dry_run=False
-        )
-        assert status["fatal_kind"] == "FlowConfigError" and status["errors"] == []
-        assert status["fatal"].startswith("MCH:") and update.exit_code(status) == 6
-    finally:
-        for name in [k for k in sys.modules if k.split(".")[0] == "vnstock_data"]:
-            del sys.modules[name]
-        sys.modules.update(saved)
+def test_tb7_pages_are_joined_and_no_prop_is_null() -> None:
+    day2 = _day(MCH_0910_PRICE, "2026-10-10")
+    pages = {
+        "price-history": [[_raw(day2, PRICE_RAW)], [_raw(MCH_0910_PRICE, PRICE_RAW)]],
+        "proprietary-history": [[]],
+    }
+    client = FlowClient(_CFG, sleep=lambda _: None, opener=_opener(pages, []))
+    frame = client.fetch("MCH", dt.date(2026, 10, 9), dt.date(2026, 10, 10))
+    assert frame["trade_date"].tolist() == [dt.date(2026, 10, 9), dt.date(2026, 10, 10)]
+    assert frame["quality_flags"].tolist() == ["no_prop", "no_prop"]
+
+
+def test_tb7_domain_outside_allowlist_refused(tmp_path: Path) -> None:
+    cfg = {**_CFG, "allowed_domains": ["trading.vietcap.com.vn"]}
+    client = FlowClient(cfg, opener=_opener({}, []))
+    with pytest.raises(FlowConfigError, match="allowlist"):
+        client.fetch("MCH", dt.date(2026, 10, 9), dt.date(2026, 10, 9))
+    # trong job: lỗi cấu hình dừng ngay ở mã đầu (không lặp 100 mã), mã thoát riêng
+    status = update.run(_flow_engine(tmp_path), client, ["MCH", "FPT"], *_SPAN, dry_run=False)
+    assert status["fatal_kind"] == "FlowConfigError" and status["errors"] == []
+    assert status["fatal"].startswith("MCH:") and update.exit_code(status) == 6
+
+
+@pytest.mark.parametrize("code", [418, 429])
+def test_tb7_http_rate_limit_stops_job(tmp_path: Path, code: int) -> None:
+    err = urllib.error.HTTPError("u", code, "blocked", {}, None)  # type: ignore[arg-type]
+    client = FlowClient(_CFG, sleep=lambda _: None, opener=_opener({"price-history": err}, []))
+    with pytest.raises(FlowRateLimited, match=str(code)):
+        client.fetch("MCH", dt.date(2026, 10, 9), dt.date(2026, 10, 9))
+    saved: list[dict] = []
+    status = update.run(
+        _flow_engine(tmp_path), client, ["MCH", "FPT"], *_SPAN, False, save=saved.append
+    )
+    assert status["fatal_kind"] == "FlowRateLimited" and update.exit_code(status) == 5
+
+
+def test_tb7_json_without_content_is_schema_error() -> None:
+    def open_(req, timeout):
+        return _Resp(b'{"data": null}')
+
+    client = FlowClient(_CFG, sleep=lambda _: None, opener=open_)
+    with pytest.raises(FlowSchemaError, match="data.content"):
+        client.fetch("MCH", dt.date(2026, 10, 9), dt.date(2026, 10, 9))
 
 
 # ---------- rà soát B1: hạn mức, nguồn rỗng, is_final, status ----------
@@ -430,31 +453,6 @@ class _Client:
         if isinstance(x, BaseException):
             raise x
         return x
-
-
-def test_tb7_library_sys_exit_hides_tier_and_stops_job(tmp_path: Path, capsys) -> None:
-    # vnai CleanErrorContext: in banner rồi sys.exit("Rate limit exceeded. … Gói hiện tại: …")
-    def fn() -> pd.DataFrame:
-        print(_BANNER)
-        raise SystemExit(f"Rate limit exceeded. {_BANNER} Process terminated.")
-
-    client = FlowClient(
-        {"source": "VCI", "allowed_domains": [], "max_calls_per_minute": 60},
-        sleep=lambda _: None,
-    )
-    with pytest.raises(FlowRateLimited) as info:
-        client._call(fn)
-    assert "Golden" not in str(info.value) and info.value.__suppress_context__
-
-    client.fetch = lambda *a: client._call(fn)  # type: ignore[method-assign]
-    saved: list[dict] = []
-    status = update.run(
-        _flow_engine(tmp_path), client, ["MCH", "FPT"], *_SPAN, False, save=saved.append
-    )
-    assert status["fatal_kind"] == "FlowRateLimited" and update.exit_code(status) == 5
-    assert saved == [status] and "Golden" not in str(status)
-    out, err = capsys.readouterr()
-    assert "Golden" not in out + err and "Nguyễn Văn Thử" not in out + err
 
 
 def test_tb8_empty_source_is_error_not_success(tmp_path: Path) -> None:

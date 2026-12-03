@@ -709,6 +709,10 @@ money_flow:
   heat_clip: 0.05                 # màu bản đồ ngành cắt ở ±5% (chữ vẫn ghi số thật)
   prop_sector_min_value_cov: 0.75 # độ phủ tự doanh của NGÀNH theo GTGD; thấp hơn → ô mờ
   big_block_adtv_share: 0.5       # huy hiệu "thỏa thuận lớn": GT ≥ 50% GTGD bình quân 20 phiên
+  # D147: ký hiệu loại thỏa thuận trên cột KL (analysis/deal_kind), người dùng duyệt 03/12/2026
+  deal_label:
+    min_match_share: 0.10         # chỉ ghi ký hiệu khi KL thỏa thuận ≥ 10% KL khớp cùng phiên
+    dominant_share: 0.50          # phần lớn nhất phải chiếm TRÊN 50% thì mới lấy tên phần đó, không thì "TT"
   cross_foreign_ratio: 0.8        # min/max(ngoại mua, ngoại bán) ≥ 0,8 → dạng ngoại↔ngoại
   top_impact_n: 10
   # Huy hiệu ⚠ "Dồn 1 phiên": |ngoại ròng| phiên lớn nhất ≥ 50% Σ|ngoại ròng| từng phiên của cửa sổ
@@ -740,12 +744,22 @@ flow_ingest:
   source: VCI
   # Đã kiểm 23/10/2026 (vnstock_data 3.2.8): price_history + prop_trade chỉ gọi
   # iq.vietcap.com.vn/api/iq-insight-service/v1/company/{mã}/{price-history|proprietary-history}.
-  # Ngoài nguồn dữ liệu, vnai/vnii tự gọi vnstocks.com, hq.vnstocks.com (license, analytics)
-  # và pypi.org (kiểm version) — không phải nguồn số liệu, không chặn được từ repo.
+  # D147 (03/12/2026): vnstock_data bị khóa từ 10/11 → gọi thẳng hai API này (flow_client.PRICE_RAW/PROP_RAW).
   allowed_domains: ["iq.vietcap.com.vn"]
+  api:
+    price_url: "https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/{ticker}/price-history"
+    prop_url: "https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/{ticker}/proprietary-history"
+    page_size: 1000               # một trang đủ ~4 năm phiên; dài hơn thì đọc tiếp trang sau
+    max_pages: 10
+    timeout_sec: 20
+    rate_limit_status: [418, 429] # VCI chặn tạm bằng 418 (D121: Quét VN100 23/11 gặp 64 lần) hoặc 429
+    headers:
+      Referer: "https://trading.vietcap.com.vn/"
+      Origin: "https://trading.vietcap.com.vn"
+      User-Agent: "Mozilla/5.0"
   backfill_days: 730              # lịch sử ~2 năm khi chạy lần đầu
   incremental_lookback_days: 10   # mỗi ngày kéo lại 10 ngày gần nhất (vá phiên thủng)
-  max_calls_per_minute: 20        # theo hạn mức vnai
+  max_calls_per_minute: 30        # gọi thẳng VCI: 100 mã × 2 lượt ≈ 7 phút; vietcap_flow nghỉ 0,4 s/mã vẫn ổn
   rate_limit_wait_sec: 65         # vượt hạn mức → chờ rồi thử lại chính mã đó (D93); vnai mở lại sau ~1 phút
   rate_limit_retries: 2           # hết số lần vẫn vượt hạn mức → dừng cả job (D73)
   run_after: "17:30"              # giờ VN; sau giờ chốt tự doanh. Lịch thật 08:30 sáng hôm sau (D88): 18:00 VCI thường chưa có số

@@ -188,10 +188,16 @@ COLUMN_HELP_PREFIX = {"Ngoại ": HELP["foreign"], "Tự doanh ": HELP["prop"]}
 # Giải thích khi rê chuột vào dấu (?) ở tiêu đề từng tầng biểu đồ chi tiết mã (money_flow.flow_chart).
 CHART_HELP = {
     "Giá": "Nến giá đã điều chỉnh cổ tức/quyền: xanh = đóng cửa ≥ mở cửa, đỏ = ngược lại. "
-    "MA20/MA50: trung bình giá đóng cửa 20/50 phiên. ◆ phiên có thỏa thuận lớn (rê vào ◆ xem KL). "
-    "▲ ngày giao dịch không hưởng quyền (GDKHQ).",
+    "MA20/MA50: trung bình giá đóng cửa 20/50 phiên. "
+    "▲ ngày giao dịch không hưởng quyền (GDKHQ). Cột đáy: khối lượng khớp lệnh, phần tím chồng lên là thỏa thuận.",
     "Khối lượng": "Khối lượng khớp lệnh mỗi phiên: xanh = phiên tăng, đỏ = phiên giảm. "
-    "Chế độ Gồm vẽ thêm khối lượng thỏa thuận (tím).",
+    "Phần tím chồng lên trên là khối lượng thỏa thuận (không làm đổi giá đóng cửa). "
+    "Chữ trên cột tím là loại thỏa thuận chiếm trên 50% khối lượng thỏa thuận của phiên: "
+    "NN↔NN nước ngoài với nhau, NN mua / NN bán khối ngoại mua của / bán cho bên khác, "
+    "TD mua / TD bán / TD↔TD tự doanh công ty chứng khoán, TN người trong nước với nhau; "
+    "TT = không loại nào trên 50%. Chỉ ghi chữ khi thỏa thuận từ 10% khối lượng khớp. "
+    "Nguồn chỉ cho số tổng theo phiên nên ai mua của ai là suy ra. "
+    "Rê vào cột xem tỷ trọng từng loại và giá thỏa thuận bình quân so với giá khớp bình quân.",
     "Khối ngoại": "Cột: khối ngoại mua − bán khớp lệnh trong phiên (tỷ đồng), xanh = mua ròng, đỏ = bán ròng. "
     "Đường (trục phải): cộng dồn từ đầu khung — đi lên = ngoại đang gom, đi xuống = đang xả. "
     "Chế độ Gồm cộng cả thỏa thuận (tím).",

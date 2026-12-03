@@ -22,6 +22,8 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
+from valuation.analysis.deal_kind import PARTS as DEAL_PARTS
+from valuation.analysis.deal_kind import deal_label, deal_parts
 from valuation.views.market_overview import _chg, _vi
 
 _VN_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
@@ -35,6 +37,9 @@ EXACT_COLS = [
     "fr_buy_deal_vol", "fr_sell_deal_vol", "fr_current_room", "fr_total_room",
     "prop_net_match_val", "prop_net_deal_val", "is_final", "fetched_at",
 ]  # fmt: skip
+# D147: chia loại thỏa thuận trên biểu đồ (analysis/deal_kind) cần thêm tự doanh mua/bán thỏa thuận; khung cũ
+# không có hai cột này thì để NaN (coi như 0 ở deal_kind), không bắt buộc như EXACT_COLS.
+EXACT_OPTIONAL_COLS = ["prop_buy_deal_vol", "prop_sell_deal_vol"]
 _ADJ = {
     "BONUS_SHARE": "thưởng",
     "STOCK_DIVIDEND": "cổ tức CP",
@@ -279,11 +284,13 @@ def _with_exact(df: pd.DataFrame, exact: pd.DataFrame | None) -> pd.DataFrame:
     """Ghép khung exact (flow_daily); nhiều nguồn cùng (mã, phiên) → ưu tiên is_final rồi mới nhất."""
     if exact is None or exact.empty:
         out = df.copy()
-        for c in EXACT_COLS:
+        for c in (*EXACT_COLS, *EXACT_OPTIONAL_COLS):
             out[c] = np.nan
         out["has_exact"] = False
         return out
     ex = exact[["ticker", "trade_date", *EXACT_COLS]].copy()
+    for c in EXACT_OPTIONAL_COLS:
+        ex[c] = exact[c].astype(float) if c in exact else np.nan
     ex["trade_date"] = pd.to_datetime(ex["trade_date"]).dt.normalize()
     ex["is_final"] = ex["is_final"].fillna(False).astype(bool)
     ex["fetched_at"] = pd.to_datetime(ex["fetched_at"])
@@ -1077,6 +1084,28 @@ def ticker_history(
     )
     out["vol_deal"] = h["deal_vol"].where(ex, h["lb_vol"].where(h["block"]))
     out["deal_is_lb"] = ~ex
+    # D147: loại thỏa thuận (chỉ phiên có flow_daily; đường A không đủ số để chia) + giá bình quân để so
+    lab = cfg["deal_label"]
+    parts = deal_parts(
+        h["deal_vol"].where(ex),
+        h["fr_buy_deal_vol"],
+        h["fr_sell_deal_vol"],
+        h["prop_buy_deal_vol"],
+        h["prop_sell_deal_vol"],
+    )
+    for name in DEAL_PARTS:
+        out[f"dk:{name}"] = parts[name]
+    out["deal_kind"] = deal_label(
+        parts,
+        h["deal_vol"].where(ex),
+        h["matched_vol"],
+        float(lab["min_match_share"]),
+        float(lab["dominant_share"]),
+    )
+    out["deal_px"] = (h["deal_val"] / h["deal_vol"]).where(ex & (h["deal_vol"] > 0))
+    out["match_px"] = (h["matched_val"] / h["matched_vol"]).where(
+        ex & (h["matched_vol"] > 0)
+    )
     excl = h["excl"].eq(True)
     out["f"], out["p"] = h["f"].mask(excl), h["p"].mask(excl)
     out["f_block"] = h["fr_net_deal_val"].where(ex, h["f_gom"].where(excl))

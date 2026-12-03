@@ -25,6 +25,7 @@ _UP_A, _DOWN_A = (
     "rgba(8,153,129,0.45)",
     "rgba(242,54,69,0.45)",
 )  # cột KL mờ để không che nến
+_DEAL_A = "rgba(142,68,173,0.6)"  # phần thỏa thuận chồng trên cột khớp (D147)
 _PRICE_HEIGHT, _LAYER_HEIGHT = 380, 200
 _TY = {"type": "price", "precision": 1, "minMove": 0.1}  # tỷ đồng
 _VND = {"type": "price", "precision": 0, "minMove": 1}  # giá đồng/cp
@@ -61,6 +62,34 @@ def stacked_deal(match: pd.Series, deal: pd.Series) -> pd.Series:
     """
     same = match.notna() & (np.sign(match) == np.sign(deal))
     return (match + deal).where(same, deal)
+
+
+def _vi_int(x: float) -> str:
+    return f"{x:,.0f}".replace(",", ".")
+
+
+def deal_tip(row: pd.Series, parts: tuple[str, ...]) -> str:
+    """Chú thích khi rê vào cột thỏa thuận (D147): KL thật, tỷ trọng từng loại, giá bình quân so với giá khớp.
+
+    Tỷ trọng tính trên tổng các phần như `deal_kind.deal_label`; chỉ ghi phần > 0, sắp lớn trước.
+    """
+    text = f"KL thỏa thuận: {_vi_int(float(row['vol_deal']))} cp"
+    if bool(row.get("deal_is_lb", False)):
+        return text + " (cận dưới, chưa có số tách)"
+    vals = {k: float(row[f"dk:{k}"]) for k in parts if pd.notna(row.get(f"dk:{k}"))}
+    total = sum(vals.values())
+    if total > 0:
+        shares = sorted(((v / total, k) for k, v in vals.items() if v > 0), reverse=True)
+        text += " · " + ", ".join(
+            f"{k} {'<1' if s < 0.005 else round(s * 100)}%" for s, k in shares
+        )
+    dp, mp = row.get("deal_px"), row.get("match_px")
+    if pd.notna(dp):
+        text += f" · giá bq {_vi_int(float(dp))}"
+        if pd.notna(mp) and float(mp) > 0:
+            gap = (float(dp) / float(mp) - 1) * 100
+            text += f" ({gap:+.1f}% so giá khớp bq)".replace(".", ",")
+    return text
 
 
 def _series(kind: str, data: list[dict], scale: str = "right", **options: Any) -> dict:
@@ -159,18 +188,9 @@ def build_payload(
         for i, r in enumerate(v[["open", "high", "low", "close"]].itertuples())
         if ohlc.iloc[i]
     ]
+    # D147: bỏ chấm "TT" (thỏa thuận lớn) trên nến — ký hiệu loại thỏa thuận nay nằm trên cột KL, và "TT"
+    # nay nghĩa là thỏa thuận hỗn hợp.
     markers = [
-        {
-            "time": t[i],
-            "position": "aboveBar",
-            "shape": "circle",
-            "color": _DEAL,
-            "size": 1,
-            "text": "TT",
-        }
-        for i, big in enumerate(v["big_block"].fillna(False))
-        if big
-    ] + [
         {
             "time": t[i],
             "position": "belowBar",
@@ -252,25 +272,49 @@ def build_payload(
                     lastValueVisible=False,
                 )
             ]
-            if gom:
-                vol.insert(
-                    0,
-                    _series(
-                        "Histogram",
-                        _points(t, v["vol_match"].fillna(0) + v["vol_deal"].fillna(0)),
-                        "vol",
-                        color="rgba(142,68,173,0.45)",
-                        priceFormat={"type": "volume"},
-                        title="KL thỏa thuận",
-                        lastValueVisible=False,
-                        priceLineVisible=False,
-                    ),
-                )
+            # D147: thỏa thuận LUÔN hiện (cả chế độ Loại), chồng lên trên cột khớp: cột tím = khớp + thỏa
+            # thuận vẽ phía sau, phần lộ ra là thỏa thuận. Ký hiệu loại trên đầu cột, chú thích khi rê vào.
+            deal = v["vol_deal"].where(v["vol_deal"] > 0)
+            stacked = (v["vol_match"].fillna(0) + deal).where(deal.notna())
+            parts = tuple(c[3:] for c in v.columns if c.startswith("dk:"))
+            kinds = v["deal_kind"] if "deal_kind" in v else pd.Series(None, index=v.index)
+            deal_series = _series(
+                "Histogram",
+                _points(t, stacked),
+                "vol",
+                color=_DEAL_A,
+                priceFormat={"type": "volume"},
+                title="KL thỏa thuận",
+                lastValueVisible=False,
+                priceLineVisible=False,
+            )
+            # Ký hiệu không vẽ hết một lúc: JS (fitLabels) chỉ đặt nhãn còn đủ chỗ theo độ phóng, ưu tiên
+            # phiên KL thỏa thuận lớn (`prio`), để khung 1 năm không thành một đám chữ chồng nhau.
+            deal_series["labels"] = [
+                {
+                    "time": t[i],
+                    "position": "aboveBar",
+                    "shape": "square",
+                    "color": _DEAL,
+                    "size": 0,
+                    "text": str(k),
+                    "prio": float(deal.iloc[i]),
+                }
+                for i, k in enumerate(kinds)
+                if isinstance(k, str) and k and pd.notna(deal.iloc[i])
+            ]
+            deal_series["tipColor"] = _DEAL
+            deal_series["tips"] = {
+                t[i]: deal_tip(v.iloc[i], parts)
+                for i in range(len(v))
+                if pd.notna(deal.iloc[i])
+            }
+            vol.insert(0, deal_series)
             for item in vol:
                 item["margins"] = {"top": 0.78, "bottom": 0}
             price["margins"] = {"top": 0.06, "bottom": 0.24}  # chừa đáy cho cột KL
             panes[0]["series"][:0] = vol  # thêm trước nến → vẽ phía sau nến
-            panes[0]["title"] += " · cột đáy: KL khớp"
+            panes[0]["title"] += " · cột đáy: KL khớp, phần tím: thỏa thuận"
             continue
         elif name in ("Khối ngoại", "Tự doanh"):
             c = "f" if name == "Khối ngoại" else "p"
@@ -463,7 +507,7 @@ P.panes.forEach((pane, i) => {
     const api = chart.addSeries(LW[s.type + 'Series'], opts, i);
     if (s.margins) api.priceScale().applyOptions({scaleMargins: s.margins});
     api.setData(s.data);
-    const mk = s.type === 'Candlestick' || (s.markers && s.markers.length) ? LW.createSeriesMarkers(api, s.markers || []) : null;
+    const mk = s.type === 'Candlestick' || (s.markers && s.markers.length) || s.labels ? LW.createSeriesMarkers(api, s.markers || []) : null;
     const vp = s.vp ? new VolumeProfile(s.vp) : null;
     if (vp) api.attachPrimitive(vp);
     made.push({api, s, mk, vp});
@@ -479,6 +523,8 @@ P.panes.forEach((pane, i) => {
   legends.push({el, vals, made});
 });
 const dateOf = t => typeof t === 'string' ? t.split('-').reverse().join('/') : '';
+const pad = n => String(n).padStart(2, '0');
+const timeKey = t => typeof t === 'string' ? t : (t && t.year ? `${t.year}-${pad(t.month)}-${pad(t.day)}` : '');
 function draw(param) {
   legends.forEach((lg, i) => {
     lg.vals.textContent = '';
@@ -494,6 +540,15 @@ function draw(param) {
       if (data.open !== undefined) {
         span.textContent = `O ${fmt(api, data.open)}  H ${fmt(api, data.high)}  L ${fmt(api, data.low)}  C ${fmt(api, data.close)}`;
         span.style.color = data.close >= data.open ? '__UP__' : '__DOWN__';
+      } else if (s.tips) {
+        // D147: cột tím vẽ khớp + thỏa thuận; chú thích ghi KL thỏa thuận thật, loại và giá bình quân.
+        // Chỉ khi rê vào phiên đó: lúc đứng yên, điểm cuối của chuỗi tím có thể là phiên đã lâu.
+        if (!(param && param.time)) return;
+        const tip = s.tips[timeKey(data.time)];
+        if (!tip) return;
+        span.textContent = tip;
+        span.style.color = s.tipColor || s.options.color;
+        span.style.display = 'block';  // dòng riêng: chú thích dài, không bị cắt cùng dòng giá
       } else if (data.value !== undefined) {
         span.textContent = `${s.options.title}: ${fmt(api, data.value)}`;
         span.style.color = data.color || s.options.color || s.options.topLineColor || D.text;
@@ -511,6 +566,23 @@ function place() {
     legends[i].el.style.left = left + 'px';
   });
 }
+// D147: nhãn loại thỏa thuận — đặt tham lam theo KL thỏa thuận giảm dần, bỏ nhãn đè lên nhãn đã đặt.
+function fitLabels() {
+  const ts = chart.timeScale(), W = wrap.clientWidth;
+  legends.forEach(lg => lg.made.forEach(({s, mk}) => {
+    if (!s.labels || !mk) return;
+    const placed = [], keep = [];
+    [...s.labels].sort((a, b) => b.prio - a.prio).forEach(m => {
+      const x = ts.timeToCoordinate(m.time);
+      if (x === null || x < 0 || x > W) return;
+      const w = m.text.length * 6.5 + 6;
+      if (placed.every(p => Math.abs(p.x - x) >= (p.w + w) / 2)) { placed.push({x, w}); keep.push(m); }
+    });
+    keep.sort((a, b) => (a.time < b.time ? -1 : 1));
+    mk.setMarkers(keep.map(({prio, ...m}) => m));
+  }));
+}
+chart.timeScale().subscribeVisibleLogicalRangeChange(() => requestAnimationFrame(fitLabels));
 chart.subscribeCrosshairMove(draw);
 draw(null);
 // D128: trang chứa gửi dữ liệu mới (cùng các tầng) trong phiên → thay số, giữ nguyên chỗ đang phóng to, kéo
@@ -520,15 +592,16 @@ window.addEventListener('message', e => {
   if (N.panes.some((p, i) => p.series.length !== legends[i].made.length)) return;
   N.panes.forEach((p, i) => p.series.forEach((s, k) => {
     const m = legends[i].made[k];
-    m.api.setData(s.data); m.s.data = s.data;
-    if (m.mk) m.mk.setMarkers(s.markers || []);
+    m.api.setData(s.data); m.s.data = s.data; if (s.tips) m.s.tips = s.tips;
+    if (s.labels) m.s.labels = s.labels;
+    else if (m.mk) m.mk.setMarkers(s.markers || []);
     if (m.vp && s.vp) m.vp.d = s.vp;
   }));
-  draw(null);
+  draw(null); fitLabels();
 });
 chart.timeScale().fitContent();
-requestAnimationFrame(() => requestAnimationFrame(place));
-new ResizeObserver(() => requestAnimationFrame(place)).observe(wrap);
+requestAnimationFrame(() => requestAnimationFrame(() => { place(); fitLabels(); }));
+new ResizeObserver(() => requestAnimationFrame(() => { place(); fitLabels(); })).observe(wrap);
 wrap.addEventListener('mouseup', () => setTimeout(place, 30));
 </script></body></html>"""
 

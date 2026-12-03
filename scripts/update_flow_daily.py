@@ -3,8 +3,10 @@
     ~/.venv/bin/python scripts/update_flow_daily.py --dry-run --tickers MCH FPT
     ~/.venv/bin/python scripts/update_flow_daily.py --backfill   # lần đầu: backfill_days
     ~/.venv/bin/python scripts/update_flow_daily.py              # hằng ngày 08:30 (đầu phiên, D88)
+    python scripts/update_flow_daily.py --start 2026-11-10       # bù khoảng ngày bị thủng (D147)
 
---dry-run vẫn gọi VCI (tốn quota) nhưng không ghi DB lẫn status.json.
+--dry-run vẫn gọi VCI nhưng không ghi DB lẫn status.json.
+D147: gọi thẳng API VCI (flow_client), không qua vnstock_data (bị khóa từ 10/11/2026).
 
 Mã thoát: 0 ổn · 1 có mã lỗi (mạng, VCI trả rỗng) · 2 chưa có bảng · 3 job khác giữ khóa ·
 4 nguồn đổi schema/không trả dòng nào · 5 thư viện dừng tiến trình (thường do vượt hạn mức) ·
@@ -347,6 +349,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--tickers", nargs="+", help="Chỉ các mã này (phải thuộc VN100)"
     )
+    parser.add_argument(
+        "--start",
+        type=dt.date.fromisoformat,
+        help="Kéo từ ngày này (YYYY-MM-DD) tới hôm nay, thay cho số ngày trong cấu hình",
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
@@ -378,11 +385,15 @@ def main(argv: list[str] | None = None) -> int:
                 else ingest["incremental_lookback_days"]
             )
             batch_id = f"{now_vn():%Y%m%dT%H%M%S}-{uuid.uuid4().hex[:8]}"
+            start = args.start or end - dt.timedelta(days=days)
+            if start > end:
+                logger.error("--start %s sau hôm nay", start)
+                return 6
             status = run(
                 engine,
                 FlowClient(ingest),
                 tickers,
-                end - dt.timedelta(days=days),
+                start,
                 end,
                 settle,
                 batch_id,

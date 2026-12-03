@@ -71,18 +71,47 @@ def test_panes_follow_layer_order_and_nan_is_skipped() -> None:
     assert p["panes"][2].get("symmetric") is True
 
 
-def test_markers_for_big_deal_and_ex_rights() -> None:
+def test_candle_markers_only_ex_rights() -> None:
+    # D147: bỏ chấm "TT" thỏa thuận lớn trên nến (ký hiệu loại thỏa thuận nay ở cột KL, "TT" = hỗn hợp)
     markers = _payload([])["panes"][0]["series"][0]["markers"]
-    assert [(m["time"], m["text"]) for m in markers] == [
-        ("2026-10-29", "TT"),
-        ("2026-10-30", "cổ tức tiền"),
-    ]
+    assert [(m["time"], m["text"]) for m in markers] == [("2026-10-30", "cổ tức tiền")]
 
 
-def test_loai_mode_has_no_deal_series() -> None:
+def test_loai_mode_keeps_deal_volume_but_not_flow_deal() -> None:
+    # D147: KL thỏa thuận luôn hiện trên cột KL; tầng khối ngoại/tự doanh vẫn chỉ cộng thỏa thuận ở chế độ Gồm
     p = _payload(["Khối lượng", "Khối ngoại"], mode="loai")
     titles = [s["options"]["title"] for pane in p["panes"] for s in pane["series"]]
-    assert "KL thỏa thuận" not in titles and "Thỏa thuận" not in titles
+    assert "KL thỏa thuận" in titles and "Thỏa thuận" not in titles
+
+
+def test_deal_kind_markers_and_tips_on_volume() -> None:
+    # MWG 02/12/2026 (Vietcap, gọi thật 03/12): khớp 1.930.367, thỏa thuận 3.114.000 cp / 224.781.534.800 đ,
+    # ngoại mua = bán thỏa thuận 57.400 → NN↔NN 57.400, TN 3.056.600 (98,2%) → ký hiệu "TN".
+    # Giá bq thỏa thuận 224.781.534.800 / 3.114.000 = 72.184,2; khớp 133.371.724.800 / 1.930.367 = 69.091,4
+    # → cao hơn (72.184,2 / 69.091,4 − 1) = +4,5%.
+    h = _history()
+    h["vol_match"] = [1000.0, 1_930_367.0, 1500.0]
+    h["vol_deal"] = [0.0, 3_114_000.0, np.nan]
+    h["deal_is_lb"] = False
+    for k in ("NN↔NN", "NN mua", "NN bán", "TD↔TD", "TD mua", "TD bán", "TN"):
+        h[f"dk:{k}"] = np.nan
+    h.loc["2026-10-29", "dk:NN↔NN"] = 57_400.0
+    h.loc["2026-10-29", ["dk:NN mua", "dk:NN bán", "dk:TD↔TD", "dk:TD mua", "dk:TD bán"]] = 0.0
+    h.loc["2026-10-29", "dk:TN"] = 3_056_600.0
+    h["deal_kind"] = [None, "TN", None]
+    h["deal_px"] = [np.nan, 224_781_534_800 / 3_114_000, np.nan]
+    h["match_px"] = [np.nan, 133_371_724_800 / 1_930_367, np.nan]
+    v = chart_slice(h, 3)
+    p = lw_chart.build_payload(v, ["Khối lượng"], "loai", titles=_LAYER_TITLE, helps={}, order=LAYERS)
+    deal = p["panes"][0]["series"][0]
+    assert deal["options"]["title"] == "KL thỏa thuận"
+    assert [(d["time"], d["value"]) for d in deal["data"]] == [("2026-10-29", 5_044_367.0)]
+    assert [(m["time"], m["text"], m["position"], m["prio"]) for m in deal["labels"]] == [
+        ("2026-10-29", "TN", "aboveBar", 3_114_000.0)
+    ]
+    assert deal["tips"] == {
+        "2026-10-29": "KL thỏa thuận: 3.114.000 cp · TN 98%, NN↔NN 2% · giá bq 72.184 (+4,5% so giá khớp bq)"
+    }
 
 
 def test_html_is_self_contained_and_escapes_script_close() -> None:
@@ -109,11 +138,8 @@ def test_volume_overlays_price_pane_instead_of_own_pane() -> None:
     assert {s["scale"] for s in price[:2]} == {"vol"} and price[1]["margins"][
         "top"
     ] == 0.78
-    assert [d["value"] for d in price[0]["data"]] == [
-        1000.0,
-        2500.0,
-        1500.0,
-    ]  # khớp + thỏa thuận
+    # khớp + thỏa thuận, chỉ phiên có thỏa thuận (D147)
+    assert [(d["time"], d["value"]) for d in price[0]["data"]] == [("2026-10-29", 2500.0)]
 
 
 def test_volume_profile_checked_by_hand() -> None:
