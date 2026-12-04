@@ -1860,3 +1860,5 @@ Routine `trig_01R7tohvvnWM5t1jiGx7odZo` đổi nguồn sang `vn100_knowledge` (c
 - **Dịch vụ chứng quyền (`web_canh_bao.tin_thi_truong`, commit `b6c2733` ở `/srv/apps/chungquyen/app`):** chỉ HĐTL "dat" thành tin; "re" vẫn hiện trong bảng HĐTL ở trang Cảnh báo với nhãn "Rẻ: chỉ khi đang giữ ETF". Mô hình `hdtl_lech` không đổi. Test `test_tin_hdtl_chi_bao_dat`; 261 test cw_scanner qua.
 - **Triển khai 04/12 ~20:25:** chungquyen khởi động lại (healthy). btinvest: xem dòng dưới.
 - **Quay lại:** chungquyen `cd /srv/apps/chungquyen/app && git revert --no-edit b6c2733 && cd .. && docker compose restart chungquyen`. btinvest: như dòng dưới.
+- **Triển khai btinvest 04/12 ~20:23:** image cũ `vn100:truoc-d157-20261204-1323` (giờ UTC); chỉ khởi động lại `btinvest-web`, healthy, `/dang-nhap` 200, `app.js` trên btinvest.vn đã có `chuaXem`.
+- **Quay lại btinvest:** `cd /srv/apps/vn100 && docker tag vn100:truoc-d157-20261204-1323 vn100:local && docker compose up -d --no-deps btinvest-web` (+ `git revert`).
