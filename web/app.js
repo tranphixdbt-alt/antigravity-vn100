@@ -818,7 +818,8 @@ const khoiTrangCu = (phu) => `<section class="khoi sau"><h3 class="le">Phân tí
 // 4 tiêu chí, số chính) lấy TRỌN từ /bay-gio = định giá lại cả dòng theo bảng giá lúc gọi, tự làm mới 15 giây/lần trong giờ
 // giao dịch khi tờ đang mở. Số lúc quét chỉ còn 1 dòng nhỏ để so. Không lấy được giá trực tiếp thì dùng số lúc quét và ghi rõ.
 const gioVNcw = () => { const t = new Date(Date.now() + 7 * 3600e3); return { thu: t.getUTCDay(), phut: t.getUTCHours() * 60 + t.getUTCMinutes() }; };
-const trongPhienCW = () => { const g = gioVNcw(); return g.thu >= 1 && g.thu <= 5 && g.phut >= 540 && g.phut <= 900; };
+// giờ khớp có giá đổi: 09:00–11:30 và 13:00–14:45 (hết ATC); nghỉ trưa và sau 14:45 không tự làm mới, không ghi "tự cập nhật" (04/12/2026)
+const trongPhienCW = () => { const g = gioVNcw(); return g.thu >= 1 && g.thu <= 5 && ((g.phut >= 540 && g.phut <= 690) || (g.phut >= 780 && g.phut <= 885)); };
 const gioPhutCW = (iso) => (iso ? iso.slice(11, 19) : "");
 function veCWTren(d, L) {
   const tt = !!(L && L.truc_tiep), c = tt ? L.cw : d.cw, tc = tt ? L.tieu_chi : d.tieu_chi, q = tt ? L.quet : null;
