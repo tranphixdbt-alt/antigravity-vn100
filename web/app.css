@@ -455,6 +455,7 @@ td .nut-nho { min-height: 34px; }
 .cb-tin > li:first-child .tin-dong { border-top: 0; }
 .tin-dong b { font-size: 14.5px; font-weight: 700; } .tin-dong span { font-size: 13px; color: var(--muc-2); overflow-wrap: anywhere; }
 .tin-dong:hover b { color: var(--nhan); }
+.tin-dong small { font-size: 12px; color: var(--muc-2); }
 .cb-am { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 12.5px; color: var(--muc-3); }
 .cb-am .nut-nho[aria-pressed="true"] { background: var(--noi); color: var(--tren-noi); border-color: var(--noi); }
 .tk-dong b.trong-dong { display: inline; font-size: inherit; font-weight: 700; }

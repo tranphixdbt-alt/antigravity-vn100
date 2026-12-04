@@ -1489,13 +1489,16 @@ function keu() { // hai tiếng "ting-tong" do trình duyệt tạo, không cầ
 // lỗi của lượt hỏi gần nhất: không hỏi được, hoặc hỏi được nhưng một phần không tính được
 const loiTin = () => [...(S.tinLoi ? [`Chưa hỏi được tin mới: ${S.tinLoi}`] : []), ...(S.tin ? S.tin.loi.map((x) => `Chưa tính được ${x}`) : [])];
 function veChuong() {
-  const n = dsKho("chua_xem").length, hong = !n && loiTin().length > 0, nut = $("#nut-cb"), o = $("#cb-so");
+  const n = chuaXem().length, hong = !n && loiTin().length > 0, nut = $("#nut-cb"), o = $("#cb-so");
   nut.hidden = false; nut.setAttribute("aria-label", n ? `Cảnh báo, ${n} tin chưa xem` : hong ? "Cảnh báo, lượt hỏi gần nhất có lỗi" : "Cảnh báo");
   o.textContent = n > 9 ? "9+" : n ? String(n) : "!"; o.hidden = !n && !hong; o.classList.toggle("hong", hong);
   document.title = n ? `(${n}) BT Invest` : "BT Invest";
 }
 // tin có id "ngày|loại|mã": loại quyết định tên gọi và bấm vào thì mở gì
 const TEN_TIN = { cw: "Chứng quyền rẻ bất thường", giam: "Chứng quyền giảm mạnh", etf: "ETF dưới iNAV", "hd-dat": "Hợp đồng tương lai đắt", "hd-re": "Hợp đồng tương lai rẻ" };
+// tin chưa xem chỉ giữ của hôm nay (ngày trong id): tin hôm trước không còn đúng với giá bây giờ. "hd-re" thôi gửi từ D157
+// (chỉ là gợi ý đổi ETF sang HĐTL cho người đang giữ ETF, còn trong bảng ở trang Cảnh báo); bỏ cả tin đã nhớ trước đó.
+const chuaXem = () => dsKho("chua_xem").filter((t) => String(t.id).startsWith(`${homNayISO()}|`) && String(t.id).split("|")[1] !== "hd-re");
 const tenTin = (t) => { const [, loai = "", ma = ""] = String(t.id).split("|"); return TEN_TIN[loai] ? `${TEN_TIN[loai]}: ${ma}` : t.tieu_de; };
 function moTin(id) {
   const [, loai = "", ma = ""] = String(id).split("|");
@@ -1506,7 +1509,8 @@ function moTin(id) {
   else moCanhBao();
 }
 function baoMoi(moi) {
-  ghiKho("chua_xem", JSON.stringify(dsKho("chua_xem").concat(moi).slice(-SO_CHUA_XEM)));
+  const d = new Date(), luc = `${hai(d.getHours())}:${hai(d.getMinutes())}`; // giờ web nhận tin, hiện cạnh tin
+  ghiKho("chua_xem", JSON.stringify(chuaXem().concat(moi.map((t) => ({ ...t, luc }))).slice(-SO_CHUA_XEM)));
   if (!batAm()) return;
   keu();
   if (coTB() && Notification.permission === "granted") moi.slice(0, SO_THONG_BAO).forEach((t) => {
@@ -1579,13 +1583,13 @@ function khoiChung(c) {
 // khối đầu tờ: tin chưa xem, trạng thái giờ khớp lệnh, bật tắt âm thanh, lỗi. Vẽ riêng để lượt hỏi mỗi phút không xóa chữ đang gõ ở form
 function veTinCB() {
   const hop = $("#cb-tin", to); if (!hop || !S.cb || !S.cb.d) return;
-  const chua = dsKho("chua_xem"), c = S.cb.d.chung, quyen = coTB() ? Notification.permission : "khong";
+  const chua = chuaXem(), c = S.cb.d.chung, quyen = coTB() ? Notification.permission : "khong";
   const gio = !c ? "" : c.ngoai_gio ? `Ngoài giờ khớp lệnh: số bên dưới là sổ lệnh còn lại của phiên ${c.phien ? ngay(c.phien) : "trước"}, chỉ để xem, không phải cơ hội. ` : `Đang trong giờ khớp lệnh, số liệu lúc ${gioPhut(c.luc)}. `;
   const chuQuyen = { granted: "Thông báo của trình duyệt: đã cho phép.", denied: "Thông báo của trình duyệt đang bị chặn trong cài đặt; web vẫn kêu và hiện số trên chuông.", khong: "Trình duyệt này không có thông báo; web vẫn kêu và hiện số trên chuông.", default: "" }[quyen];
   const loi = [...(c ? c.loi.map((x) => `Không tải được ${x}`) : []), ...loiTin()];
   hop.innerHTML = `<div class="kl le"><h2>${chua.length ? `${so(chua.length)} tin chưa xem` : "Không có tin mới"}</h2>
     <p class="kl-gio">${gio}Web hỏi tin mới mỗi phút trong giờ khớp lệnh khi còn mở ở một thẻ; đóng web thì không báo.</p>
-    ${chua.length ? `<ul class="cb-tin">${chua.slice().reverse().map((x) => `<li><button class="tin-dong" type="button" data-cb-tin="${esc(x.id)}"><b>${esc(tenTin(x))}</b><span>${esc(x.noi_dung)}</span></button></li>`).join("")}</ul><div><button type="button" class="nut-nho" id="cb-da-xem">Đã xem hết</button></div>` : ""}
+    ${chua.length ? `<ul class="cb-tin">${chua.slice().reverse().map((x) => `<li><button class="tin-dong" type="button" data-cb-tin="${esc(x.id)}"><b>${esc(tenTin(x))}</b><span>${esc(x.noi_dung)}</span>${x.luc ? `<small>Báo lúc ${esc(x.luc)} hôm nay</small>` : ""}</button></li>`).join("")}</ul><div><button type="button" class="nut-nho" id="cb-da-xem">Đã xem hết</button></div>` : ""}
     <div class="cb-am"><button type="button" class="nut-nho" id="cb-am" aria-pressed="${batAm()}">${batAm() ? "Âm thanh: đang bật" : "Âm thanh: đang tắt"}</button>${quyen === "default" && batAm() ? `<button type="button" class="nut-nho" id="cb-quyen">Cho phép thông báo</button>` : ""}<span>${chuQuyen}</span></div>
     ${loi.map((x) => `<div class="bao">${hinh("canh")}<p>${esc(x)}.</p></div>`).join("")}</div>`;
 }
