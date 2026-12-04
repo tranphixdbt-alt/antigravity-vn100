@@ -283,6 +283,22 @@ def hoi_ai_gop_y(body: FeedbackBody, user: ApprovedUser) -> dict:
         raise HTTPException(status_code=exc.status, detail=exc.detail) from exc
 
 
+class ConfirmBody(BaseModel):
+    ma: str = Field(max_length=40)
+    chon: int | None = Field(default=None, ge=0, le=20)
+    dong_y: bool = True
+
+
+@router.post("/api/hoi-ai/xac-nhan", dependencies=[Depends(same_origin)])
+def hoi_ai_xac_nhan(body: ConfirmBody, user: ApprovedUser, udb: UserDb) -> dict:
+    """D156: bấm "Xác nhận đặt/xóa" hoặc "Hủy" cho lệnh mức giá Ếch vừa nhắc lại. Chỉ người đã hỏi, dùng một lần,
+    ghi qua đúng web_alerts.add_level/delete_level (giới hạn 50 mức, của chính mình). Không tính lượt chat."""
+    try:
+        return web_chat.xac_nhan_canh_bao(udb, user, body.ma, body.chon, body.dong_y)
+    except web_chat.ChatError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.detail) from exc
+
+
 ExportToken = Annotated[str, Path(pattern="^[A-Za-z0-9_-]{8,40}$")]
 
 

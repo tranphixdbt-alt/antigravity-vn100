@@ -469,9 +469,9 @@ def test_trang_thai_va_tra_loi_tru_mot_luot(env, ai):
         and d["ngoai_pham_vi"] is False
     )
     assert d["ma"] == ["VRE", "FPT"] and d["cong_cu"] == ["valuate"] and d["goi_y"] == ["a?", "b?"]
-    # D150: bộ công cụ = WEB_TOOLS + 2 công cụ của chính người hỏi; vai đi theo tài khoản (mới duyệt = khách)
+    # D150 + D156: bộ công cụ = WEB_TOOLS + 3 công cụ buộc sẵn người hỏi (danh mục, mức giá, đảo chiều); vai đi theo tài khoản (mới duyệt = khách)
     tools = ai["goi"][0]["tools"]
-    assert set(tools) == set(t.WEB_TOOLS) | {"my_portfolio", "my_levels"} and ai["goi"][0]["vai"] == "khach"
+    assert set(tools) == set(t.WEB_TOOLS) | {"my_portfolio", "my_levels", "reversal"} and ai["goi"][0]["vai"] == "khach"
     ((_, viec, chi_tiet),) = dong_hoi(env)
     assert viec == "hoi_ai" and json.loads(chi_tiet) == {
         "cong_cu": ["valuate"],

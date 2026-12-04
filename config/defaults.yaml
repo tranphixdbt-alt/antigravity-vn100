@@ -913,6 +913,11 @@ web:
     export_max_rows: 2000         # bảng xuất tệp (Quản trị, Nhân viên)
     export_ttl_seconds: 1800      # link tải bảng dùng được trong 30 phút, chỉ người đã hỏi
     log_dir_name: hoi_ech         # nhật ký MỌI câu hỏi, tệp theo tháng cạnh web_user.db (Chủ 03/12/2026)
+    # D156 (Chủ 04/12/2026): đọc dự đoán đảo chiều + đặt cảnh báo trong chat
+    reversal_file: /data/doi_agent/dao_chieu.json  # tệp chỉ đọc do đội (/srv/team bin/xuat-dao-chieu-web) ghi sau mỗi lượt chấm
+    reversal_max_age_minutes: 90  # tệp cũ hơn thì Ếch nói rõ số có thể đã cũ
+    alert_confirm_ttl_seconds: 600  # nút "Xác nhận đặt/xóa" dùng được 10 phút, một lần, chỉ người đã hỏi
+    alert_max_gap_pct: 50         # cổ phiếu, ETF, hợp đồng: mức không cách giá bây giờ quá 50% (chứng quyền: chỉ chặn sai đơn vị 10 lần)
     goi_y:                        # câu hỏi gợi ý sẵn ở đầu khung chat
       - "Hôm nay tự doanh làm gì?"
       - "Thị trường hôm nay thế nào?"

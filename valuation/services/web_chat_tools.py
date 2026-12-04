@@ -1321,7 +1321,102 @@ def tool_my_levels(udb: Any, user: Any) -> dict:
     return d
 
 
+# ---------- D156: dự đoán đảo chiều của Agent Đảo chiều (đội /srv/team), đọc tệp tóm tắt chỉ đọc ----------
+
+DAO_CHIEU_KHACH = (
+    "Tính năng dự đoán đảo chiều đang thử nghiệm (Agent Đảo chiều còn chạy bóng, chưa kiểm chứng đủ), "
+    "chưa mở cho tài khoản khách"
+)
+_TEN_TT = {"crypto": "Crypto", "ck": "Chứng khoán"}
+_TEN_CH = {"TANG": "TĂNG", "GIAM": "GIẢM"}
+
+
+def _reversal_file() -> Any:
+    from pathlib import Path
+
+    from valuation.config import load_defaults
+
+    return Path(str(load_defaults()["web"]["chat"].get("reversal_file") or "/data/doi_agent/dao_chieu.json"))
+
+
+def reversal_view(d: dict, thi_truong: str | None, now: Any = None) -> dict:
+    """Phần dữ liệu đưa AI: lọc theo thị trường, thêm tuổi số và câu tỷ lệ đúng lịch sử dựng sẵn (Python, không AI)."""
+    import datetime as dt
+
+    from valuation.config import load_defaults
+
+    vn = dt.timezone(dt.timedelta(hours=7))
+    now = now or dt.datetime.now(vn)
+    tt_all = d.get("thi_truong") or {}
+    chon = [thi_truong] if thi_truong in tt_all else list(tt_all)
+    out = {k: v for k, v in d.items() if k != "thi_truong"}
+    out["thi_truong"] = {k: tt_all[k] for k in chon}
+    for k in chon:  # "5/7 nhóm" dạng chữ có sẵn trong dữ liệu để bước kiểm số không coi là ngày 5/7
+        for v in (tt_all[k].get("chieu") or {}).values():
+            if isinstance(v, dict) and v.get("so_nhom_dat") is not None and v.get("tong_nhom"):
+                v["so_nhom_dat_chu"] = f"{v['so_nhom_dat']}/{v['tong_nhom']} nhóm"
+    try:
+        luc = dt.datetime.fromisoformat(str(d.get("luc_chot"))).replace(tzinfo=vn)
+        tuoi = int((now - luc).total_seconds() // 60)
+    except (TypeError, ValueError):
+        tuoi = None
+    out["tuoi_phut"] = tuoi
+    toi_da = int(load_defaults()["web"]["chat"].get("reversal_max_age_minutes") or 90)
+    if tuoi is None or tuoi > toi_da:
+        out["so_cu"] = f"tệp tóm tắt đã cũ hơn {toi_da} phút: số có thể không còn đúng lúc này"
+    phan = []
+    for k in chon:
+        tl = [
+            f"{_TEN_CH[ch]} {((v.get('ty_le_dung_lich_su') or {}).get('dung_chieu_7_ngay'))}/"
+            f"{((v.get('ty_le_dung_lich_su') or {}).get('so_tin_cham_7_ngay'))}"
+            for ch, v in ((tt_all[k].get("chieu") or {}).items())
+            if ch in _TEN_CH
+        ]
+        phan.append(f"{_TEN_TT.get(k, k)} {', '.join(tl)}")
+    out["ty_le_dung_chu"] = "; ".join(phan)
+    return out
+
+
+def reversal_footer(data: dict) -> str:
+    """Dòng luôn có dưới câu trả lời dùng công cụ reversal: tỷ lệ đúng lịch sử, chế độ chạy bóng, giờ chốt số."""
+    ky = (data.get("lich_su") or {}).get("ky") or "12 tháng"
+    luc = _fmt_luc(data.get("luc_chot")) or "không rõ"
+    bong = "Agent Đảo chiều đang chạy bóng, chưa kiểm chứng đủ" if data.get("che_do") != "that" else "Agent Đảo chiều đã bật gửi tin"
+    cu = f" ({data['so_cu']})" if data.get("so_cu") else ""
+    return (
+        f"**Tỷ lệ đúng lịch sử** ({ky}, đúng chiều sau 7 ngày): {data.get('ty_le_dung_chu') or 'chưa có'}. "
+        f"{bong}. Số chốt lúc {luc}{cu}."
+    )
+
+
+def tool_reversal(udb: Any, user: Any, thi_truong: str | None = None) -> dict:
+    """Trạng thái đảo chiều cả thị trường (crypto, chứng khoán) do đội xuất ra tệp chỉ đọc. Khách: chưa mở (thử nghiệm)."""
+    import json
+
+    from valuation.db.web_user import VAI_KHACH
+
+    if getattr(user, "vai", None) == VAI_KHACH:
+        return {"error": DAO_CHIEU_KHACH}
+    f = _reversal_file()
+    try:
+        d = json.loads(f.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {"error": "chưa có tệp dự đoán đảo chiều của đội"}
+    except (OSError, ValueError) as exc:
+        return {"error": f"không đọc được tệp dự đoán đảo chiều ({type(exc).__name__})"}
+    if not isinstance(d, dict) or not isinstance(d.get("thi_truong"), dict):
+        return {"error": "tệp dự đoán đảo chiều sai dạng"}
+    return reversal_view(d, thi_truong)
+
+
 USER_TOOLS = {
+    "reversal": (
+        tool_reversal,
+        "Dự đoán ĐẢO CHIỀU CẢ THỊ TRƯỜNG của Agent Đảo chiều (thử nghiệm, chạy bóng): crypto (BTC) và chứng khoán VN "
+        "(VN-Index, rổ VN100); mỗi chiều TĂNG (bắt đáy) / GIẢM (bắt đỉnh): trạng thái, số nhóm bằng chứng đạt và tên nhóm, "
+        "mốc xác nhận, mốc sai, tin đảo chiều sớm / xác nhận / hủy gần nhất, tỷ lệ đúng lịch sử 12 tháng.",
+        '{"thi_truong": "crypto"|"ck"|null}',
+    ),
     "my_portfolio": (
         tool_my_portfolio,
         "Danh mục CỦA CHÍNH người đang hỏi: vị thế, giá vốn, lãi lỗ theo giá bây giờ (cổ phiếu, chứng quyền, ETF, hợp đồng).",
@@ -1336,7 +1431,7 @@ USER_TOOLS = {
 
 
 def tools_for(udb: Any, user: Any) -> dict:
-    """Bộ công cụ cho một người hỏi: WEB_TOOLS + 2 công cụ đã buộc sẵn người đó (AI không chọn được người khác)."""
+    """Bộ công cụ cho một người hỏi: WEB_TOOLS + 3 công cụ đã buộc sẵn người đó (AI không chọn được người khác; D156 thêm reversal, khách bị chặn)."""
     from functools import partial
 
     return {
@@ -1465,7 +1560,10 @@ def validate_web(
             notes.append(f"Bỏ công cụ không hỗ trợ: {name}")
             continue
         che_do = "gom" if a.get("che_do") == "gom" else "loai"
-        if name in USER_TOOLS or name in ("market_watch", "live_now", "rights_calendar"):
+        if name == "reversal":
+            tt = a.get("thi_truong")
+            kw = {"thi_truong": tt if tt in ("crypto", "ck") else None}
+        elif name in USER_TOOLS or name in ("market_watch", "live_now", "rights_calendar"):
             kw: dict | None = {}
         elif name == "cw_now":
             und = str(a.get("underlying") or "").upper().strip()
@@ -1556,6 +1654,7 @@ NGUON: dict[str, str] = {
     "glossary": "Hướng dẫn dùng btinvest.vn",
     "my_portfolio": "Danh mục của bạn",
     "my_levels": "mức giá cảnh báo của bạn",
+    "reversal": "Agent Đảo chiều của đội (chạy bóng)",
 }
 
 TU_KIEM: dict[str, str] = {
@@ -1592,6 +1691,7 @@ TU_KIEM: dict[str, str] = {
     "glossary": "",
     "my_portfolio": "biểu tượng cặp (Danh mục) trên cùng",
     "my_levels": "chuông → Mức giá tôi đặt",
+    "reversal": "",
 }
 
 _LUC_KEYS = (

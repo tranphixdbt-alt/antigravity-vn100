@@ -1715,6 +1715,14 @@ function bamGopY(n) {
   g.dg = v; if (v === "xuong") g.mo = true; // chưa đúng: mở luôn ô "câu đúng phải là…"
   guiGopY(i, { danh_gia: v });
 }
+async function bamXacNhan(n) {
+  const i = +n.closest(".chat-xn").dataset.tin, m = S.chat.tin[i]; if (!m || !m.d || !m.d.xac_nhan) return;
+  const xn = (m.xn = m.xn || {}); if (xn.dang || xn.kq) return;
+  const huy = n.dataset.xn === "huy", y = chatThan.scrollTop; xn.dang = true; veChat(); chatThan.scrollTop = y;
+  try { const r = await api("/api/hoi-ai/xac-nhan", { ma: m.d.xac_nhan.ma, chon: huy ? null : +n.dataset.xn, dong_y: !huy }); xn.kq = r.tra_loi; }
+  catch (e) { xn.kq = e.message; xn.loi = true; }
+  xn.dang = false; veChat(); chatThan.scrollTop = y;
+}
 function veTinChat(m, i) {
   if (!m.ai) return `<div class="tin toi"><p>${esc(m.chu)}</p></div>`;
   if (m.cho) return `<div class="tin ech dang" aria-busy="true"><p>Ếch đang tra số liệu…</p></div>`;
@@ -1726,8 +1734,12 @@ function veTinChat(m, i) {
   const bang = b && b.cot && b.cot.length ? `<div class="chat-bang"><p class="chat-bang-dau">${esc(b.ten)}${b.luc ? ` · số lúc ${esc(b.luc)}` : ""} · ${so(Math.min(b.dong.length, b.tong))}/${so(b.tong)} dòng</p><div class="cuon"><table><thead><tr>${b.cot.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${b.dong.map((r) => `<tr>${r.map((v) => `<td>${giaTri(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>` : "";
   const tai = d.xuat ? `<div class="chat-tai"><a class="nut-nho" href="${esc(d.xuat.xlsx)}" download>Tải Excel (${so(d.xuat.so_dong)} dòng)</a><a class="nut-nho" href="${esc(d.xuat.csv)}" download>Tải CSV</a></div>`
     : d.xuat_chan ? `<p class="chat-chan">${esc(d.xuat_chan)}</p>` : "";
+  // D156: lệnh đặt/xóa mức giá Ếch vừa nhắc lại; chỉ ghi khi người hỏi bấm xác nhận (máy chủ giữ lệnh chờ 10 phút, một lần)
+  const x = d.xac_nhan, xn = m.xn || {};
+  const xacNhan = !x ? "" : xn.kq ? `<p class="chat-xn-kq${xn.loi ? " loi" : ""}">${esc(xn.kq)}</p>`
+    : `<div class="chat-tai chat-xn" data-tin="${i}" role="group" aria-label="Xác nhận lệnh mức giá">${x.lua_chon.map((c) => `<button type="button" class="nut-nho" data-xn="${c.chon}"${xn.dang ? " disabled" : ""}>${esc(c.nhan)}</button>`).join("")}<button type="button" class="nut-nho" data-xn="huy"${xn.dang ? " disabled" : ""}>Hủy</button></div>`;
   const tiep = !h && d.goi_y && d.goi_y.length ? `<div class="chat-goi chat-tiep" role="group" aria-label="Hỏi tiếp">${d.goi_y.map((g) => `<button type="button" data-hoi="${esc(g)}">${esc(g)}</button>`).join("")}</div>` : "";
-  return `<div class="tin ech"><div class="vb">${mdNho(d.tra_loi)}</div>${chon}${bang}${tai}`
+  return `<div class="tin ech"><div class="vb">${mdNho(d.tra_loi)}</div>${chon}${xacNhan}${bang}${tai}`
     + (d.ma && d.ma.length ? `<div class="the-ma">${d.ma.map((x) => `<button type="button" class="o-ma" data-chat-ma="${esc(x)}">Mở ${esc(x)}</button>`).join("")}</div>` : "")
     + (d.nguon ? `<details class="chat-nguon"><summary>Số liệu gốc</summary><div class="vb">${mdNho(d.nguon)}</div></details>` : "") + tiep + veGopY(d, i, m.gy || {}) + "</div>";
 }
@@ -1847,6 +1859,7 @@ app.addEventListener("click", (e) => {
   if (e.target.closest("#nut-ech")) { moChat(); return; }
   if (e.target.closest("#chat-dong")) { dongChat(); return; }
   const gyb = e.target.closest("[data-gy]"); if (gyb) { bamGopY(gyb); return; }
+  const xnb = e.target.closest("[data-xn]"); if (xnb) { bamXacNhan(xnb); return; }
   const hoi = e.target.closest("[data-hoi]"); if (hoi) { hoiEch(hoi.dataset.hoi); return; }
   const cm = e.target.closest("[data-chat-ma]"); if (cm) { const ma = cm.dataset.chatMa; dongChat(() => moMa(ma, null)); return; }
   const nTK = e.target.closest("#nut-tk"); if (nTK) { moThucDonTK(nTK); return; }
