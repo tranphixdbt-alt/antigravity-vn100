@@ -841,6 +841,9 @@ web:
   search_limit: 12                # số gợi ý tối đa của ô tìm mã
   cw_base_url: "http://127.0.0.1:8000"  # dịch vụ chứng quyền, ETF, phái sinh (repo cw_scanner, web.py) trên cùng máy
   cw_timeout_seconds: 30          # trang phân tích từng mã ở dịch vụ đó tải giá trực tiếp, có lúc mất hơn 10 giây
+  # D151: ô Chứng quyền ở trang Hôm nay chỉ nêu mã Nên xem xét (đạt 4 tiêu chí) có hòa vốn DƯỚI mức này, tính theo %
+  # cổ phiếu cơ sở phải tăng (người dùng 03/12/2026: "điểm hòa vốn phải dưới 9%"). Tab Chứng quyền giữ nguyên 4 tiêu chí.
+  home_cw_max_break_even_pct: 9
   # D128: dấu phiên bản số giá/khối ngoại/tự doanh trong DB (web_flow.data_version). Gắn vào khóa bộ nhớ đệm và gửi cho
   # trình duyệt, để job 15:45, 17:45, 07:50 vừa ghi là web tính lại và nạp lại các tab, không chờ hết cache_seconds.
   data_version_seconds: 30        # hỏi DB nhiều nhất 30 giây một lần (một câu đếm ~40 ms trên VPS)

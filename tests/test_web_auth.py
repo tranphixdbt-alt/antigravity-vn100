@@ -206,9 +206,9 @@ def test_duyet_khoa_doi_vai_co_nhat_ky_va_khong_nhan_doi(env, monkeypatch):
     assert (
         sep.post("/api/tai-khoan/2/duyet", json={}, headers=ORIGIN).status_code == 200
     )  # duyệt lần hai
-    assert an.get("/api/chung-quyen").json() == {
-        "co": True
-    }  # đã duyệt thì xem được số liệu
+    assert (
+        an.get("/api/chung-quyen").json()["co"] is True
+    )  # đã duyệt thì xem được số liệu
     assert an.get("/api/tai-khoan").status_code == 403  # nhưng không phải Quản trị
     assert an.post("/api/tai-khoan/1/khoa", json={}, headers=ORIGIN).status_code == 403
 

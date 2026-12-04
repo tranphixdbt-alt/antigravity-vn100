@@ -5,6 +5,7 @@
 
 ## Đang chờ
 
+- [x] D151: trang Hôm nay xếp phần cổ phiếu trước chứng quyền; ô Chứng quyền chỉ nêu mã Nên xem xét có hòa vốn dưới 9%.
 - [x] D128: biểu đồ, khối ngoại chạy trong phiên từ bảng giá; web tự nạp lại khi DB có số mới; tự doanh tải thêm 17:45.
 - [x] D127: Tab Chứng quyền thành bảng gọn, bấm tiêu đề cột để xếp.
 - [x] D126: Hỏi Ếch đọc chứng quyền, ETF, hợp đồng tương lai và cảnh báo.

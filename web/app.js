@@ -311,7 +311,9 @@ function veHomNay() {
   const viMo = v ? `<section class="khoi sau"><h3 class="le">Vĩ mô</h3><div class="le">${luuY([...vmCu, ...btCu])}</div><div class="vm le">${v.chi_so.map((r) => `<div><span>${esc(r.ten)}</span><b>${esc(r.gia_tri ?? "—")}</b><small>${r.thay_doi ? `${esc(r.thay_doi)} · ` : ""}${r.ngay ? ngay(r.ngay) : "chưa có dữ liệu"}</small></div>`).join("")}</div>${v.nhan_dinh.length ? `<div class="le">${lietKe(v.nhan_dinh)}</div>` : ""}<p class="ghi le">Nhận định suy ra từ số liệu trên theo quy tắc cố định; không phải khuyến nghị đầu tư.</p>
     ${mr(`Bản tin vĩ mô do AI tóm tắt${v.ban_tin_luc ? `, viết lúc ${esc(v.ban_tin_luc)}` : ""}`, `<div class="vb">${mdNho(boBieuTuong(v.ban_tin))}</div>`, false)}
     ${mrNap("Lịch cổ tức và quyền mua VN100 sắp tới", "/api/lich-quyen")}</section>` : "";
-  $("#pane-hom-nay").innerHTML = `${dai}<div class="pane-trong"><section class="khoi" id="tt-noi-bat" hidden></section><section class="bo4 le" id="bon-o" aria-label="Bốn loại tài sản"></section><section class="khoi" id="cq-hom-nay" aria-label="Canh thị trường" hidden></section><section class="khoi"><h3 class="le">Bốn trụ cột</h3>${tru}</section>${sapToi}${noiBat}${viMo}
+  // D151 (người dùng 03–04/12/2026: "xem cổ phiếu trước mới tới chứng quyền", "đưa phần này lên trên chứng quyền"):
+  // Nổi bật 20 phiên đứng ngay sau VN100 hôm nay, trước bốn ô và khối Canh thị trường
+  $("#pane-hom-nay").innerHTML = `${dai}<div class="pane-trong"><section class="khoi" id="tt-noi-bat" hidden></section>${noiBat}<section class="bo4 le" id="bon-o" aria-label="Bốn loại tài sản"></section><section class="khoi" id="cq-hom-nay" aria-label="Canh thị trường" hidden></section><section class="khoi"><h3 class="le">Bốn trụ cột</h3>${tru}</section>${sapToi}${viMo}
     <p class="chan le">Chấm điều kiện hiện tại theo quy tắc cố định; không dự báo giá, không phải khuyến nghị đầu tư. Hợp đồng tương lai xem ở tab Phái sinh.</p>${hangLH()}</div>`;
   veBonO(); veCQHomNay(); veTrucTiep();
 }
@@ -1079,8 +1081,8 @@ function veBonO() {
   } else o.push(oCho(1, "Đang nạp dòng tiền…"));
   const c = S.cq;
   if (c && c.co) {
-    const xx = c.cw.filter((x) => x.nhom === "NÊN XEM XÉT");
-    o.push(oTom(2, `<b class="${xx.length ? "re" : ""}">${so(xx.length)}</b> đạt cả 4 tiêu chí`, `trên ${so(c.tong)} mã${c.truc_tiep ? `, trực tiếp ${esc(gioPhutCW(c.luc))}` : `, quét ${esc(boNgoac(c.lan_quet))}`}`,
+    const tc = c.trang_chu, xx = xxTrangChu(c);
+    o.push(oTom(2, `<b class="${xx.length ? "re" : ""}">${so(xx.length)}</b> ${tc ? "nên xem xét" : "đạt cả 4 tiêu chí"}`, `${tc ? `đạt 4 tiêu chí, hòa vốn dưới ${so(tc.hoa_von_duoi)}%, ` : ""}trên ${so(c.tong)} mã${c.truc_tiep ? `, trực tiếp ${esc(gioPhutCW(c.luc))}` : `, quét ${esc(boNgoac(c.lan_quet))}`}`,
       xx.slice(0, SO_THE_O).map((x) => `<button type="button" class="o-ma" data-cw="${esc(x.ma)}">${esc(x.ma)}</button>`).join("")));
   } else o.push(oCho(2, c ? "Chưa có lần quét nào" : "Đang nạp chứng quyền…"));
   const e = S.etf;
@@ -1098,6 +1100,12 @@ function veBonO() {
    sinh cũng có thể chạy qua trang chủ nếu phù hợp bộ lọc luôn"): khối "Canh thị trường" ngay dưới 4 ô. Cảnh báo lấy đúng /api/canh-bao của khối Cảnh báo tab Chứng quyền (rẻ bất thường đã loại mã hòa
    vốn > 20%); mã Nên xem xét lấy đúng S.cq trực tiếp của bảng (cùng lượt giá, tự làm mới 15 giây). Mỗi loại tối đa 5 dòng. */
 const SO_DONG_HN = 5;
+/* D151 (người dùng 03/12/2026: "để hiện các chứng quyền nên xem xét ở trang chủ thì thêm điều kiện điểm hòa vốn phải dưới 9%",
+   "tab chứng quyền chi tiết vẫn giữ nguyên"): ô Chứng quyền và khối Canh thị trường chỉ nêu mã Nên xem xét có hòa vốn dưới
+   ngưỡng. Máy chủ lọc theo web.home_cw_max_break_even_pct (trường trang_chu của /api/chung-quyen và /bay-gio); thiếu trường
+   đó (máy chủ cũ) thì giữ cả nhóm như trước. */
+const nhomXX = (q) => (q && q.co ? q.cw.filter((x) => x.nhom === "NÊN XEM XÉT") : []);
+const xxTrangChu = (q) => { const tc = q && q.co && q.trang_chu; if (!tc) return nhomXX(q); const chon = new Set(tc.ma); return q.cw.filter((x) => chon.has(x.ma)); };
 const chuLocHV = (ng) => `đã loại mã cần tăng >${so((ng && ng.cw_hoa_von_toi_da_pct) ?? 20)}% để hòa vốn`;
 function veCQHomNay() {
   const cho = $("#cq-hom-nay"); if (!cho) return;
@@ -1109,16 +1117,19 @@ function veCQHomNay() {
   const dongRe = (x) => `<li><button class="dong rong le" type="button" data-cw="${esc(x.ma)}"><span class="dong-ma">${esc(x.ma)}<span class="nho-the">Rẻ</span></span>${thuoc(x.lech * 100, BIEN_THUOC.cw)}<span class="dong-kl re">${pt(x.lech * 100)}</span><span class="dong-phu">${esc(x.cs)} · mua đủ 5tr ${so(x.gia)} / lẽ ra ${so(x.le_ra)} đ</span><span class="dong-nho">hòa vốn ${pt(x.hoa_von)}</span></button></li>`;
   const dongGiam = (g) => `<li><button class="dong rong le" type="button" data-cw="${esc(g.ma)}"><span class="dong-ma">${esc(g.ma)}<span class="nho-the">Giảm</span></span>${thieu(g.lech) ? "<span></span>" : thuoc(g.lech * 100, BIEN_THUOC.cw)}<span class="dong-kl dat">${pt(g.giam * 100)}</span><span class="dong-phu">${esc(g.cs || "")} · mua đủ 5tr ${so(thieu(g.gia_nay) ? g.gia : g.gia_nay)} / lẽ ra ${thieu(leRa(g)) ? "—" : so(leRa(g))} đ · lệch ${thieu(g.lech) ? "—" : pt(g.lech * 100)}</span><span class="dong-nho">hòa vốn ${pt(g.hoa_von)}</span></button></li>`;
   const dongXX = (x) => `<li><button class="dong rong le" type="button" data-cw="${esc(x.ma)}"><span class="dong-ma">${esc(x.ma)}${dauCanh(x.canh_bao)}</span>${thieu(x.dat_re) ? "<span></span>" : thuoc(x.dat_re, BIEN_THUOC.cw)}<span class="dong-kl ${lopDR(x)}">${thieu(x.dat_re) ? "—" : esc(x.chu_dat_re)}</span><span class="dong-phu">${esc(x.cs)} · hòa vốn ${pt(x.hoa_von)} · còn ${so(x.con_ngay)} ngày</span><span class="dong-nho">mua ${so(x.gia_mua)} đ</span></button></li>`;
-  const re = c ? c.cw : [], giam = c ? c.giam_manh : [], xx = q && q.co ? q.cw.filter((x) => x.nhom === "NÊN XEM XÉT") : [];
+  const re = c ? c.cw : [], giam = c ? c.giam_manh : [], xx = xxTrangChu(q), xxCa = nhomXX(q), tc = q && q.co && q.trang_chu;
   const canhBao = !d ? `<p class="trong le">Đang nạp cảnh báo…</p>`
     : !c ? `<p class="trong le">Chưa lấy được cảnh báo: ${esc(d.loi_chung || "không rõ lỗi")}.</p>`
     : re.length + giam.length === 0 ? `<p class="trong le">Hôm nay chưa có chứng quyền nào qua đủ điều kiện cảnh báo (${chuLocHV(c.nguong)}).</p>`
     : `${re.length ? `<div class="phu-de le">Rẻ bất thường<small>${so(re.length)} · ${chuLocHV(c.nguong)}</small></div><ul class="ds">${re.slice(0, SO_DONG_HN).map(dongRe).join("")}${xem(re.length, "")}</ul>` : ""}
        ${giam.length ? `<div class="phu-de le">Giảm mạnh hôm nay<small>${so(giam.length)}</small></div><ul class="ds">${giam.slice(0, SO_DONG_HN).map(dongGiam).join("")}${xem(giam.length, "")}</ul>` : ""}`;
   const nhan = q && q.co ? (q.truc_tiep ? `trực tiếp ${esc(gioPhutCW(q.luc))}` : `lúc quét ${esc(boNgoac(q.lan_quet))}`) : "";
+  // tab Chứng quyền giữ cả nhóm Nên xem xét (4 tiêu chí), nên nút ghi số của cả nhóm, không phải số đã lọc hòa vốn
+  const xemXX = xxCa.length > Math.min(xx.length, SO_DONG_HN) ? `<li class="trong le"><button type="button" class="nut-phu" data-xem-cq="NÊN XEM XÉT">Xem cả ${so(xxCa.length)} mã Nên xem xét ở tab Chứng quyền</button></li>` : "";
   const nenXem = !q ? `<p class="trong le">Đang nạp chứng quyền…</p>`
     : !q.co ? `<p class="trong le">Chưa có lần quét chứng quyền nào.</p>`
-    : xx.length ? `<ul class="ds">${xx.slice(0, SO_DONG_HN).map(dongXX).join("")}${xem(xx.length, "NÊN XEM XÉT")}</ul>`
+    : xx.length ? `<ul class="ds">${xx.slice(0, SO_DONG_HN).map(dongXX).join("")}${tc ? xemXX : xem(xx.length, "NÊN XEM XÉT")}</ul>`
+    : tc ? `<p class="trong le">Lúc này chưa có mã Nên xem xét nào hòa vốn dưới ${so(tc.hoa_von_duoi)}%.</p>${xxCa.length ? `<ul class="ds">${xemXX}</ul>` : ""}`
     : `<p class="trong le">Lúc này chưa có mã nào đạt cả 4 tiêu chí.</p>`;
   // ETF (Việc C, Chủ 03/12/2026 "chỉ cần mở trang chủ thôi tôi có thể canh được thị trường"): đúng bộ lọc cột Đạt của tab ETF
   // (lãi ròng nếu về NAV ≥ ngưỡng, mua được ≥ ngưỡng), lấy từ S.etf = cùng lượt SSI iBoard với tab ETF và tờ quỹ
@@ -1143,7 +1154,7 @@ function veCQHomNay() {
     : `<p class="trong le">Phái sinh: chưa có hợp đồng đạt ngưỡng đắt hoặc rẻ${c.ngoai_gio ? " (ngoài giờ khớp lệnh: tín hiệu chỉ có trong phiên)" : ""}.</p>`;
   cho.innerHTML = `<h3 class="le">Canh thị trường<small>mã đạt bộ lọc</small></h3>
     <div class="phu-de le">Chứng quyền · cảnh báo<small>${c ? `${so(re.length + giam.length)}${c.luc_gia ? ` · giá ${esc(gioPhutCW(c.luc_gia))}` : ""}` : ""}</small></div>${canhBao}
-    <div class="phu-de le">Chứng quyền · nên xem xét<small>${q && q.co ? `${so(xx.length)} đạt cả 4 tiêu chí${nhan ? ` · ${nhan}` : ""}` : ""}</small></div>${nenXem}
+    <div class="phu-de le">Chứng quyền · nên xem xét<small>${q && q.co ? `${so(xx.length)} ${tc ? `đạt 4 tiêu chí, hòa vốn dưới ${so(tc.hoa_von_duoi)}%` : "đạt cả 4 tiêu chí"}${nhan ? ` · ${nhan}` : ""}` : ""}</small></div>${nenXem}
     <div class="phu-de le">ETF mua được dưới NAV<small>${e && e.co ? `${so(etfDat.length)} quỹ đạt${nhanE ? ` · ${nhanE}` : ""}` : ""}</small></div>${phanETF}
     <div class="phu-de le">Phái sinh đắt hoặc rẻ<small>${c ? `${so(hdDat.length)} hợp đồng${nhanP ? ` · ${nhanP}` : ""}` : ""}</small></div>${phanPS}`;
 }

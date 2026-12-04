@@ -237,18 +237,32 @@ def _cw(path: str) -> dict:
         raise HTTPException(status_code=exc.status, detail=exc.detail) from exc
 
 
+def _kem_trang_chu(data: Any) -> Any:
+    """Thêm `trang_chu` (D151): mã cho trang Hôm nay (ô Chứng quyền và khối Canh thị trường), tức nhóm Nên xem xét có
+    hòa vốn dưới `web.home_cw_max_break_even_pct`. Các trường của dịch vụ chứng quyền giữ nguyên; tab Chứng quyền
+    vẫn dùng đủ nhóm Nên xem xét theo 4 tiêu chí."""
+    if isinstance(data, dict) and data.get("co"):
+        nguong = load_defaults()["web"]["home_cw_max_break_even_pct"]
+        data["trang_chu"] = {
+            "hoa_von_duoi": nguong,
+            "ma": web_cw.home_picks(data, nguong),
+        }
+    return data
+
+
 @data.get("/api/chung-quyen")
 def chung_quyen() -> dict:
-    """Danh sách chứng quyền của lần quét mới nhất, số lượng theo nhóm, ngưỡng 4 tiêu chí."""
-    return _cw("/api/chung-quyen")
+    """Danh sách chứng quyền của lần quét mới nhất, số lượng theo nhóm, ngưỡng 4 tiêu chí; kèm `trang_chu` (D151)."""
+    return _kem_trang_chu(_cw("/api/chung-quyen"))
 
 
 @data.get("/api/chung-quyen/bay-gio")
 def chung_quyen_truc_tiep() -> dict:
     """Bảng chứng quyền theo SỐ TRỰC TIẾP cùng một mốc giờ (D144): mọi dòng định giá lại theo 1 lượt bảng giá cả danh sách,
     số đếm theo nhóm và Lệch 20 phiên tính trên chính các số đó; dịch vụ nhớ chung 15 giây. Số lúc quét chỉ còn trong `quet`.
-    Khai báo trước /{ma}: "bay-gio" không phải mã nên không được rơi vào route theo mã."""
-    return _cw("/api/chung-quyen/bay-gio")
+    Khai báo trước /{ma}: "bay-gio" không phải mã nên không được rơi vào route theo mã. Kèm `trang_chu` (D151): hòa vốn
+    tính theo đúng số trực tiếp đó."""
+    return _kem_trang_chu(_cw("/api/chung-quyen/bay-gio"))
 
 
 @data.get("/api/chung-quyen/{ma}")
